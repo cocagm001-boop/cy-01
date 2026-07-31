@@ -1,46 +1,67 @@
+// Constants
 const GAME_GRID_OFFSET = 120;
-let GAME_COLUMN_OFFSET = 120;
+const DEFAULT_COLUMN_OFFSET = 120;
+const MAX_COINS = 12;
+const COIN_ANIM_STEP_DIVISOR = 8; // used in rewardSequence
+const COIN_START_SCALE = 0.5;
+const POWER_UP_COUNT = 3;
+const PICK_ANY_Y_OFFSET = -356; // vertical offset from center
+const TAB_Y_OFFSET = -350;
+
+// Global mutable variable (exported)
+let GAME_COLUMN_OFFSET = DEFAULT_COLUMN_OFFSET;
+
 class SceneGame extends Phaser.Scene {
   constructor() {
     super({ key: "SceneGame" });
     SceneGame.instance = this;
   }
+
   create() {
-    this.PAUSED = !1;
-    inlHelper.game.pauseGame = this.onGamePauseAD;
-    inlHelper.game.resumeGame = this.onGameResumeAD;
-    inlHelper.game.setInput = (b) => {
-      game.input.enabled = b;
+    this.PAUSED = false;
+    this._setupExternalCallbacks();
+    this._setupFocusHandlers();
+    this.ACTIVE_GAME_TEXTS = [];
+    this.gamePaused = false;
+    this._createAnimations();
+    this._initializeUI();
+    this.scale.on("resize", this.resize, this);
+    this.scale.refresh();
+    this.levelsData = this.cache.json.get("levels");
+    playMusic(this, "music");
+    this.loadLevel(true);
+  }
+
+  // --------------------------------------------------------------------------
+  // External API bridges
+  // --------------------------------------------------------------------------
+  _setupExternalCallbacks() {
+    inlHelper.game.pauseGame = this.onGamePauseAD.bind(this);
+    inlHelper.game.resumeGame = this.onGameResumeAD.bind(this);
+    inlHelper.game.setInput = (enable) => {
+      game.input.enabled = enable;
     };
-    inlHelper.game.setMute = (b) => {
-      SceneGame.instance.sound.mute = b;
-      PLAYING_MUSIC && PLAYING_MUSIC.setMute(b);
+    inlHelper.game.setMute = (mute) => {
+      SceneGame.instance.sound.mute = mute;
+      if (PLAYING_MUSIC) PLAYING_MUSIC.setMute(mute);
     };
     inlHelper.game.isTutorialDone = () => {
       return CurrentLevel > TUTORIAL_LEVEL_GAMEPLAY;
     };
-    this.game.events.addListener(
-      Phaser.Core.Events.FOCUS,
-      this.onGameResume,
-      this,
-    );
-    this.game.events.addListener(
-      Phaser.Core.Events.VISIBLE,
-      this.onGameResume,
-      this,
-    );
-    this.game.events.addListener(
-      Phaser.Core.Events.HIDDEN,
-      this.onGamePause,
-      this,
-    );
-    this.game.events.addListener(
-      Phaser.Core.Events.BLUR,
-      this.onGamePause,
-      this,
-    );
-    this.ACTIVE_GAME_TEXTS = [];
-    this.gamePaused = !1;
+  }
+
+  _setupFocusHandlers() {
+    const events = this.game.events;
+    events.addListener(Phaser.Core.Events.FOCUS, this.onGameResume, this);
+    events.addListener(Phaser.Core.Events.VISIBLE, this.onGameResume, this);
+    events.addListener(Phaser.Core.Events.HIDDEN, this.onGamePause, this);
+    events.addListener(Phaser.Core.Events.BLUR, this.onGamePause, this);
+  }
+
+  // --------------------------------------------------------------------------
+  // Initialization helpers
+  // --------------------------------------------------------------------------
+  _createAnimations() {
     this.anims.create({
       key: "string_anim",
       frames: [
@@ -52,19 +73,28 @@ class SceneGame extends Phaser.Scene {
       frameRate: 12,
       repeat: -1,
     });
-    let a = this.cache.json.get("yarn-palette");
-    this.containerGame = new ContainerGame(this, a);
+  }
+
+  _initializeUI() {
+    const palette = this.cache.json.get("yarn-palette");
+
+    this.containerGame = new ContainerGame(this, palette);
     this.containerPowerUps = new ContainerPowerUps(this);
     this.containerTopUI = new ContainerTopUI(this);
+
     this.darkOverlay = this.add
       .rectangle(0, 0, MAX_WIDTH, MAX_HEIGHT, "0x00000C", 0.9)
       .setInteractive()
       .setOrigin(0)
       .setAlpha(0);
-    this.containerGameOver = new ContainerGameOver(this).setVisible(!1);
-    this.containerOutOfSpace = new ContainerOutOfSpace(this).setVisible(!1);
-    this.containerWellDone = new ContainerWellDone(this).setVisible(!1);
-    this.containerKeepPlaying = new ContainerKeepPlaying(this).setVisible(!1);
+
+    this.containerGameOver = new ContainerGameOver(this).setVisible(false);
+    this.containerOutOfSpace = new ContainerOutOfSpace(this).setVisible(false);
+    this.containerWellDone = new ContainerWellDone(this).setVisible(false);
+    this.containerKeepPlaying = new ContainerKeepPlaying(this).setVisible(
+      false,
+    );
+
     this.textLevelStart = new DecoratedGameText(
       this,
       0,
@@ -77,102 +107,152 @@ class SceneGame extends Phaser.Scene {
         strokeText: "#0f0c89",
         text: "#fdfdfd",
       },
-      !1,
+      false,
     ).setAlpha(0);
-    this.rewardPowerUp = this.rewardNewCoins = -1;
+
+    this.rewardNewCoins = -1;
+    this.rewardPowerUp = -1;
+
     this.tabPickAny = new GameImage(this, 0, 0, "select_tab", 0.86).setAlpha(0);
     this.textPickAny = new GameText(this, 0, 0, "PICK_ANY", 375, 32, "#fdfdfd")
       .setShadow(2, 2, "#000", 2)
       .setAlpha(0);
-    this.containerSettings = new ContainerSettings(this).setVisible(!1);
+
+    this.containerSettings = new ContainerSettings(this).setVisible(false);
+
+    this._createCoinIcons();
+    this._createPowerUpIcons();
+  }
+
+  _createCoinIcons() {
     this.coins = [];
-    for (a = 0; 12 > a; a++)
-      this.coins.push(new GameImage(this, 0, 0, "coin").setVisible(!1));
+    for (let i = 0; i < MAX_COINS; i++) {
+      this.coins.push(new GameImage(this, 0, 0, "coin").setVisible(false));
+    }
+  }
+
+  _createPowerUpIcons() {
     this.powerUps = [];
-    this.powerUps.push(new GameImage(this, 0, 0, "booster_1").setVisible(!1));
-    this.powerUps.push(new GameImage(this, 0, 0, "booster_2").setVisible(!1));
-    this.powerUps.push(new GameImage(this, 0, 0, "booster_3").setVisible(!1));
-    this.scale.on("resize", this.resize, this);
-    this.scale.refresh();
-    this.levelsData = this.cache.json.get("levels");
-    playMusic(this, "music");
-    this.loadLevel(!0);
+    for (let i = 1; i <= POWER_UP_COUNT; i++) {
+      this.powerUps.push(
+        new GameImage(this, 0, 0, `booster_${i}`).setVisible(false),
+      );
+    }
   }
-  setSettingsVisibility(a) {
-    this.tweenDarkOverlay(a);
-    a
-      ? ((this.gamePaused = !0),
-        this.containerSettings.showContainer(),
-        this.containerGame.pauseYarnSounds())
-      : ((this.gamePaused = !1), this.containerSettings.hideContainer());
+
+  // --------------------------------------------------------------------------
+  // UI toggle helpers
+  // --------------------------------------------------------------------------
+  setSettingsVisibility(visible) {
+    this.tweenDarkOverlay(visible);
+    if (visible) {
+      this.gamePaused = true;
+      this.containerSettings.showContainer();
+      this.containerGame.pauseYarnSounds();
+    } else {
+      this.gamePaused = false;
+      this.containerSettings.hideContainer();
+    }
   }
-  setGameOverVisibility(a) {
-    a
-      ? this.containerGameOver.showContainer()
-      : this.containerGameOver.hideContainer();
+
+  setGameOverVisibility(visible) {
+    if (visible) {
+      this.containerGameOver.showContainer();
+    } else {
+      this.containerGameOver.hideContainer();
+    }
   }
-  tweenDarkOverlay(a) {
-    this.darkOverlayTween?.stop();
-    this.darkOverlayTween = AlphaTween(this, this.darkOverlay, a ? 1 : 0, 245);
+
+  tweenDarkOverlay(show) {
+    if (this.darkOverlayTween) this.darkOverlayTween.stop();
+    this.darkOverlayTween = AlphaTween(
+      this,
+      this.darkOverlay,
+      show ? 1 : 0,
+      245,
+    );
   }
+
+  // --------------------------------------------------------------------------
+  // Language & UI update
+  // --------------------------------------------------------------------------
   updateLanguage() {
-    for (let a = this.ACTIVE_GAME_TEXTS.length - 1; 0 <= a; a--)
-      "undefined" === typeof this.ACTIVE_GAME_TEXTS[a].scene
-        ? (this.ACTIVE_GAME_TEXTS[a].destroy(),
-          (this.ACTIVE_GAME_TEXTS[a] = null),
-          this.ACTIVE_GAME_TEXTS.splice(
-            this.ACTIVE_GAME_TEXTS.indexOf(this.ACTIVE_GAME_TEXTS[a]),
-            1,
-          ))
-        : this.ACTIVE_GAME_TEXTS[a].translatableText &&
-          this.ACTIVE_GAME_TEXTS[a].updateLanguage();
+    // Remove destroyed texts from active list and update remaining
+    for (let i = this.ACTIVE_GAME_TEXTS.length - 1; i >= 0; i--) {
+      const text = this.ACTIVE_GAME_TEXTS[i];
+      if (typeof text.scene === "undefined") {
+        text.destroy();
+        this.ACTIVE_GAME_TEXTS.splice(i, 1);
+      } else if (text.translatableText) {
+        text.updateLanguage();
+      }
+    }
+
     this.containerTopUI.updateLevelNumber();
     this.updatePowerups();
-    inlHelper.rewardAds.active ||
+
+    if (!inlHelper.rewardAds.active && this.containerKeepPlaying.buttonPlayOn) {
       this.containerKeepPlaying.buttonPlayOn.texts[0].setText(
-        STR("PLAY_ON") + " " + REVIVE_PRICE,
+        `${STR("PLAY_ON")} ${REVIVE_PRICE}`,
       );
+    }
   }
+
+  // --------------------------------------------------------------------------
+  // Scroll & position animations
+  // --------------------------------------------------------------------------
   scrollGameToGrid() {
-    this.containerGame.isPickAnyActive = !1;
-    const a = this.scale.height / 2 - GAME_GRID_OFFSET;
-    this.containerGame.scrolledDown = !1;
+    this.containerGame.isPickAnyActive = false;
+    const centerY = this.scale.height / 2;
+    const targetY = centerY - GAME_GRID_OFFSET;
+
+    this.containerGame.scrolledDown = false;
+
     this.tweens.add({
       targets: this.containerGame,
-      y: a,
+      y: targetY,
       duration: 500,
       ease: "Cubic.easeInOut",
     });
+
     AlphaTween(this, [this.textPickAny, this.tabPickAny], 0, 250);
+
     this.tweens.add({
       targets: this.containerPowerUps,
       y: MAX_HEIGHT + 15,
       duration: 500,
       ease: "Cubic.easeInOut",
       onComplete: () => {
-        this.containerPowerUps.setInteractivity(!0);
+        this.containerPowerUps.setInteractivity(true);
       },
     });
   }
-  scrollGameToColumns(a) {
-    let b = 0;
-    this.containerGame.spawnColumns.forEach((f) => {
-      f.length > b && (b = f.length);
+
+  scrollGameToColumns(onCompleteCallback) {
+    let maxColumns = 0;
+    this.containerGame.spawnColumns.forEach((column) => {
+      if (column.length > maxColumns) maxColumns = column.length;
     });
-    GAME_COLUMN_OFFSET = 120 + 85 * Math.max(1, b - 2);
-    const e = this.scale.height / 2 - GAME_COLUMN_OFFSET;
-    this.containerGame.scrolledDown = !0;
+
+    GAME_COLUMN_OFFSET =
+      DEFAULT_COLUMN_OFFSET + 85 * Math.max(1, maxColumns - 2);
+    const centerY = this.scale.height / 2;
+    const targetY = centerY - GAME_COLUMN_OFFSET;
+
+    this.containerGame.scrolledDown = true;
+
     this.tweens.add({
       targets: this.containerGame,
-      y: e,
+      y: targetY,
       duration: 500,
       ease: "Cubic.easeInOut",
       onComplete: () => {
         AlphaTween(this, [this.textPickAny, this.tabPickAny], 1, 250);
-        a.call(this.containerGame);
+        onCompleteCallback.call(this.containerGame);
       },
     });
-    this.containerPowerUps.setInteractivity(!1);
+
+    this.containerPowerUps.setInteractivity(false);
     this.tweens.add({
       targets: this.containerPowerUps,
       y: MAX_HEIGHT + 150,
@@ -180,91 +260,142 @@ class SceneGame extends Phaser.Scene {
       ease: "Cubic.easeInOut",
     });
   }
+
+  // --------------------------------------------------------------------------
+  // Economy & rewards
+  // --------------------------------------------------------------------------
   updateCoins() {
     this.containerTopUI.updateCoins();
     this.containerKeepPlaying.updateCoins();
     this.updatePowerups();
     inlHelper.game.setScore(Coins);
   }
+
   updatePowerups() {
     this.containerPowerUps.updateNumbers();
   }
-  rewardSequence(a, b) {
-    if (-1 !== a) {
-      const e = a - Coins,
-        f = Math.min(Math.ceil(e / 8), 12),
-        h = Math.floor(e / f);
-      for (let n = 0; n < f; n++) {
-        const r = this.coins[n];
-        r.setPosition(this.cameras.main.centerX, this.cameras.main.centerY);
-        r.setVisible(!0);
-        r.setScale(0.5);
-        this.tweens.add({
-          targets: [r],
-          x: this.containerTopUI.iconCoins.getWorldTransformMatrix().tx,
-          y: this.containerTopUI.iconCoins.getWorldTransformMatrix().ty,
-          duration: 400,
-          delay: 40 * n,
-          ease: "Quad.In",
-          onComplete: () => {
-            r.setVisible(!1);
-            n === f - 1
-              ? ((Coins = a), GameData.Save(), this.onGameStart())
-              : (Coins += h);
-            playSound(this, "currency_count_in");
-            this.updateCoins();
-          },
-        });
-      }
+
+  rewardSequence(newCoins, powerUpIndex) {
+    if (newCoins !== -1) {
+      this._animateCoinReward(newCoins);
     }
-    -1 !== b &&
-      (this.powerUps[b].setPosition(
-        this.cameras.main.centerX,
-        this.cameras.main.centerY,
-      ),
-      this.powerUps[b].setVisible(!0),
-      this.powerUps[b].setScale(1),
+    if (powerUpIndex !== -1) {
+      this._animatePowerUpReward(powerUpIndex);
+    }
+  }
+
+  _animateCoinReward(targetCoins) {
+    const coinDifference = targetCoins - Coins;
+    const stepCount = Math.min(
+      Math.ceil(coinDifference / COIN_ANIM_STEP_DIVISOR),
+      MAX_COINS,
+    );
+    const coinIncrement = Math.floor(coinDifference / stepCount);
+    const mainCamera = this.cameras.main;
+    const coinDestX =
+      this.containerTopUI.iconCoins.getWorldTransformMatrix().tx;
+    const coinDestY =
+      this.containerTopUI.iconCoins.getWorldTransformMatrix().ty;
+
+    for (let i = 0; i < stepCount; i++) {
+      const coin = this.coins[i];
+      coin.setPosition(mainCamera.centerX, mainCamera.centerY);
+      coin.setVisible(true);
+      coin.setScale(COIN_START_SCALE);
+
       this.tweens.add({
-        targets: this.powerUps[b],
-        x: this.containerPowerUps.powerUps[b].getWorldTransformMatrix().tx,
-        y: this.containerPowerUps.powerUps[b].getWorldTransformMatrix().ty,
-        duration: 500,
-        delay: 50,
+        targets: coin,
+        x: coinDestX,
+        y: coinDestY,
+        duration: 400,
+        delay: 40 * i,
         ease: "Quad.In",
         onComplete: () => {
-          this.powerUps[b].setVisible(!1);
-          PowerUps[b]++;
-          this.updatePowerups();
-          GameData.Save();
+          coin.setVisible(false);
+          if (i === stepCount - 1) {
+            Coins = targetCoins;
+            GameData.Save();
+            this.onGameStart();
+          } else {
+            Coins += coinIncrement;
+          }
+          playSound(this, "currency_count_in");
+          this.updateCoins();
         },
-      }));
+      });
+    }
   }
+
+  _animatePowerUpReward(powerUpIndex) {
+    const powerUp = this.powerUps[powerUpIndex];
+    const target = this.containerPowerUps.powerUps[powerUpIndex];
+    const destX = target.getWorldTransformMatrix().tx;
+    const destY = target.getWorldTransformMatrix().ty;
+
+    powerUp.setPosition(this.cameras.main.centerX, this.cameras.main.centerY);
+    powerUp.setVisible(true);
+    powerUp.setScale(1);
+
+    this.tweens.add({
+      targets: powerUp,
+      x: destX,
+      y: destY,
+      duration: 500,
+      delay: 50,
+      ease: "Quad.In",
+      onComplete: () => {
+        powerUp.setVisible(false);
+        PowerUps[powerUpIndex]++;
+        this.updatePowerups();
+        GameData.Save();
+      },
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // Game lifecycle
+  // --------------------------------------------------------------------------
   revive() {
     this.revived++;
-    this.gamePaused = !1;
+    this.gamePaused = false;
     this.containerGame.reviveGameplay();
     this.containerKeepPlaying.hideContainer();
-    this.tweenDarkOverlay(!1);
+    this.tweenDarkOverlay(false);
   }
-  loadLevel(a = !1) {
-    let b = CurrentLevel - 1;
-    const e = this.levelsData.length;
-    b >= e && (b = 499 < e ? 499 + ((b - 499) % (e - 499)) : b % e);
-    const f = this.levelsData[b];
-    f || console.error(`Critical: Level data missing at index ${b}.`);
-    a
-      ? (this.containerGame.loadLevel(f),
-        this.containerTopUI.updateLevelNumber(),
-        this.startGameAnimation())
-      : this.containerGameOver.hideContainer(() => {
-          this.containerGame.loadLevel(f);
-          this.containerTopUI.updateLevelNumber();
-          this.startGameAnimation();
-        }, this);
+
+  loadLevel(isFirstLoad = false) {
+    const totalLevels = this.levelsData.length;
+    let levelIndex = CurrentLevel - 1;
+    if (levelIndex >= totalLevels) {
+      levelIndex =
+        totalLevels > 499
+          ? 499 + ((levelIndex - 499) % (totalLevels - 499))
+          : levelIndex % totalLevels;
+    }
+
+    const levelData = this.levelsData[levelIndex];
+    if (!levelData) {
+      console.error(`Critical: Level data missing at index ${levelIndex}.`);
+      return;
+    }
+
+    const startLevel = () => {
+      this.containerGame.loadLevel(levelData);
+      this.containerTopUI.updateLevelNumber();
+      this.startGameAnimation();
+    };
+
+    if (isFirstLoad) {
+      startLevel();
+    } else {
+      this.containerGameOver.hideContainer(() => startLevel(), this);
+    }
   }
+
   startGameAnimation() {
-    this.textLevelStart.setText(STR("LEVEL") + CurrentLevel);
-    this.tweenDarkOverlay(!0);
+    this.textLevelStart.setText(`${STR("LEVEL")}${CurrentLevel}`);
+    this.tweenDarkOverlay(true);
+
     AlphaTween(
       this,
       this.textLevelStart,
@@ -272,16 +403,18 @@ class SceneGame extends Phaser.Scene {
       250,
       () => {
         this.time.delayedCall(500, () => {
-          this.tweenDarkOverlay(!1);
+          this.tweenDarkOverlay(false);
           AlphaTween(
             this,
             this.textLevelStart,
             0,
             250,
             () => {
-              if (-1 !== this.rewardNewCoins || -1 !== this.rewardPowerUp)
+              if (this.rewardNewCoins !== -1 || this.rewardPowerUp !== -1) {
                 this.rewardSequence(this.rewardNewCoins, this.rewardPowerUp);
-              else this.onGameStart();
+              } else {
+                this.onGameStart();
+              }
             },
             this,
           );
@@ -290,123 +423,177 @@ class SceneGame extends Phaser.Scene {
       this,
     );
   }
+
   onGameStart() {
-    this.gamePaused = !1;
+    this.gamePaused = false;
     this.revived = 0;
-    this.rewardPowerUp = this.rewardNewCoins = -1;
-    1 === CurrentLevel &&
-      ((this.containerGame.TUTORIAL_STEP = 1),
-      this.containerGame.tutorialStep(this.containerGame.TUTORIAL_STEP));
+    this.rewardNewCoins = -1;
+    this.rewardPowerUp = -1;
+
+    if (CurrentLevel === 1) {
+      this.containerGame.TUTORIAL_STEP = 1;
+      this.containerGame.tutorialStep(1);
+    }
+
     inlHelper.game.setLevel(CurrentLevel);
-    inlHelper.game.onGameStart(!1);
+    inlHelper.game.onGameStart(false);
   }
-  gameOver(a) {
-    this.gamePaused = !0;
+
+  gameOver(isWin) {
+    this.gamePaused = true;
     this.containerGame.pauseYarnSounds();
     this.containerGame.hideYarnStrings();
-    inlHelper.game.onGameOver(a ? GAMEOVER_BY_WIN : GAMEOVER_BY_LOSE);
+
+    inlHelper.game.onGameOver(isWin ? GAMEOVER_BY_WIN : GAMEOVER_BY_LOSE);
     this.scrollGameToGrid();
-    this.tweenDarkOverlay(!0);
-    a
-      ? (playSound(this, "result_win"),
-        CurrentLevel++,
-        GameData.Save(),
-        this.containerWellDone.updateBar(),
-        this.containerWellDone.showContainer(() => {
-          this.containerWellDone.barAnimation(() => {
-            this.containerWellDone.hideContainer(() => {
-              this.containerGameOver.updateGameOver(a);
-              this.setGameOverVisibility(!0);
-            });
-          }, this);
-        }, this))
-      : (playSound(this, "result_lose"),
-        this.containerOutOfSpace.showContainer(() => {
-          this.time.delayedCall(500, () => {
-            this.containerOutOfSpace.hideContainer(() => {
-              3 > this.revived
-                ? (this.containerKeepPlaying.showContainer(),
-                  this.containerKeepPlaying.textNoThanks.setInteractive(),
-                  this.containerKeepPlaying.buttonPlayOn.unlock())
-                : (this.containerGameOver.updateGameOver(!1),
-                  this.setGameOverVisibility(!0));
-            });
-          });
-        }, this));
+    this.tweenDarkOverlay(true);
+
+    if (isWin) {
+      this._handleWin();
+    } else {
+      this._handleLoss();
+    }
   }
+
+  _handleWin() {
+    playSound(this, "result_win");
+    CurrentLevel++;
+    GameData.Save();
+
+    this.containerWellDone.updateBar();
+    this.containerWellDone.showContainer(() => {
+      this.containerWellDone.barAnimation(() => {
+        this.containerWellDone.hideContainer(() => {
+          this.containerGameOver.updateGameOver(true);
+          this.setGameOverVisibility(true);
+        });
+      }, this);
+    }, this);
+  }
+
+  _handleLoss() {
+    playSound(this, "result_lose");
+    this.containerOutOfSpace.showContainer(() => {
+      this.time.delayedCall(500, () => {
+        this.containerOutOfSpace.hideContainer(() => {
+          if (this.revived < 3) {
+            this.containerKeepPlaying.showContainer();
+            this.containerKeepPlaying.textNoThanks.setInteractive();
+            this.containerKeepPlaying.buttonPlayOn.unlock();
+          } else {
+            this.containerGameOver.updateGameOver(false);
+            this.setGameOverVisibility(true);
+          }
+        });
+      });
+    }, this);
+  }
+
+  // --------------------------------------------------------------------------
+  // Audio
+  // --------------------------------------------------------------------------
   updateSoundVolume() {
-    this.containerGame?.updateYarnVolume();
+    if (this.containerGame) {
+      this.containerGame.updateYarnVolume();
+    }
   }
-  resize(a) {
-    this.containerGame.scrolledDown
-      ? this.containerGame.setPosition(
-          a.width / 2,
-          a.height / 2 - GAME_COLUMN_OFFSET,
-        )
-      : this.containerGame.setPosition(
-          a.width / 2,
-          a.height / 2 - GAME_GRID_OFFSET,
-        );
-    this.containerGame.setScale(Math.min(a.width / 578, 0.95));
-    this.containerTopUI.setPosition(a.width / 2, 0);
-    this.containerTopUI.resize(a);
-    this.containerPowerUps.setPosition(a.width / 2, a.height + 15);
-    this.containerPowerUps.resize(a);
-    this.containerSettings.setBaseScale(Math.min(a.width / 550, 1));
-    this.containerSettings.setPosition(a.width / 2, a.height / 2);
-    this.containerSettings.defaultY = a.height / 2;
-    this.containerGameOver.setPosition(a.width / 2, a.height / 2);
-    this.containerGameOver.resize(a);
-    this.containerGameOver.defaultY = a.height / 2;
-    this.containerOutOfSpace.setPosition(a.width / 2, a.height / 2);
-    this.containerWellDone.setPosition(a.width / 2, a.height / 2);
-    this.containerKeepPlaying.setPosition(a.width / 2, a.height / 2);
-    this.containerKeepPlaying.resize(a);
-    this.textLevelStart.setPosition(a.width / 2, a.height / 2);
-    this.textPickAny.setPosition(a.width / 2, a.height / 2 - 356);
-    this.tabPickAny.setPosition(a.width / 2, a.height / 2 - 350);
+
+  // --------------------------------------------------------------------------
+  // Resize handler
+  // --------------------------------------------------------------------------
+  resize(gameSize) {
+    const centerX = gameSize.width / 2;
+    const centerY = gameSize.height / 2;
+
+    const containerY = this.containerGame.scrolledDown
+      ? centerY - GAME_COLUMN_OFFSET
+      : centerY - GAME_GRID_OFFSET;
+
+    this.containerGame.setPosition(centerX, containerY);
+    this.containerGame.setScale(Math.min(gameSize.width / 578, 0.95));
+
+    this.containerTopUI.setPosition(centerX, 0);
+    this.containerTopUI.resize(gameSize);
+
+    this.containerPowerUps.setPosition(centerX, gameSize.height + 15);
+    this.containerPowerUps.resize(gameSize);
+
+    this.containerSettings.setBaseScale(Math.min(gameSize.width / 550, 1));
+    this.containerSettings.setPosition(centerX, centerY);
+    this.containerSettings.defaultY = centerY;
+
+    this.containerGameOver.setPosition(centerX, centerY);
+    this.containerGameOver.resize(gameSize);
+    this.containerGameOver.defaultY = centerY;
+
+    this.containerOutOfSpace.setPosition(centerX, centerY);
+    this.containerWellDone.setPosition(centerX, centerY);
+    this.containerKeepPlaying.setPosition(centerX, centerY);
+    this.containerKeepPlaying.resize(gameSize);
+
+    this.textLevelStart.setPosition(centerX, centerY);
+    this.textPickAny.setPosition(centerX, centerY + PICK_ANY_Y_OFFSET);
+    this.tabPickAny.setPosition(centerX, centerY + TAB_Y_OFFSET);
   }
+
+  // --------------------------------------------------------------------------
+  // Time/tween control
+  // --------------------------------------------------------------------------
   resumeGameplay() {
     this.tweens.resumeAll();
     this.time.timeScale = 1;
   }
+
   pauseGameplay() {
     this.tweens.pauseAll();
     this.time.timeScale = 0;
   }
+
+  // --------------------------------------------------------------------------
+  // Focus/blur handlers
+  // --------------------------------------------------------------------------
   onGameResume() {
     setTimeout(() => {
       LOG("SceneGame.onGameResume");
-      SceneGame.instance.PAUSED &&
-        ((SceneGame.instance.PAUSED = !1),
-        SceneGame.instance.resumeGameplay(),
-        resumeMusic(),
-        resumeAudioContext());
+      if (SceneGame.instance.PAUSED) {
+        SceneGame.instance.PAUSED = false;
+        SceneGame.instance.resumeGameplay();
+        resumeMusic();
+        resumeAudioContext();
+      }
     }, 250);
   }
+
   onGamePause() {
     LOG("SceneGame.onGamePause");
-    SceneGame.instance.PAUSED ||
-      (this.containerGameOver.visible ||
-        this.containerKeepPlaying.visible ||
-        this.containerOutOfSpace.visible ||
-        this.containerWellDone.visible ||
-        this.containerSettings.visible ||
-        this.setSettingsVisibility(!0),
-      (SceneGame.instance.PAUSED = !0),
-      SceneGame.instance.pauseGameplay(),
-      pauseMusic());
-  }
-  onGamePauseAD() {
-    LOG("SceneGame.onGamePauseAD");
-    SceneGame.instance.PAUSED = !0;
+    if (SceneGame.instance.PAUSED) return;
+
+    if (
+      !this.containerGameOver.visible &&
+      !this.containerKeepPlaying.visible &&
+      !this.containerOutOfSpace.visible &&
+      !this.containerWellDone.visible &&
+      !this.containerSettings.visible
+    ) {
+      this.setSettingsVisibility(true);
+    }
+
+    SceneGame.instance.PAUSED = true;
     SceneGame.instance.pauseGameplay();
     pauseMusic();
   }
+
+  onGamePauseAD() {
+    LOG("SceneGame.onGamePauseAD");
+    SceneGame.instance.PAUSED = true;
+    SceneGame.instance.pauseGameplay();
+    pauseMusic();
+  }
+
   onGameResumeAD() {
     setTimeout(() => {
       LOG("SceneGame.onGameResumeAD");
-      SceneGame.instance.PAUSED = !1;
+      SceneGame.instance.PAUSED = false;
       SceneGame.instance.resumeGameplay();
       resumeMusic();
       resumeAudioContext();
@@ -414,6 +601,7 @@ class SceneGame extends Phaser.Scene {
   }
 }
 
+// Module registration (preserved as original)
 src.register("scenes.SceneGame", SceneGame);
 src.expose({ GAME_GRID_OFFSET, SceneGame });
 src.exposeAccessors({
