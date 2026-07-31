@@ -1,9 +1,9 @@
-var ScenePreload = new Phaser.Class({
-  Extends: Phaser.Scene,
-  initialize: function () {
-    Phaser.Scene.call(this, { key: "ScenePreload", active: !0 });
-  },
-  preload: function () {
+class ScenePreload extends Phaser.Scene {
+  constructor() {
+    super({ key: "ScenePreload", active: !0 });
+  }
+
+  preload() {
     this.cameras.main.setBackgroundColor("#000000");
     gameConfig.inlLogoAllowed
       ? (this.load.audio("inlogic_logo", [
@@ -16,8 +16,9 @@ var ScenePreload = new Phaser.Class({
         }),
         this.load.start())
       : this.startSplashLoading();
-  },
-  logoSequence: function () {
+  }
+
+  logoSequence() {
     this.logo = this.add
       .image(
         this.cameras.main.centerX,
@@ -46,8 +47,9 @@ var ScenePreload = new Phaser.Class({
         this.startSplashLoading();
       },
     });
-  },
-  startSplashLoading: function () {
+  }
+
+  startSplashLoading() {
     this.load.image("tap_window", "assets/splash/tap_window.png");
     this.load.image("splash_horizontal", "assets/splash/splash_horizontal.png");
     this.load.image("splash_vertical", "assets/splash/splash_vertical.png");
@@ -60,15 +62,17 @@ var ScenePreload = new Phaser.Class({
       this.loadAllAssets();
     });
     this.load.start();
-  },
-  showSplash: function () {
+  }
+
+  showSplash() {
     this.imgSplash = this.add.image(0, 0, "splash_vertical");
     this.imgSplashLogo = this.add.image(0, 0, "splash_logo");
     this.layoutSplash(this.cameras.main.width, this.cameras.main.height);
-  },
-  layoutSplash: function (a, b) {
+  }
+
+  layoutSplash(a, b) {
     if (this.imgSplash) {
-      var e = a > b;
+      let e = a > b;
       this.imgSplash.setTexture(e ? "splash_horizontal" : "splash_vertical");
       this.imgSplash.setPosition(a / 2, b / 2);
       this.imgSplash.setScale(
@@ -93,8 +97,9 @@ var ScenePreload = new Phaser.Class({
             ),
             this.imgSplashLogo.setPosition(a / 2, (e + b) / 2)));
     }
-  },
-  loadAllAssets: function () {
+  }
+
+  loadAllAssets() {
     this.loadProgress = 0;
     this.barBg = this.add.image(0, 0, "loading");
     this.barFill = this.add.image(0, 0, "loading1");
@@ -171,7 +176,7 @@ var ScenePreload = new Phaser.Class({
     );
     this.load.on(
       "progress",
-      function (a) {
+      (a) => {
         this.loadProgress = a;
         this.updateMask(a);
       },
@@ -179,7 +184,7 @@ var ScenePreload = new Phaser.Class({
     );
     this.load.on(
       "complete",
-      function () {
+      () => {
         languages = new Languages(this.game);
         loadLanguageSettings();
         GameData.Load();
@@ -188,10 +193,11 @@ var ScenePreload = new Phaser.Class({
       },
       this,
     );
-    this.load.on("fileprogress", function (a) {});
+    this.load.on("fileprogress", () => {});
     this.load.start();
-  },
-  updateMask: function (a) {
+  }
+
+  updateMask(a) {
     this.barMask.clear();
     this.barMask.fillStyle(16777215);
     const b = this.barFill.displayWidth,
@@ -202,8 +208,9 @@ var ScenePreload = new Phaser.Class({
       b * a,
       e,
     );
-  },
-  _create: function () {
+  }
+
+  _create() {
     this.time.delayedCall(500, () => {
       this.barBg && this.barBg.setVisible(!1);
       this.barFill && this.barFill.setVisible(!1);
@@ -234,10 +241,11 @@ var ScenePreload = new Phaser.Class({
         .setInteractive();
       this.layoutUI(this.cameras.main.width, this.cameras.main.height);
     });
-  },
-  layoutUI: function (a, b) {
+  }
+
+  layoutUI(a, b) {
     const e = this.getBottomAnchorY(b);
-    var f = Math.min(a / 600, 1);
+    let f = Math.min(a / 600, 1);
     this.barBg &&
       this.barFill &&
       (this.barBg.setPosition(a / 2, e).setScale(f),
@@ -248,25 +256,31 @@ var ScenePreload = new Phaser.Class({
       this.tapText.setPosition(a / 2, e).setScale(f),
       this.imgTapWindow && this.imgTapWindow.setPosition(a / 2, e).setScale(f));
     this.startButton && this.startButton.setPosition(a / 2, b / 2);
-  },
-  getBottomAnchorY: function (a) {
+  }
+
+  getBottomAnchorY(a) {
     return a - Math.min(200, 0.2 * a);
-  },
-  create: function () {
+  }
+
+  create() {
     this.scale.on("resize", this.resize, this);
     this.events.once("shutdown", () => {
       this.scale.off("resize", this.resize, this);
     });
     this.scale.refresh();
-  },
-  resize: function (a) {
-    var b = a.width;
+  }
+
+  resize(a) {
+    const b = a.width;
     a = a.height;
     this.cameras.resize(b, a);
     this.logo?.setPosition(b / 2, a / 2);
     this.layoutSplash(b, a);
     this.layoutUI(b, a);
-  },
-});
+  }
+}
 
 src.register("scenes.ScenePreload", ScenePreload);
+src.expose({ ScenePreload });
+
+export { ScenePreload };

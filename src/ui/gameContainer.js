@@ -51,3 +51,6 @@ class GameContainer extends Phaser.GameObjects.Container {
 }
 
 src.register("ui.GameContainer", GameContainer);
+src.expose({ GameContainer });
+
+export { GameContainer };

@@ -65,27 +65,32 @@ class ContainerGrid extends Phaser.GameObjects.Container {
   }
   initEraser() {
     if (!this.scene.textures.exists("eraser_pixel")) {
-      var a = this.scene.make.graphics({ x: 0, y: 0, add: !1 });
-      a.fillStyle(16777215, 1).fillRect(
+      const graphics = this.scene.make.graphics({ x: 0, y: 0, add: !1 });
+      graphics.fillStyle(16777215, 1).fillRect(
         0,
         0,
         this.tileSizeX + 1,
         this.tileSizeY,
       );
-      a.generateTexture("eraser_pixel", this.tileSizeX + 1, this.tileSizeY);
-      a.destroy();
+      graphics.generateTexture(
+        "eraser_pixel",
+        this.tileSizeX + 1,
+        this.tileSizeY,
+      );
+      graphics.destroy();
     }
-    this.scene.textures.exists("eraser_pixel_down") ||
-      ((a = this.scene.make.graphics({ x: 0, y: 0, add: !1 })),
-      a
+    if (!this.scene.textures.exists("eraser_pixel_down")) {
+      const graphics = this.scene.make.graphics({ x: 0, y: 0, add: !1 });
+      graphics
         .fillStyle(16777215, 1)
-        .fillRect(0, 0, this.tileSizeX + 1, this.tileSizeX + 5),
-      a.generateTexture(
+        .fillRect(0, 0, this.tileSizeX + 1, this.tileSizeX + 5);
+      graphics.generateTexture(
         "eraser_pixel_down",
         this.tileSizeX + 1,
         this.tileSizeX + 5,
-      ),
-      a.destroy());
+      );
+      graphics.destroy();
+    }
   }
   removeStitch(a, b) {
     this.dataGrid[b][a] = null;
@@ -120,7 +125,7 @@ class ContainerGrid extends Phaser.GameObjects.Container {
     this.removedStitches === this.totalStitches && this.scene.gameOver(!0);
   }
   updateEdge(a, b) {
-    var e = this.gridSize;
+    let e = this.gridSize;
     if ("bottom" === a) {
       for (--e; 0 <= e; e--)
         if (null !== this.dataGrid[e][b]) {
@@ -157,3 +162,6 @@ class ContainerGrid extends Phaser.GameObjects.Container {
 }
 
 src.register("features.gameplay.ContainerGrid", ContainerGrid);
+src.expose({ ContainerGrid });
+
+export { ContainerGrid };

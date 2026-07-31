@@ -1,11 +1,13 @@
-function inlogicLog(...a) {}
-function inlogicError(...a) {
+const { inlHelper } = globalThis;
+
+const inlogicLog = (...a) => {};
+const inlogicError = (...a) => {
   console.error(">INL ERROR<", ...a);
-}
-inlogicLog("Module initialized! v" + inlHelper.VERSION);
-function showToast(a, b = 3e3) {
+};
+inlogicLog(`Module initialized! v${inlHelper.VERSION}`);
+const showToast = (a, b = 3e3) => {
   if (null != document.body) {
-    var e = document.createElement("div");
+    const e = document.createElement("div");
     e.textContent = a;
     e.style.position = "fixed";
     e.style.left = "50%";
@@ -33,24 +35,24 @@ function showToast(a, b = 3e3) {
       }, 500);
     }, b);
   }
-}
-inlHelper.ads.showFakeAd = function (
+};
+inlHelper.ads.showFakeAd = (
   a = '"This is a test inlogic ad. Closing in 5 seconds..."',
-) {
-  function b(aa) {
+) => {
+  const b = (aa) => {
     aa.preventDefault();
     aa.stopPropagation();
-  }
-  function e() {
+  };
+  const e = () => {
     h ||
       ((h = !0),
       inlHelper.game.resumeGame && inlHelper.game.resumeGame(),
       inlHelper.game.setMute && inlHelper.game.setMute(!1),
       document.body.contains(r) && document.body.removeChild(r));
-  }
-  var f = document.getElementById("adOverlay");
+  };
+  let f = document.getElementById("adOverlay");
   f && f.parentNode && f.parentNode.removeChild(f);
-  var h = !1,
+  let h = !1,
     n = !1;
   const r = document.createElement("div");
   r.id = "adOverlay";
@@ -118,10 +120,10 @@ inlHelper.ads.showFakeAd = function (
   f.appendChild(x);
   r.appendChild(f);
   document.body.appendChild(r);
-  setTimeout(function () {
+  setTimeout(() => {
     e();
   }, 5e3);
-  setTimeout(function () {
+  setTimeout(() => {
     r.removeEventListener("click", b, !0);
     r.removeEventListener("mouseup", b, !0);
     r.removeEventListener("touchend", b, !0);
@@ -131,12 +133,12 @@ inlHelper.ads.showFakeAd = function (
     n = !0;
   }, 350);
 };
-inlHelper.rewardAds.showFakeRewAd = function (a, b, e) {
-  function f(ba) {
+inlHelper.rewardAds.showFakeRewAd = (a, b, e) => {
+  const f = (ba) => {
     ba.preventDefault();
     ba.stopPropagation();
-  }
-  var h = document.getElementById("rewardAdOverlay");
+  };
+  let h = document.getElementById("rewardAdOverlay");
   h && h.parentNode && h.parentNode.removeChild(h);
   const n = document.createElement("div");
   n.id = "rewardAdOverlay";
@@ -151,7 +153,7 @@ inlHelper.rewardAds.showFakeRewAd = function (a, b, e) {
   n.style.alignItems = "center";
   n.style.zIndex = "1000";
   n.style.pointerEvents = "none";
-  var r = !1,
+  let r = !1,
     t = !1;
   n.addEventListener("click", f, !0);
   n.addEventListener("mouseup", f, !0);
@@ -238,7 +240,7 @@ inlHelper.rewardAds.showFakeRewAd = function (a, b, e) {
         inlHelper.game.setMute && inlHelper.game.setMute(!1)),
       document.body.contains(n) && document.body.removeChild(n));
   });
-  setTimeout(function () {
+  setTimeout(() => {
     n.removeEventListener("click", f, !0);
     n.removeEventListener("mouseup", f, !0);
     n.removeEventListener("touchend", f, !0);
@@ -252,3 +254,6 @@ inlHelper.rewardAds.showFakeRewAd = function (a, b, e) {
 
 src.register("inlogic.inlHelper", inlHelper);
 src.register("inlogic.helpers", { inlogicLog, inlogicError, showToast });
+src.expose({ inlogicLog, inlogicError, showToast });
+
+export { inlHelper, inlogicLog, inlogicError, showToast };

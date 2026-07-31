@@ -80,7 +80,7 @@ class YarnBall extends Phaser.GameObjects.Container {
       this.isFlying = !0;
       this.scene.containerGame.isEndOfLevel() &&
         (this.moveSpeed = MOVE_SPEED_END);
-      var a = this.path[0],
+      const a = this.path[0],
         b = (this.x + a.x) / 2,
         e = (this.y + a.y) / 2;
       this.lifeText.setVisible(!1);
@@ -142,7 +142,7 @@ class YarnBall extends Phaser.GameObjects.Container {
   }
   update(a) {
     if (this.isMoving && !this.isFlying && this.path) {
-      var b = this.logicalProgress;
+      let b = this.logicalProgress;
       this.logicalProgress += (this.moveSpeed * a) / 1e3;
       1 <= this.logicalProgress &&
         ((this.logicalProgress = 1), (this.isMoving = !1));
@@ -150,10 +150,10 @@ class YarnBall extends Phaser.GameObjects.Container {
       this.setPosition(a.x, a.y);
       this.currentPathIndex = a.segmentIndex;
       a = this.grid.gridSize;
-      var e = 4 * a,
-        f = Math.floor(b * e);
+      const e = 4 * a;
+      let f = Math.floor(b * e);
       for (b = Math.floor(this.logicalProgress * e); f <= b; f++) {
-        var h = f % e;
+        let h = f % e;
         const n = Math.floor(h / a);
         h %= a;
         let r = -1,
@@ -212,7 +212,7 @@ class YarnBall extends Phaser.GameObjects.Container {
         : (this.targetPos = null));
   }
   getPointOnPath(a) {
-    var b = this.path.length - 1;
+    let b = this.path.length - 1;
     a *= b;
     b = Phaser.Math.Clamp(Math.floor(a), 0, b - 1);
     a -= b;
@@ -271,7 +271,7 @@ class YarnBall extends Phaser.GameObjects.Container {
       );
     -27 === this.lifeText.y &&
       (this.lifeText.setVisible(!0), (this.lifeText.y = -2));
-    var a = this.path[this.currentPathIndex + 1],
+    let a = this.path[this.currentPathIndex + 1],
       b = this.path[this.currentPathIndex];
     if (!a) return (this.setStraightFrame(), !1);
     a = Phaser.Math.Distance.Between(this.x, this.y, a.x, a.y);
@@ -322,23 +322,23 @@ class YarnBall extends Phaser.GameObjects.Container {
     super.destroy(a);
   }
 }
-BACKGROUND_LIGHT = "#fdfdfd";
-PRIMARY_LIGHT = "#d4d8f9";
-TEXT_LIGHT = "#50537f";
-BACKGROUND_DARK = "#0e0f1c";
-PRIMARY_DARK = "#23253f";
-TEXT_DARK = "#bec2f7";
-ARROW_LIGHT = "#0C1D38";
-ARROW_DARK = "#a8b8fd";
-ARROW_RED = "#e85959";
-ARROW_HINT = "#62FA7F";
-TUTORIAL_LEVEL_GAMEPLAY = 1;
-TUTORIAL_BUTTON_PLAY = 2;
-TUTORIAL_LEVEL_ZOOM = 5;
-TUTORIAL_LEVEL_CHALLENGE = 6;
-CHALLENGE_LEVELS_LENGTH = 7;
-LEVELS_PER_FILE = 50;
-LEVELS_PER_FIRST_FILE = 100;
+const BACKGROUND_LIGHT = "#fdfdfd";
+const PRIMARY_LIGHT = "#d4d8f9";
+const TEXT_LIGHT = "#50537f";
+const BACKGROUND_DARK = "#0e0f1c";
+const PRIMARY_DARK = "#23253f";
+const TEXT_DARK = "#bec2f7";
+const ARROW_LIGHT = "#0C1D38";
+const ARROW_DARK = "#a8b8fd";
+const ARROW_RED = "#e85959";
+const ARROW_HINT = "#62FA7F";
+const TUTORIAL_LEVEL_GAMEPLAY = 1;
+const TUTORIAL_BUTTON_PLAY = 2;
+const TUTORIAL_LEVEL_ZOOM = 5;
+const TUTORIAL_LEVEL_CHALLENGE = 6;
+const CHALLENGE_LEVELS_LENGTH = 7;
+const LEVELS_PER_FILE = 50;
+const LEVELS_PER_FIRST_FILE = 100;
 
 src.register("features.gameplay.yarnBallSettings", {
   MOVE_SPEED_DEFAULT,
@@ -346,3 +346,50 @@ src.register("features.gameplay.yarnBallSettings", {
   LAUNCH_FLY_MS,
 });
 src.register("features.gameplay.YarnBall", YarnBall);
+src.expose({
+  MOVE_SPEED_DEFAULT,
+  MOVE_SPEED_END,
+  LAUNCH_FLY_MS,
+  YarnBall,
+  BACKGROUND_LIGHT,
+  PRIMARY_LIGHT,
+  TEXT_LIGHT,
+  BACKGROUND_DARK,
+  PRIMARY_DARK,
+  TEXT_DARK,
+  ARROW_LIGHT,
+  ARROW_DARK,
+  ARROW_RED,
+  ARROW_HINT,
+  TUTORIAL_LEVEL_GAMEPLAY,
+  TUTORIAL_BUTTON_PLAY,
+  TUTORIAL_LEVEL_ZOOM,
+  TUTORIAL_LEVEL_CHALLENGE,
+  CHALLENGE_LEVELS_LENGTH,
+  LEVELS_PER_FILE,
+  LEVELS_PER_FIRST_FILE,
+});
+
+export {
+  MOVE_SPEED_DEFAULT,
+  MOVE_SPEED_END,
+  LAUNCH_FLY_MS,
+  YarnBall,
+  BACKGROUND_LIGHT,
+  PRIMARY_LIGHT,
+  TEXT_LIGHT,
+  BACKGROUND_DARK,
+  PRIMARY_DARK,
+  TEXT_DARK,
+  ARROW_LIGHT,
+  ARROW_DARK,
+  ARROW_RED,
+  ARROW_HINT,
+  TUTORIAL_LEVEL_GAMEPLAY,
+  TUTORIAL_BUTTON_PLAY,
+  TUTORIAL_LEVEL_ZOOM,
+  TUTORIAL_LEVEL_CHALLENGE,
+  CHALLENGE_LEVELS_LENGTH,
+  LEVELS_PER_FILE,
+  LEVELS_PER_FIRST_FILE,
+};

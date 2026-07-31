@@ -1,4 +1,4 @@
-function setMusicVolume(a) {
+const setMusicVolume = (a) => {
   MusicVolume = a = Math.min(Math.max(a, 0), 1);
   GameData.Save();
   updateMusicVolume();
@@ -13,8 +13,8 @@ function setMusicVolume(a) {
   0 === a
     ? b.musicSliderLogo.setTexture("spritesheet", "music_off_icn")
     : b.musicSliderLogo.setTexture("spritesheet", "music_on_icn");
-}
-function setSoundVolume(a) {
+};
+const setSoundVolume = (a) => {
   SoundVolume = a = Math.min(Math.max(a, 0), 1);
   SceneGame.instance.updateSoundVolume();
   GameData.Save();
@@ -35,8 +35,11 @@ function setSoundVolume(a) {
         "spritesheet",
         DarkTheme ? "sound_on_icn" : "sound_on_icn_LIGHT",
       );
-}
+};
 inlHelper.game.setSoundVolume = setSoundVolume;
 inlHelper.game.setMusicVolume = setMusicVolume;
 
 src.register("features.settings.volumeSettings", { setMusicVolume, setSoundVolume });
+src.expose({ setMusicVolume, setSoundVolume });
+
+export { setMusicVolume, setSoundVolume };

@@ -4,151 +4,169 @@
  * (c) Sindre Sorhus; MIT License
  */
 
-!(function () {
-  "use strict";
-  var c =
-      "undefined" != typeof window && void 0 !== window.document
-        ? window.document
-        : {},
-    e = "undefined" != typeof module && module.exports,
-    s = (function () {
-      for (
-        var e,
-          n = [
-            [
-              "requestFullscreen",
-              "exitFullscreen",
-              "fullscreenElement",
-              "fullscreenEnabled",
-              "fullscreenchange",
-              "fullscreenerror",
-            ],
-            [
-              "webkitRequestFullscreen",
-              "webkitExitFullscreen",
-              "webkitFullscreenElement",
-              "webkitFullscreenEnabled",
-              "webkitfullscreenchange",
-              "webkitfullscreenerror",
-            ],
-            [
-              "webkitRequestFullScreen",
-              "webkitCancelFullScreen",
-              "webkitCurrentFullScreenElement",
-              "webkitCancelFullScreen",
-              "webkitfullscreenchange",
-              "webkitfullscreenerror",
-            ],
-            [
-              "mozRequestFullScreen",
-              "mozCancelFullScreen",
-              "mozFullScreenElement",
-              "mozFullScreenEnabled",
-              "mozfullscreenchange",
-              "mozfullscreenerror",
-            ],
-            [
-              "msRequestFullscreen",
-              "msExitFullscreen",
-              "msFullscreenElement",
-              "msFullscreenEnabled",
-              "MSFullscreenChange",
-              "MSFullscreenError",
-            ],
-          ],
-          l = 0,
-          r = n.length,
-          t = {};
-        l < r;
-        l++
-      )
-        if ((e = n[l]) && e[1] in c) {
-          for (l = 0; l < e.length; l++) t[n[0][l]] = e[l];
-          return t;
-        }
-      return !1;
-    })(),
-    l = { change: s.fullscreenchange, error: s.fullscreenerror },
-    n = {
-      request: function (t, u) {
-        return new Promise(
-          function (e, n) {
-            var l = function () {
-              (this.off("change", l), e());
-            }.bind(this);
-            this.on("change", l);
-            var r = (t = t || c.documentElement)[s.requestFullscreen](u);
-            r instanceof Promise && r.then(l).catch(n);
-          }.bind(this),
-        );
-      },
-      exit: function () {
-        return new Promise(
-          function (e, n) {
-            var l, r;
-            this.isFullscreen
-              ? ((l = function () {
-                  (this.off("change", l), e());
-                }.bind(this)),
-                this.on("change", l),
-                (r = c[s.exitFullscreen]()) instanceof Promise &&
-                  r.then(l).catch(n))
-              : e();
-          }.bind(this),
-        );
-      },
-      toggle: function (e, n) {
-        return this.isFullscreen ? this.exit() : this.request(e, n);
-      },
-      onchange: function (e) {
-        this.on("change", e);
-      },
-      onerror: function (e) {
-        this.on("error", e);
-      },
-      on: function (e, n) {
-        e = l[e];
-        e && c.addEventListener(e, n, !1);
-      },
-      off: function (e, n) {
-        e = l[e];
-        e && c.removeEventListener(e, n, !1);
-      },
-      raw: s,
-    };
-  s
-    ? (Object.defineProperties(n, {
-        isFullscreen: {
-          get: function () {
-            return Boolean(c[s.fullscreenElement]);
-          },
-        },
-        element: {
-          enumerable: !0,
-          get: function () {
-            return c[s.fullscreenElement];
-          },
-        },
-        isEnabled: {
-          enumerable: !0,
-          get: function () {
-            return Boolean(c[s.fullscreenEnabled]);
-          },
-        },
-      }),
-      e ? (module.exports = n) : (window.screenfull = n))
-    : e
-      ? (module.exports = { isEnabled: !1 })
-      : (window.screenfull = { isEnabled: !1 });
-})();
-inlHelper = {
-  VERSION: "2.0.8",
-  ads: null,
-  game: null,
-  rewardAds: null,
-  utilities: null,
-  adsense: null,
-  eventsManager: null,
-};
+const documentRef =
+  typeof window !== "undefined" && window.document ? window.document : {};
 
-src.register("core.screenfull", window.screenfull);
+const methodMap = [
+  [
+    "requestFullscreen",
+    "exitFullscreen",
+    "fullscreenElement",
+    "fullscreenEnabled",
+    "fullscreenchange",
+    "fullscreenerror",
+  ],
+  [
+    "webkitRequestFullscreen",
+    "webkitExitFullscreen",
+    "webkitFullscreenElement",
+    "webkitFullscreenEnabled",
+    "webkitfullscreenchange",
+    "webkitfullscreenerror",
+  ],
+  [
+    "webkitRequestFullScreen",
+    "webkitCancelFullScreen",
+    "webkitCurrentFullScreenElement",
+    "webkitCancelFullScreen",
+    "webkitfullscreenchange",
+    "webkitfullscreenerror",
+  ],
+  [
+    "mozRequestFullScreen",
+    "mozCancelFullScreen",
+    "mozFullScreenElement",
+    "mozFullScreenEnabled",
+    "mozfullscreenchange",
+    "mozfullscreenerror",
+  ],
+  [
+    "msRequestFullscreen",
+    "msExitFullscreen",
+    "msFullscreenElement",
+    "msFullscreenEnabled",
+    "MSFullscreenChange",
+    "MSFullscreenError",
+  ],
+];
+
+const nativeAPI = (() => {
+  for (const methods of methodMap) {
+    if (methods?.[1] in documentRef) {
+      return methods.reduce((api, method, index) => {
+        api[methodMap[0][index]] = method;
+        return api;
+      }, {});
+    }
+  }
+
+  return false;
+})();
+
+const eventNameMap = nativeAPI
+  ? {
+      change: nativeAPI.fullscreenchange,
+      error: nativeAPI.fullscreenerror,
+    }
+  : {};
+
+const screenfull = nativeAPI
+  ? {
+      request(element = documentRef.documentElement, options) {
+        return new Promise((resolve, reject) => {
+          const onFullScreenEntered = () => {
+            this.off("change", onFullScreenEntered);
+            resolve();
+          };
+
+          this.on("change", onFullScreenEntered);
+
+          const returnPromise = element[nativeAPI.requestFullscreen](options);
+          returnPromise instanceof Promise &&
+            returnPromise.then(onFullScreenEntered).catch(reject);
+        });
+      },
+
+      exit() {
+        return new Promise((resolve, reject) => {
+          if (!this.isFullscreen) {
+            resolve();
+            return;
+          }
+
+          const onFullScreenExit = () => {
+            this.off("change", onFullScreenExit);
+            resolve();
+          };
+
+          this.on("change", onFullScreenExit);
+
+          const returnPromise = documentRef[nativeAPI.exitFullscreen]();
+          returnPromise instanceof Promise &&
+            returnPromise.then(onFullScreenExit).catch(reject);
+        });
+      },
+
+      toggle(element, options) {
+        return this.isFullscreen
+          ? this.exit()
+          : this.request(element, options);
+      },
+
+      onchange(listener) {
+        this.on("change", listener);
+      },
+
+      onerror(listener) {
+        this.on("error", listener);
+      },
+
+      on(event, listener) {
+        const eventName = eventNameMap[event];
+        eventName && documentRef.addEventListener(eventName, listener, false);
+      },
+
+      off(event, listener) {
+        const eventName = eventNameMap[event];
+        eventName && documentRef.removeEventListener(eventName, listener, false);
+      },
+
+      raw: nativeAPI,
+    }
+  : { isEnabled: false };
+
+if (nativeAPI) {
+  Object.defineProperties(screenfull, {
+    isFullscreen: {
+      get: () => Boolean(documentRef[nativeAPI.fullscreenElement]),
+    },
+    element: {
+      enumerable: true,
+      get: () => documentRef[nativeAPI.fullscreenElement],
+    },
+    isEnabled: {
+      enumerable: true,
+      get: () => Boolean(documentRef[nativeAPI.fullscreenEnabled]),
+    },
+  });
+}
+
+const inlHelper =
+  globalThis.inlHelper ||
+  (globalThis.inlHelper = {
+    VERSION: "2.0.8",
+    ads: null,
+    game: null,
+    rewardAds: null,
+    utilities: null,
+    adsense: null,
+    eventsManager: null,
+  });
+
+globalThis.screenfull = screenfull;
+
+src.register("core.screenfull", screenfull);
+src.expose({ screenfull, inlHelper });
+
+export { screenfull, inlHelper };
+export default screenfull;

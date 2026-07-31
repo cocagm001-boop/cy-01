@@ -2,7 +2,7 @@ class InlUtilities {
   constructor() {}
   hasCooldownPassed(a) {
     if (null == a) throw Error("Choose AD_TYPE when checking cooldown!");
-    var b = Date.now(),
+    let b = Date.now(),
       e = inlHelper.ads.config,
       f = b - inlHelper.ads.startTime,
       h = b - (inlHelper.ads.lastAdTime || 0);
@@ -88,3 +88,6 @@ class InlUtilities {
 }
 
 src.register("inlogic.InlUtilities", InlUtilities);
+src.expose({ InlUtilities });
+
+export { InlUtilities };

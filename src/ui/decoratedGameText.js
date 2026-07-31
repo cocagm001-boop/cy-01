@@ -62,3 +62,6 @@ class DecoratedGameText extends Phaser.GameObjects.Container {
 }
 
 src.register("ui.DecoratedGameText", DecoratedGameText);
+src.expose({ DecoratedGameText });
+
+export { DecoratedGameText };

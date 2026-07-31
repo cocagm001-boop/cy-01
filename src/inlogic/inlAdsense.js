@@ -8,32 +8,30 @@ class InlAdsense {
     this.fullscreenAdVisible = this.loaded = adsConfig.autoAdSuccessful = !1;
   }
   initAdsense() {
-    this.enabled &&
-      (function () {
-        if (!window.adsbygoogleLoaded) {
-          this.loaded = window.adsbygoogleLoaded = !0;
-          window.adsbygoogle = window.adsbygoogle || [];
-          var a = document.createElement("script");
-          a.async = !0;
-          a.src =
-            "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4405033009763302";
-          a.crossOrigin = "anonymous";
-          a.setAttribute("data-ad-frequency-hint", "1s");
-          adsenseConfig.placeholderAds &&
-            a.setAttribute("data-adbreak-test", "on");
-          adsenseConfig.channelId &&
-            a.setAttribute("data-ad-channel", adsenseConfig.channelId);
-          var b = this;
-          a.onload = function () {
-            window.adBreak = window.adConfig = function (e) {
-              window.adsbygoogle.push(e);
-            };
-            b._configureAdsense();
+    if (this.enabled) {
+      if (!window.adsbygoogleLoaded) {
+        this.loaded = window.adsbygoogleLoaded = !0;
+        window.adsbygoogle = window.adsbygoogle || [];
+        const a = document.createElement("script");
+        a.async = !0;
+        a.src =
+          "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4405033009763302";
+        a.crossOrigin = "anonymous";
+        a.setAttribute("data-ad-frequency-hint", "1s");
+        adsenseConfig.placeholderAds &&
+          a.setAttribute("data-adbreak-test", "on");
+        adsenseConfig.channelId &&
+          a.setAttribute("data-ad-channel", adsenseConfig.channelId);
+        a.onload = () => {
+          window.adBreak = window.adConfig = (e) => {
+            window.adsbygoogle.push(e);
           };
-          document.head.appendChild(a);
-        }
-      }.call(this),
-      adsenseConfig.automaticListeners && this._setupAdListeners());
+          this._configureAdsense();
+        };
+        document.head.appendChild(a);
+      }
+      adsenseConfig.automaticListeners && this._setupAdListeners();
+    }
   }
   _configureAdsense() {
     "function" !== typeof window.adConfig
@@ -55,7 +53,7 @@ class InlAdsense {
   }
   showAdBreak(a, b, e, f) {
     if (!this.fullscreenAdVisible && this.enabled) {
-      var h = a.adType;
+      let h = a.adType;
       switch (h) {
         case AD_TYPES.PREROLL:
           h = "preroll";
@@ -152,3 +150,6 @@ class InlAdsense {
 }
 
 src.register("inlogic.InlAdsense", InlAdsense);
+src.expose({ InlAdsense });
+
+export { InlAdsense };

@@ -146,8 +146,10 @@ class ContainerGame extends Phaser.GameObjects.Container {
       this.scene.scrollGameToColumns(this.updateColumnVisuals));
   }
   reviveGameplay() {
-    for (var a = 0; a < this.slots.length; a++) {
-      var b = this.slots[a];
+    let a;
+    let b;
+    for (a = 0; a < this.slots.length; a++) {
+      b = this.slots[a];
       b &&
         ((this.slots[a] = null),
         this.spawnColumns[a % this.spawnColumns.length].unshift(b),
@@ -409,7 +411,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
   refillColumns() {
     this.columnQueues.forEach((a, b) => {
       for (; 0 < a.length; ) {
-        var e = this.loopDefs[a.shift()];
+        let e = this.loopDefs[a.shift()];
         e = new YarnBall(
           this.scene,
           this.columnX[b],
@@ -433,7 +435,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
       b.forEach((f, h) => {
         if (!f.isFlying && !f.isMoving) {
           this.bringToTop(f);
-          var n = this.spawnYStart + h * this.verticalSpacing,
+          const n = this.spawnYStart + h * this.verticalSpacing,
             r = this.columnX[e];
           1 > Math.abs(f.x - r) && 1 > Math.abs(f.y - n)
             ? this.setBallInteractivity(f, h, a)
@@ -488,3 +490,6 @@ class ContainerGame extends Phaser.GameObjects.Container {
 
 src.register("features.gameplay.DEFAULT_BALL_LIMIT", DEFAULT_BALL_LIMIT);
 src.register("features.gameplay.ContainerGame", ContainerGame);
+src.expose({ DEFAULT_BALL_LIMIT, ContainerGame });
+
+export { DEFAULT_BALL_LIMIT, ContainerGame };

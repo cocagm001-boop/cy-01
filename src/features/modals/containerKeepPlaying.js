@@ -176,3 +176,6 @@ class ContainerKeepPlaying extends GameContainer {
 
 src.register("features.modals.REVIVE_PRICE", REVIVE_PRICE);
 src.register("features.modals.ContainerKeepPlaying", ContainerKeepPlaying);
+src.expose({ REVIVE_PRICE, ContainerKeepPlaying });
+
+export { REVIVE_PRICE, ContainerKeepPlaying };

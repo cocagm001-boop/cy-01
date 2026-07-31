@@ -24,3 +24,6 @@ class ContainerOutOfSpace extends GameContainer {
 }
 
 src.register("features.modals.ContainerOutOfSpace", ContainerOutOfSpace);
+src.expose({ ContainerOutOfSpace });
+
+export { ContainerOutOfSpace };

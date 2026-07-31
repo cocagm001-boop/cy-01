@@ -1,4 +1,4 @@
-var GameData = function () {};
+class GameData {}
 gameConfig.version = "1.0.0";
 gameConfig.title = "Yarn Art Loop";
 gameConfig.saveKey = "inl-yarn-art-loop";
@@ -9,20 +9,12 @@ GameData.BuildString = "07.07.2026 15:00";
 GameData.BuildDebug = !1;
 GameData.Copyright = "Inlogic Games 2026";
 console.info(
-  "%c %c   " +
-    GameData.Copyright +
-    " | " +
-    GameData.BuildTitle +
-    " " +
-    GameData.BuildVersion +
-    " | " +
-    GameData.BuildString +
-    "  %c ",
+  `%c %c   ${GameData.Copyright} | ${GameData.BuildTitle} ${GameData.BuildVersion} | ${GameData.BuildString}  %c `,
   "background:#353AFB",
   "background:#000080;color:#fff",
   "background:#353AFB",
 );
-var DataVersion = "",
+let DataVersion = "",
   SoundVolume = 0.5,
   MusicVolume = 0.5,
   Language = 0,
@@ -30,7 +22,7 @@ var DataVersion = "",
   Coins = 0,
   ChangedLanguage = !1,
   PowerUps = [0, 0, 0];
-GameData.Reset = function () {
+GameData.Reset = () => {
   DataVersion = gameConfig.version;
   MusicVolume = SoundVolume = 0.5;
   CurrentLevel = 1;
@@ -39,12 +31,14 @@ GameData.Reset = function () {
   ChangedLanguage = !1;
   PowerUps = [0, 0, 0];
 };
-GameData.Load = function () {
+GameData.Load = () => {
   GameData.Reset();
-  var a = null;
+  let a = null;
   try {
     a = JSON.parse(localStorage.getItem(GameData.ProfileName));
-  } catch (b) {}
+  } catch (b) {
+    LOG(b);
+  }
   try {
     a.DataVersion !== DataVersion
       ? GameData.Save()
@@ -63,16 +57,17 @@ GameData.Load = function () {
     GameData.Reset();
   }
 };
-GameData.Save = function () {
-  var a = {};
-  a.DataVersion = DataVersion;
-  a.SoundVolume = SoundVolume;
-  a.MusicVolume = MusicVolume;
-  a.ChangedLanguage = ChangedLanguage;
-  a.Language = Language;
-  a.CurrentLevel = CurrentLevel;
-  a.Coins = Coins;
-  a.PowerUps = PowerUps;
+GameData.Save = () => {
+  const a = {
+    DataVersion,
+    SoundVolume,
+    MusicVolume,
+    ChangedLanguage,
+    Language,
+    CurrentLevel,
+    Coins,
+    PowerUps,
+  };
   try {
     localStorage.setItem(GameData.ProfileName, JSON.stringify(a));
   } catch (b) {
@@ -81,7 +76,7 @@ GameData.Save = function () {
 };
 
 src.register("shared.GameData", GameData);
-src.register("shared.gameState", {
+const gameState = {
   get DataVersion() {
     return DataVersion;
   },
@@ -130,4 +125,78 @@ src.register("shared.gameState", {
   set PowerUps(value) {
     PowerUps = value;
   },
+};
+
+src.register("shared.gameState", gameState);
+src.expose({ GameData });
+src.exposeAccessors({
+  DataVersion: {
+    configurable: true,
+    get: () => DataVersion,
+    set: (value) => {
+      DataVersion = value;
+    },
+  },
+  SoundVolume: {
+    configurable: true,
+    get: () => SoundVolume,
+    set: (value) => {
+      SoundVolume = value;
+    },
+  },
+  MusicVolume: {
+    configurable: true,
+    get: () => MusicVolume,
+    set: (value) => {
+      MusicVolume = value;
+    },
+  },
+  Language: {
+    configurable: true,
+    get: () => Language,
+    set: (value) => {
+      Language = value;
+    },
+  },
+  CurrentLevel: {
+    configurable: true,
+    get: () => CurrentLevel,
+    set: (value) => {
+      CurrentLevel = value;
+    },
+  },
+  Coins: {
+    configurable: true,
+    get: () => Coins,
+    set: (value) => {
+      Coins = value;
+    },
+  },
+  ChangedLanguage: {
+    configurable: true,
+    get: () => ChangedLanguage,
+    set: (value) => {
+      ChangedLanguage = value;
+    },
+  },
+  PowerUps: {
+    configurable: true,
+    get: () => PowerUps,
+    set: (value) => {
+      PowerUps = value;
+    },
+  },
 });
+
+export {
+  GameData,
+  DataVersion,
+  SoundVolume,
+  MusicVolume,
+  Language,
+  CurrentLevel,
+  Coins,
+  ChangedLanguage,
+  PowerUps,
+  gameState,
+};

@@ -165,3 +165,6 @@ class ContainerPowerUps extends Phaser.GameObjects.Container {
 
 src.register("features.powerups.prices", { POWERUP_PRICE_1, POWERUP_PRICE_2, POWERUP_PRICE_3 });
 src.register("features.powerups.ContainerPowerUps", ContainerPowerUps);
+src.expose({ POWERUP_PRICE_1, POWERUP_PRICE_2, POWERUP_PRICE_3, ContainerPowerUps });
+
+export { POWERUP_PRICE_1, POWERUP_PRICE_2, POWERUP_PRICE_3, ContainerPowerUps };

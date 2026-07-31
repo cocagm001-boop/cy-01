@@ -31,7 +31,7 @@ class InlogicHelper {
     if (null == localStorage)
       inlogicError("Local storage is null, isFirstStart check failed");
     else {
-      var a = {},
+      let a = {},
         b = !1;
       try {
         ((a = JSON.parse(localStorage.getItem("inl_retention")) || {}),
@@ -41,7 +41,7 @@ class InlogicHelper {
       } catch (f) {
         a = {};
       }
-      var e = gameConfig.title;
+      const e = gameConfig.title;
       a[e] || b
         ? (this.firstStart = !1)
         : ((a[e] = { firstStart: Date.now() }),
@@ -60,7 +60,7 @@ class InlogicHelper {
     });
   }
   getForcedLanguage() {
-    var a = {
+    const a = {
       eng: "en",
       deu: "de",
       spa: "es",
@@ -155,3 +155,6 @@ src.register("inlogic.gameOverTypes", {
   GAMEOVER_BY_USER,
 });
 src.register("inlogic.InlogicHelper", InlogicHelper);
+src.expose({ GAMEOVER_BY_WIN, GAMEOVER_BY_LOSE, GAMEOVER_BY_USER, InlogicHelper });
+
+export { GAMEOVER_BY_WIN, GAMEOVER_BY_LOSE, GAMEOVER_BY_USER, InlogicHelper };

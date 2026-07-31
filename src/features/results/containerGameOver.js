@@ -273,3 +273,6 @@ class ContainerGameOver extends GameContainer {
 
 src.register("features.results.gameOverRewards", { LOST_GAME_COINS, WON_GAME_COINS });
 src.register("features.results.ContainerGameOver", ContainerGameOver);
+src.expose({ LOST_GAME_COINS, WON_GAME_COINS, ContainerGameOver });
+
+export { LOST_GAME_COINS, WON_GAME_COINS, ContainerGameOver };

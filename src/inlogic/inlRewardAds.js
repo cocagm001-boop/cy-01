@@ -29,7 +29,7 @@ class InlRewardAds {
         e,
       );
     else {
-      var f = () => {
+      const f = () => {
           this._applyRewardedAdCooldownSmart();
           "function" === typeof a && a.call(e);
           inlHelper.utilities.isPhaser3() &&
@@ -53,7 +53,7 @@ class InlRewardAds {
         "Rewarded ad success \u2013 cooldownTimer is 0, skipping cooldown logic.",
       );
     else {
-      var e = Date.now(),
+      const e = Date.now(),
         f = b - (e - (inlHelper.ads.lastAdTime || 0));
       f < a
         ? (inlHelper.ads.adSuccessful({
@@ -71,3 +71,6 @@ class InlRewardAds {
 }
 
 src.register("inlogic.InlRewardAds", InlRewardAds);
+src.expose({ InlRewardAds });
+
+export { InlRewardAds };

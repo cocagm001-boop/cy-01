@@ -1,5 +1,6 @@
-var RUNNING_ON_IOS = !1,
-  config = {
+let RUNNING_ON_IOS = !1;
+let game = null;
+const config = {
     type: Phaser.WEBGL,
     parent: "game",
     width: DEFAULT_WIDTH,
@@ -15,9 +16,9 @@ var RUNNING_ON_IOS = !1,
     backgroundColor: "#515099",
     scene: [ScenePreload, SceneGame],
   };
-function phaserInit() {
-  function a() {
-    var e = window.innerWidth,
+const phaserInit = () => {
+  const a = () => {
+    const e = window.innerWidth,
       f = window.innerHeight,
       h = DEFAULT_WIDTH,
       n = DEFAULT_HEIGHT,
@@ -26,8 +27,8 @@ function phaserInit() {
       w = Math.min(f / r, MAX_HEIGHT),
       x = DEFAULT_WIDTH / DEFAULT_HEIGHT,
       aa = MAX_WIDTH / DEFAULT_HEIGHT,
-      z = DEFAULT_WIDTH / MAX_HEIGHT,
-      y = 1;
+      z = DEFAULT_WIDTH / MAX_HEIGHT;
+    let y = 1;
     "SMOOTH" === SCALE_MODE &&
       (y =
         h / n < e / f
@@ -54,15 +55,15 @@ function phaserInit() {
     game.canvas.style.height = w * r + "px";
     game.canvas.style.marginTop = (f - w * r) / 2 + "px";
     game.canvas.style.marginLeft = (e - t * r) / 2 + "px";
-  }
+  };
   game = new Phaser.Game(config);
   game.canvas.id = "gameCanvas";
-  var b = navigator.userAgent || navigator.vendor || window.opera;
+  const b = navigator.userAgent || navigator.vendor || window.opera;
   if (b.match(/iPad/i) || b.match(/iPhone/i) || b.match(/iPod/i))
     RUNNING_ON_IOS = !0;
-  window.addEventListener("resize", function (e) {
+  window.addEventListener("resize", () => {
     a();
-    setTimeout(function () {
+    setTimeout(() => {
       a();
     }, 250);
   });
@@ -70,27 +71,26 @@ function phaserInit() {
   document.documentElement.style.overflow = "hidden";
   document.body.scroll = "no";
   inlHelper.game.onGameInitialized();
-}
+};
 inlHelper.game.gameInit = phaserInit;
-window.addEventListener("load", function () {
+window.addEventListener("load", () => {
   !1 === gameConfig.removeGameInit && inlHelper.game.gameInit();
 });
-window.addEventListener("contextmenu", function (a) {
+window.addEventListener("contextmenu", (a) => {
   a.preventDefault();
 });
-window.onscroll = function () {
+window.onscroll = () => {
   window.scrollTo(0, 0);
 };
-function getUrlParameterByName(a, b) {
-  b = b || window.location.href;
+const getGameUrlParameterByName = (a, b = window.location.href) => {
   a = a.replace(/[\[\]]/g, "\\$&");
   return (a = new RegExp("[?&]" + a + "(=([^&#]*)|&|#|$)").exec(b))
     ? a[2]
       ? decodeURIComponent(a[2].replace(/\+/g, " "))
       : ""
     : null;
-}
-var gameDistributionID = "85f93a07837245258c0b08d0003e169e";
+};
+const gameDistributionID = "85f93a07837245258c0b08d0003e169e";
 adsenseConfig.channelId = "9680668604";
 adsConfig.firstAdDelay = 3e4;
 adsConfig.cooldownTimer = 9e4;
@@ -113,3 +113,29 @@ inlHelper.adsense.enable();
 inlHelper.eventsManager.enable();
 
 src.register("game.bootstrap", { config, phaserInit });
+src.expose({ config, phaserInit, getGameUrlParameterByName, gameDistributionID });
+src.exposeAccessors({
+  RUNNING_ON_IOS: {
+    configurable: true,
+    get: () => RUNNING_ON_IOS,
+    set: (value) => {
+      RUNNING_ON_IOS = value;
+    },
+  },
+  game: {
+    configurable: true,
+    get: () => game,
+    set: (value) => {
+      game = value;
+    },
+  },
+});
+
+export {
+  RUNNING_ON_IOS,
+  game,
+  config,
+  phaserInit,
+  getGameUrlParameterByName,
+  gameDistributionID,
+};

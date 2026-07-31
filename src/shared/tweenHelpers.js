@@ -1,10 +1,10 @@
 let playingTweens = [];
-function StopAllTweens() {
+const StopAllTweens = () => {
   for (let a = 0; a < playingTweens.length; a++)
     1 > playingTweens[a].progress && playingTweens[a].stop();
   playingTweens = [];
-}
-function FloatingTextTween(a, b, e, f, h, n, r, t = !0) {
+};
+const FloatingTextTween = (a, b, e, f, h, n, r, t = !0) => {
   let w;
   w = t
     ? new GameText(a, b, e + (30 + 20 * Math.random()), f, h, n, r, !1)
@@ -22,8 +22,8 @@ function FloatingTextTween(a, b, e, f, h, n, r, t = !0) {
       duration: 750,
     }),
   );
-}
-function HighlightTween(
+};
+const HighlightTween = (
   a,
   b,
   e = 1e3,
@@ -32,7 +32,7 @@ function HighlightTween(
   n = null,
   r = null,
   t = "Linear",
-) {
+) => {
   let w = 1;
   w = Array.isArray(b) ? b[0].scaleX : b.scaleX;
   a = a.tweens
@@ -46,8 +46,8 @@ function HighlightTween(
   a.play();
   playingTweens.push(a);
   return a;
-}
-function MoveToTween(
+};
+const MoveToTween = (
   a,
   b,
   e,
@@ -59,7 +59,7 @@ function MoveToTween(
   w = null,
   x = 0,
   aa = "Linear",
-) {
+) => {
   a = (Array.isArray(a) ? a[0].scene : a.scene).tweens
     .createTimeline({
       onComplete: () => {
@@ -80,8 +80,8 @@ function MoveToTween(
   a.play();
   playingTweens.push(a);
   return a;
-}
-function AlphaTween(a, b, e, f = 1e3, h = null, n = null, r = !0, t = !1) {
+};
+const AlphaTween = (a, b, e, f = 1e3, h = null, n = null, r = !0, t = !1) => {
   a = a.tweens
     .createTimeline({
       onComplete: () => {
@@ -93,8 +93,8 @@ function AlphaTween(a, b, e, f = 1e3, h = null, n = null, r = !0, t = !1) {
   r && a.play();
   playingTweens.push(a);
   return a;
-}
-function BlinkRedTween(a, b, e = 200) {
+};
+const BlinkRedTween = (a, b, e = 200) => {
   a.tweens.addCounter({
     from: 0,
     to: 1,
@@ -105,8 +105,8 @@ function BlinkRedTween(a, b, e = 200) {
     },
     onComplete: () => b.clearTint(),
   });
-}
-function ButtonShakeTween(a, b, e, f, h, n) {
+};
+const ButtonShakeTween = (a, b, e, f, h, n) => {
   a = a.tweens
     .createTimeline({
       onComplete: () => {
@@ -120,8 +120,8 @@ function ButtonShakeTween(a, b, e, f, h, n) {
   a.play();
   playingTweens.push(a);
   return a;
-}
-function AnimateColor(a, b, e = 100) {
+};
+const AnimateColor = (a, b, e = 100) => {
   let f;
   if (a instanceof Phaser.GameObjects.Text) f = a.style.color;
   else if (a instanceof Phaser.GameObjects.Rectangle)
@@ -144,7 +144,7 @@ function AnimateColor(a, b, e = 100) {
     to: 1,
     duration: e,
     onUpdate: (r) => {
-      var t = r.getValue();
+      let t = r.getValue();
       r = Phaser.Math.Linear(h.red, n.red, t);
       const w = Phaser.Math.Linear(h.green, n.green, t);
       t = Phaser.Math.Linear(h.blue, n.blue, t);
@@ -153,13 +153,16 @@ function AnimateColor(a, b, e = 100) {
         ? a.setColor(Phaser.Display.Color.RGBToString(r, w, t, 0, "#"))
         : a instanceof Phaser.GameObjects.Rectangle
           ? (a.fillColor = x)
-          : a === a.scene.cameras.main && a.setBackgroundColor(x);
+      : a === a.scene.cameras.main && a.setBackgroundColor(x);
     },
   });
-}
-BigInt.prototype.toJSON = function () {
-  return this.toString();
 };
+Object.defineProperty(BigInt.prototype, "toJSON", {
+  configurable: true,
+  value() {
+    return this.toString();
+  },
+});
 
 src.register("shared.tweenHelpers", {
   StopAllTweens,
@@ -171,3 +174,24 @@ src.register("shared.tweenHelpers", {
   ButtonShakeTween,
   AnimateColor,
 });
+src.expose({
+  StopAllTweens,
+  FloatingTextTween,
+  HighlightTween,
+  MoveToTween,
+  AlphaTween,
+  BlinkRedTween,
+  ButtonShakeTween,
+  AnimateColor,
+});
+
+export {
+  StopAllTweens,
+  FloatingTextTween,
+  HighlightTween,
+  MoveToTween,
+  AlphaTween,
+  BlinkRedTween,
+  ButtonShakeTween,
+  AnimateColor,
+};

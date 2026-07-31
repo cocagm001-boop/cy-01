@@ -1,6 +1,6 @@
-var src =
-  window.src ||
-  (window.src = {
+const src =
+  globalThis.src ||
+  (globalThis.src = {
     registry: {},
     events: new EventTarget(),
 
@@ -37,4 +37,31 @@ var src =
     emit(type, detail) {
       this.events.dispatchEvent(new CustomEvent(type, { detail }));
     },
+
+    expose(values) {
+      Object.assign(globalThis, values);
+      return values;
+    },
+
+    exposeAccessors(accessors) {
+      Object.defineProperties(globalThis, accessors);
+      return accessors;
+    },
   });
+
+if (!src.expose) {
+  src.expose = (values) => {
+    Object.assign(globalThis, values);
+    return values;
+  };
+}
+
+if (!src.exposeAccessors) {
+  src.exposeAccessors = (accessors) => {
+    Object.defineProperties(globalThis, accessors);
+    return accessors;
+  };
+}
+
+export { src };
+export default src;

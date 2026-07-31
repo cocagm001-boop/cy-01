@@ -43,3 +43,6 @@ class GameText extends Phaser.GameObjects.Text {
 }
 
 src.register("ui.GameText", GameText);
+src.expose({ GameText });
+
+export { GameText };

@@ -42,7 +42,7 @@ const AD_TYPES = {
     automaticListeners: !0,
   },
   eventsConfig = { customId: null, local: !0 };
-function getUrlParams() {
+const getUrlParams = () => {
   const a = {},
     b = window.location.search.substring(1).split("&");
   for (const e of b)
@@ -54,9 +54,9 @@ function getUrlParams() {
           ? (h = !1)
           : isNaN(h) || "" === h.trim() || (h = Number(h));
       a[f] = h;
-    }
+  }
   return a;
-}
+};
 let urlParams = getUrlParams();
 null != urlParams.cheats && (gameConfig.cheatVersion = urlParams.cheats);
 null != urlParams.fullscreen_allowed &&
@@ -91,3 +91,26 @@ src.register("inlogic.config", {
   getUrlParams,
   urlParams,
 });
+src.expose({
+  AD_TYPES,
+  GAMEPLAY_ADS_LEVELS,
+  adsConfig,
+  gameConfig,
+  rewAdsConfig,
+  adsenseConfig,
+  eventsConfig,
+  getUrlParams,
+  urlParams,
+});
+
+export {
+  AD_TYPES,
+  GAMEPLAY_ADS_LEVELS,
+  adsConfig,
+  gameConfig,
+  rewAdsConfig,
+  adsenseConfig,
+  eventsConfig,
+  getUrlParams,
+  urlParams,
+};

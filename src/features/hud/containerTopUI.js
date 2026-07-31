@@ -20,7 +20,7 @@ class ContainerTopUI extends GameContainer {
       )),
       screenfull.on(
         "change",
-        function () {
+        () => {
           screenfull.isFullscreen
             ? SceneGame.instance.containerTopUI.buttonFullscreen.background.setTexture(
                 "spritesheet",
@@ -104,3 +104,6 @@ class ContainerTopUI extends GameContainer {
 }
 
 src.register("features.hud.ContainerTopUI", ContainerTopUI);
+src.expose({ ContainerTopUI });
+
+export { ContainerTopUI };

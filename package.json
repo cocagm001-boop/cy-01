@@ -2,8 +2,10 @@
   "name": "yarnartloop",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Yarn Art Loop browser game",
   "scripts": {
+    "build": "webpack --config webpack.config.js",
     "dev": "webpack serve --config webpack.config.js"
   },
   "engines": {

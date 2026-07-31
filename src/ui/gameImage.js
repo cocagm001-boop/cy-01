@@ -8,3 +8,6 @@ class GameImage extends Phaser.GameObjects.Image {
 }
 
 src.register("ui.GameImage", GameImage);
+src.expose({ GameImage });
+
+export { GameImage };

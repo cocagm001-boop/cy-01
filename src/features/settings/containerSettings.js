@@ -278,3 +278,6 @@ class ContainerSettings extends GameContainer {
 }
 
 src.register("features.settings.ContainerSettings", ContainerSettings);
+src.expose({ ContainerSettings });
+
+export { ContainerSettings };

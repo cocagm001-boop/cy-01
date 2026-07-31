@@ -65,12 +65,12 @@ class InlEvents {
             window.gtmLoaded = !0;
             window.dataLayer = window.dataLayer || [];
             window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-            var a = document.createElement("script");
+            const a = document.createElement("script");
             a.async = !0;
             a.src =
               "https://www.googletagmanager.com/gtm.js?id=" +
               encodeURIComponent("GTM-PNBGVGK");
-            a.onerror = function () {
+            a.onerror = () => {
               inlogicError(
                 "Failed to load GTM for Container ID:",
                 "GTM-PNBGVGK",
@@ -116,3 +116,6 @@ inlHelper.adsense = new InlAdsense();
 inlHelper.eventsManager = new InlEvents();
 
 src.register("inlogic.InlEvents", InlEvents);
+src.expose({ InlEvents });
+
+export { InlEvents };

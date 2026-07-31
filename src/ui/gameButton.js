@@ -106,3 +106,6 @@ class GameButton extends Phaser.GameObjects.Container {
 }
 
 src.register("ui.GameButton", GameButton);
+src.expose({ GameButton });
+
+export { GameButton };

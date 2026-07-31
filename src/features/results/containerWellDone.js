@@ -99,3 +99,6 @@ class ContainerWellDone extends GameContainer {
 
 src.register("features.results.REWARD_LEVELS", REWARD_LEVELS);
 src.register("features.results.ContainerWellDone", ContainerWellDone);
+src.expose({ REWARD_LEVELS, ContainerWellDone });
+
+export { REWARD_LEVELS, ContainerWellDone };

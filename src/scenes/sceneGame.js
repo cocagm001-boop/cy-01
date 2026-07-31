@@ -9,14 +9,14 @@ class SceneGame extends Phaser.Scene {
     this.PAUSED = !1;
     inlHelper.game.pauseGame = this.onGamePauseAD;
     inlHelper.game.resumeGame = this.onGameResumeAD;
-    inlHelper.game.setInput = function (b) {
+    inlHelper.game.setInput = (b) => {
       game.input.enabled = b;
     };
-    inlHelper.game.setMute = function (b) {
+    inlHelper.game.setMute = (b) => {
       SceneGame.instance.sound.mute = b;
       PLAYING_MUSIC && PLAYING_MUSIC.setMute(b);
     };
-    inlHelper.game.isTutorialDone = function () {
+    inlHelper.game.isTutorialDone = () => {
       return CurrentLevel > TUTORIAL_LEVEL_GAMEPLAY;
     };
     this.game.events.addListener(
@@ -52,7 +52,7 @@ class SceneGame extends Phaser.Scene {
       frameRate: 12,
       repeat: -1,
     });
-    var a = this.cache.json.get("yarn-palette");
+    let a = this.cache.json.get("yarn-palette");
     this.containerGame = new ContainerGame(this, a);
     this.containerPowerUps = new ContainerPowerUps(this);
     this.containerTopUI = new ContainerTopUI(this);
@@ -415,3 +415,15 @@ class SceneGame extends Phaser.Scene {
 }
 
 src.register("scenes.SceneGame", SceneGame);
+src.expose({ GAME_GRID_OFFSET, SceneGame });
+src.exposeAccessors({
+  GAME_COLUMN_OFFSET: {
+    configurable: true,
+    get: () => GAME_COLUMN_OFFSET,
+    set: (value) => {
+      GAME_COLUMN_OFFSET = value;
+    },
+  },
+});
+
+export { GAME_GRID_OFFSET, GAME_COLUMN_OFFSET, SceneGame };

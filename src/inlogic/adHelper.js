@@ -66,9 +66,10 @@ class AdHelper {
   }
   _canAdBeShown(a) {
     if (!this.enabled) return !1;
-    var b = Date.now();
+    let b = Date.now();
+    let e;
     if (0 < this.config.firstAdDelay) {
-      var e = b - this.startTime;
+      e = b - this.startTime;
       if (e < this.config.firstAdDelay)
         return (
           (a = ((this.config.firstAdDelay - e) / 1e3).toFixed(1)),
@@ -150,3 +151,6 @@ class AdHelper {
 }
 
 src.register("inlogic.AdHelper", AdHelper);
+src.expose({ AdHelper });
+
+export { AdHelper };
