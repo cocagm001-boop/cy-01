@@ -1,110 +1,258 @@
+/**
+ * An interactive button container that combines a background image with optional text and icon layers.
+ * Supports hover/click scaling animations, locking (with optional grayscale tint), and custom hit areas.
+ *
+ * @extends Phaser.GameObjects.Container
+ */
 class GameButton extends Phaser.GameObjects.Container {
-  constructor(a, b = 0, e = 0, f, h, n, r = "navigation_up", t = 1.05) {
-    super(a, b, e);
-    a.add.existing(this);
-    this.scene = a;
-    this.hoverMultiplier = t;
-    this.playSound = r;
-    this.locked = !1;
+  /**
+   * @param {Phaser.Scene} scene - The scene this button belongs to.
+   * @param {number} [x=0] - The x position of the button.
+   * @param {number} [y=0] - The y position of the button.
+   * @param {string} texture - The key of the background image texture.
+   * @param {Function} callback - The function to call when the button is clicked.
+   * @param {*} context - The `this` context for the callback.
+   * @param {string} [soundKey='navigation_up'] - The sound key to play on click.
+   * @param {number} [hoverScale=1.05] - The scale multiplier when the mouse hovers over the button.
+   */
+  constructor(
+    scene,
+    x = 0,
+    y = 0,
+    texture,
+    callback,
+    context,
+    soundKey = "navigation_up",
+    hoverScale = 1.05,
+  ) {
+    super(scene, x, y);
+
+    this.scene = scene;
+    scene.add.existing(this);
+
+    // Public properties
+    this.hoverMultiplier = hoverScale;
+    this.playSound = soundKey;
+    this.locked = false;
     this.texts = [];
     this.icons = [];
-    this.drawButton(b, e, f);
-    this.setInteractivity(h, n);
+
+    // Build the button visuals and interactivity
+    this.drawButton(x, y, texture);
+    this.setInteractivity(callback, context);
   }
-  drawButton(a, b, e) {
-    this.x = a;
-    this.y = b;
-    this.background = new GameImage(this.scene, 0, 0, e);
+
+  /**
+   * Creates the background image and positions the container.
+   * @param {number} x - The x position.
+   * @param {number} y - The y position.
+   * @param {string} texture - The background image key.
+   */
+  drawButton(x, y, texture) {
+    this.x = x;
+    this.y = y;
+    this.background = new GameImage(this.scene, 0, 0, texture);
     this.add(this.background);
   }
-  setInteractivity(a, b) {
+
+  /**
+   * Sets up pointer events (click, hover, etc.) with scaling tweens.
+   * @param {Function} callback - The function to invoke on a valid click.
+   * @param {*} context - The `this` context for the callback.
+   */
+  setInteractivity(callback, context) {
+    // Store the base scale (the container's current scale) as a reference
     this.baseScale = this.scale;
-    this.pointerDown = !1;
-    const e = (f, h = "Quad.easeOut", n = 100) => {
-      this.scaleTween && this.scaleTween.stop();
+    this.pointerDown = false;
+
+    // Helper to create a scale tween
+    const animateScale = (
+      targetScale,
+      ease = "Quad.easeOut",
+      duration = 100,
+    ) => {
+      if (this.scaleTween) {
+        this.scaleTween.stop();
+      }
       this.scaleTween = this.scene.tweens.add({
         targets: this,
-        scale: f,
-        duration: n,
-        ease: h,
+        scale: targetScale,
+        duration: duration,
+        ease: ease,
       });
     };
+
+    // Pointer down: play sound (if not locked) and shrink slightly
     this.background.on("pointerdown", () => {
-      this.pointerDown = !0;
-      this.locked
-        ? playSound(this.scene, "incorrect_button")
-        : (this.playSound && playSound(this.scene, this.playSound),
-          e(0.9 * this.baseScale, "Quad.easeOut", 80));
+      this.pointerDown = true;
+
+      if (this.locked) {
+        // Play an error sound (assumes global playSound function exists)
+        playSound(this.scene, "incorrect_button");
+      } else {
+        if (this.playSound) {
+          playSound(this.scene, this.playSound);
+        }
+        animateScale(0.9 * this.baseScale, "Quad.easeOut", 80);
+      }
     });
+
+    // Pointer up: if the button is not locked and the down event happened on this button,
+    // execute the callback and spring back to base scale.
     this.background.on("pointerup", () => {
-      !this.locked &&
-        this.pointerDown &&
-        (e(this.baseScale, "Back.easeOut", 150), a.call(b));
-      this.pointerDown = !1;
+      if (!this.locked && this.pointerDown) {
+        animateScale(this.baseScale, "Back.easeOut", 150);
+        callback.call(context);
+      }
+      this.pointerDown = false;
     });
+
+    // Pointer over: scale up (if not locked)
     this.background.on("pointerover", () => {
-      this.locked || e(this.baseScale * this.hoverMultiplier);
+      if (!this.locked) {
+        animateScale(this.baseScale * this.hoverMultiplier);
+      }
     });
+
+    // Pointer out: reset scale (if not locked) and clear the down flag
     this.background.on("pointerout", () => {
-      this.pointerDown = !1;
-      this.locked || e(this.baseScale);
+      this.pointerDown = false;
+      if (!this.locked) {
+        animateScale(this.baseScale);
+      }
     });
+
+    // Make the background interactive
     this.background.setInteractive();
   }
-  addText(a, b, e, f = 0, h = 0, n = !0, r = 0.65) {
-    /\d/.test(a) && (n = !1);
-    a = new GameText(
+
+  /**
+   * Adds a text label to the button.
+   * @param {string} text - The text string.
+   * @param {number} fontSize - The font size.
+   * @param {string} color - The text color.
+   * @param {number} [offsetX=0] - Horizontal offset from the button center.
+   * @param {number} [offsetY=0] - Vertical offset from the button center.
+   * @param {boolean} [translatable=true] - Whether the text should be tracked for translations.
+   * @param {number} [widthRatio=0.65] - The width of the text relative to the background width.
+   * @returns {GameText} The created text object.
+   */
+  addText(
+    text,
+    fontSize,
+    color,
+    offsetX = 0,
+    offsetY = 0,
+    translatable = true,
+    widthRatio = 0.65,
+  ) {
+    // Auto-detect if text contains digits – if so, treat as non‑translatable
+    if (/\d/.test(text)) {
+      translatable = false;
+    }
+
+    const textObj = new GameText(
       this.scene,
-      f,
-      h - 2,
-      a,
-      this.background.width * r,
-      b,
-      e,
-      n,
+      offsetX,
+      offsetY - 2, // slight vertical adjustment (original offset)
+      text,
+      this.background.width * widthRatio,
+      fontSize,
+      color,
+      translatable,
     );
-    this.add(a);
-    this.texts.push(a);
-    return a;
+
+    this.add(textObj);
+    this.texts.push(textObj);
+    return textObj;
   }
-  addIcon(a, b = 1, e = 0, f = 0) {
-    a = new GameImage(this.scene, e, f, a, b);
-    this.add(a);
-    this.icons.push(a);
-    return a;
+
+  /**
+   * Adds an icon (image) to the button.
+   * @param {string} texture - The image key.
+   * @param {number} [scale=1] - The scale of the icon.
+   * @param {number} [offsetX=0] - Horizontal offset from the button center.
+   * @param {number} [offsetY=0] - Vertical offset from the button center.
+   * @returns {GameImage} The created image object.
+   */
+  addIcon(texture, scale = 1, offsetX = 0, offsetY = 0) {
+    const icon = new GameImage(this.scene, offsetX, offsetY, texture, scale);
+    this.add(icon);
+    this.icons.push(icon);
+    return icon;
   }
-  lock(a = !1) {
-    this.locked = !0;
-    if (a) {
-      this.background.setTint("0x888888");
-      for (a = 0; a < this.texts.length; a++) this.texts[a].setTint("0x888888");
-      for (a = 0; a < this.icons.length; a++) this.icons[a].setTint("0x888888");
+
+  /**
+   * Locks the button, preventing interaction and optionally applying a grey tint.
+   * @param {boolean} [applyTint=false] - Whether to tint the button grey.
+   */
+  lock(applyTint = false) {
+    this.locked = true;
+
+    if (applyTint) {
+      const tintColor = 0x888888;
+      this.background.setTint(tintColor);
+      for (const text of this.texts) {
+        text.setTint(tintColor);
+      }
+      for (const icon of this.icons) {
+        icon.setTint(tintColor);
+      }
     }
   }
-  unlock(a = !1) {
-    this.locked = !1;
-    if (a) {
+
+  /**
+   * Unlocks the button and optionally clears any grey tint.
+   * @param {boolean} [clearTint=false] - Whether to clear the tint.
+   */
+  unlock(clearTint = false) {
+    this.locked = false;
+
+    if (clearTint) {
       this.background.clearTint();
-      for (a = 0; a < this.texts.length; a++) this.texts[a].clearTint();
-      for (a = 0; a < this.icons.length; a++) this.icons[a].clearTint();
+      for (const text of this.texts) {
+        text.clearTint();
+      }
+      for (const icon of this.icons) {
+        icon.clearTint();
+      }
     }
   }
-  setBaseScale(a) {
-    this.baseScale = a;
-    this.setScale(a);
+
+  /**
+   * Sets a new base scale for the button (used for animations).
+   * @param {number} scale - The new base scale.
+   * @returns {this} The button instance for chaining.
+   */
+  setBaseScale(scale) {
+    this.baseScale = scale;
+    this.setScale(scale);
     return this;
   }
-  setHitArea(a, b = 0, e = 0) {
-    this.background.input || this.background.setInteractive();
+
+  /**
+   * Changes the hit area of the button to a circle.
+   * @param {number} radius - The radius of the circular hit area.
+   * @param {number} [offsetX=0] - Horizontal offset of the circle center.
+   * @param {number} [offsetY=0] - Vertical offset of the circle center.
+   */
+  setHitArea(radius, offsetX = 0, offsetY = 0) {
+    // Ensure the background is interactive
+    if (!this.background.input) {
+      this.background.setInteractive();
+    }
+
+    // Define a circular hit area
     this.background.input.hitArea = new Phaser.Geom.Circle(
-      this.background.displayWidth / 2 + b,
-      this.background.displayHeight / 2 + e,
-      a,
+      this.background.displayWidth / 2 + offsetX,
+      this.background.displayHeight / 2 + offsetY,
+      radius,
     );
     this.background.input.hitAreaCallback = Phaser.Geom.Circle.Contains;
   }
 }
 
+// Registration and export (assumes `src` is a global registry)
 src.register("ui.GameButton", GameButton);
 src.expose({ GameButton });
 
