@@ -1,21 +1,24 @@
 let RUNNING_ON_IOS = !1;
 let game = null;
 const config = {
-    type: Phaser.WEBGL,
-    parent: "game",
+  type: Phaser.WEBGL,
+  parent: "game",
+  width: DEFAULT_WIDTH,
+  height: DEFAULT_HEIGHT,
+  render: { antialias: !0, pixelArt: !1, roundPixels: !0 },
+  scale: {
+    mode: Phaser.Scale.NONE,
     width: DEFAULT_WIDTH,
     height: DEFAULT_HEIGHT,
-    render: { antialias: !0, pixelArt: !1, roundPixels: !0 },
-    scale: {
-      mode: Phaser.Scale.NONE,
-      width: DEFAULT_WIDTH,
-      height: DEFAULT_HEIGHT,
-    },
-    fps: { target: 60, forceSetTimeOut: !1, smoothStep: !1 },
-    id: "gameCanvas",
-    backgroundColor: "#515099",
-    scene: [ScenePreload, SceneGame],
-  };
+  },
+  fps: { target: 60, forceSetTimeOut: !1, smoothStep: !1 },
+  id: "gameCanvas",
+  backgroundColor: "#515099",
+  plugins: {
+    global: [{ key: "rexsliderplugin", plugin: RexSliderPlugin, start: !0 }],
+  },
+  scene: [ScenePreload, SceneGame],
+};
 const phaserInit = () => {
   const a = () => {
     const e = window.innerWidth,
@@ -113,7 +116,12 @@ inlHelper.adsense.enable();
 inlHelper.eventsManager.enable();
 
 src.register("game.bootstrap", { config, phaserInit });
-src.expose({ config, phaserInit, getGameUrlParameterByName, gameDistributionID });
+src.expose({
+  config,
+  phaserInit,
+  getGameUrlParameterByName,
+  gameDistributionID,
+});
 src.exposeAccessors({
   RUNNING_ON_IOS: {
     configurable: true,

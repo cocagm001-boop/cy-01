@@ -66,12 +66,9 @@ class ContainerGrid extends Phaser.GameObjects.Container {
   initEraser() {
     if (!this.scene.textures.exists("eraser_pixel")) {
       const graphics = this.scene.make.graphics({ x: 0, y: 0, add: !1 });
-      graphics.fillStyle(16777215, 1).fillRect(
-        0,
-        0,
-        this.tileSizeX + 1,
-        this.tileSizeY,
-      );
+      graphics
+        .fillStyle(16777215, 1)
+        .fillRect(0, 0, this.tileSizeX + 1, this.tileSizeY);
       graphics.generateTexture(
         "eraser_pixel",
         this.tileSizeX + 1,

@@ -168,7 +168,6 @@ class ScenePreload extends Phaser.Scene {
       "assets/audio/reward.ogg",
       "assets/audio/reward.mp3",
     ]);
-    this.load.plugin("rexsliderplugin", "../src/Libs/rexSliderPlugin.js", !0);
     this.load.bitmapFont(
       "gameFontBitmap",
       "assets/gameFont.png",
