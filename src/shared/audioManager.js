@@ -1,32 +1,113 @@
-let PLAYING_MUSIC;
+/**
+ * Audio Manager Module
+ * Handles background music and sound effects playback.
+ * Relies on global variables: `MusicVolume` (number), `SoundVolume` (number), and `game` (Phaser.Game instance).
+ *
+ * @module audioManager
+ */
+
+// Private state: the currently playing music instance
+let currentlyPlayingMusic = null;
+
+/**
+ * Stops the currently playing music (if any).
+ */
 const stopMusic = () => {
-  PLAYING_MUSIC && PLAYING_MUSIC.stop();
-};
-const playMusic = (a, b) => {
-  stopMusic(a);
-  PLAYING_MUSIC = a.sound.add(b, { volume: MusicVolume, loop: !0 });
-  PLAYING_MUSIC.play();
-};
-const updateMusicVolume = () => {
-  PLAYING_MUSIC.setVolume(MusicVolume);
-};
-const playSound = (a, b) =>
-  a.cache.audio.exists(b) ? a.sound.play(b, { volume: SoundVolume }) : null;
-const pauseMusic = () => {
-  PLAYING_MUSIC && PLAYING_MUSIC.pause();
-};
-const resumeMusic = () => {
-  PLAYING_MUSIC && PLAYING_MUSIC.resume();
-};
-const resumeAudioContext = () => {
-  const a = async () => {
-    await game.sound.context.suspend();
-    await game.sound.context.resume();
-    "running" !== game.sound.context.state && (await Promise.reject());
-  };
-  a().catch(() => window.addEventListener("pointerup", a, { once: !0 }));
+  if (currentlyPlayingMusic) {
+    currentlyPlayingMusic.stop();
+    currentlyPlayingMusic = null;
+  }
 };
 
+/**
+ * Plays a new background music track.
+ * Stops any previously playing music first.
+ *
+ * @param {Phaser.Scene} scene - The scene to which the sound belongs.
+ * @param {string} key - The audio key registered in the scene's cache.
+ */
+const playMusic = (scene, key) => {
+  stopMusic(); // Stop any existing music
+
+  // Create and play the new music track (looping)
+  currentlyPlayingMusic = scene.sound.add(key, {
+    volume: MusicVolume,
+    loop: true,
+  });
+  currentlyPlayingMusic.play();
+};
+
+/**
+ * Updates the volume of the currently playing music.
+ * Useful when the user changes the music volume setting.
+ */
+const updateMusicVolume = () => {
+  if (currentlyPlayingMusic) {
+    currentlyPlayingMusic.setVolume(MusicVolume);
+  }
+};
+
+/**
+ * Plays a sound effect (non-looping) from the scene's cache.
+ *
+ * @param {Phaser.Scene} scene - The scene to which the sound belongs.
+ * @param {string} key - The audio key.
+ * @returns {Phaser.Sound.BaseSound|null} The sound instance, or null if the key doesn't exist.
+ */
+const playSound = (scene, key) => {
+  if (scene.cache.audio.exists(key)) {
+    return scene.sound.play(key, { volume: SoundVolume });
+  }
+  return null;
+};
+
+/**
+ * Pauses the currently playing music (if any).
+ */
+const pauseMusic = () => {
+  if (currentlyPlayingMusic) {
+    currentlyPlayingMusic.pause();
+  }
+};
+
+/**
+ * Resumes the currently paused music (if any).
+ */
+const resumeMusic = () => {
+  if (currentlyPlayingMusic) {
+    currentlyPlayingMusic.resume();
+  }
+};
+
+/**
+ * Attempts to resume the Web Audio context if it was suspended.
+ * This is often needed to handle autoplay restrictions in browsers.
+ * Uses a fallback with a pointer event listener if the initial resume fails.
+ */
+const resumeAudioContext = () => {
+  const resume = async () => {
+    // Suspend and immediately resume to force a state change (some browsers need this)
+    await game.sound.context.suspend();
+    await game.sound.context.resume();
+
+    // If the context is still not running, reject so we can set up a fallback
+    if (game.sound.context.state !== "running") {
+      return Promise.reject();
+    }
+  };
+
+  resume().catch(() => {
+    // Fallback: when user taps/clicks anywhere, try to resume again
+    const retryResume = async () => {
+      await game.sound.context.resume();
+      // Remove the listener once we succeed
+      window.removeEventListener("pointerup", retryResume);
+    };
+    window.addEventListener("pointerup", retryResume, { once: true });
+  });
+};
+
+// Registration with the global `src` registry
 src.register("shared.audioManager", {
   stopMusic,
   playMusic,
@@ -36,15 +117,36 @@ src.register("shared.audioManager", {
   resumeMusic,
   resumeAudioContext,
 });
-src.expose({ stopMusic, playMusic, updateMusicVolume, playSound, pauseMusic, resumeMusic, resumeAudioContext });
+
+src.expose({
+  stopMusic,
+  playMusic,
+  updateMusicVolume,
+  playSound,
+  pauseMusic,
+  resumeMusic,
+  resumeAudioContext,
+});
+
+// Expose the internal `currentlyPlayingMusic` via accessors
 src.exposeAccessors({
   PLAYING_MUSIC: {
     configurable: true,
-    get: () => PLAYING_MUSIC,
+    get: () => currentlyPlayingMusic,
     set: (value) => {
-      PLAYING_MUSIC = value;
+      currentlyPlayingMusic = value;
     },
   },
 });
 
-export { PLAYING_MUSIC, stopMusic, playMusic, updateMusicVolume, playSound, pauseMusic, resumeMusic, resumeAudioContext };
+// Export all public members for ES module usage
+export {
+  currentlyPlayingMusic as PLAYING_MUSIC,
+  stopMusic,
+  playMusic,
+  updateMusicVolume,
+  playSound,
+  pauseMusic,
+  resumeMusic,
+  resumeAudioContext,
+};

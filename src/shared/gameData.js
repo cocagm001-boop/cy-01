@@ -1,81 +1,158 @@
-class GameData {}
+/**
+ * Game Data Module
+ * Manages persistent game state (save/load from localStorage) and runtime global state.
+ * Relies on external globals: `gameConfig`, `langFromURL`, `LANGUAGES`, `Languages`, `LOG`.
+ *
+ * @module shared/GameData
+ */
+
+// --- Imports (assumed from other modules) ---
+// LOG is a no-op from domHelpers, but we assume it's globally available or imported.
+
+// --- Constants & Initial State ---
+
 gameConfig.version = "1.0.0";
 gameConfig.title = "Yarn Art Loop";
 gameConfig.saveKey = "inl-yarn-art-loop";
-GameData.BuildTitle = gameConfig.title;
-GameData.BuildVersion = gameConfig.version;
-GameData.ProfileName = gameConfig.saveKey;
-GameData.BuildString = "07.07.2026 15:00";
-GameData.BuildDebug = !1;
-GameData.Copyright = "Inlogic Games 2026";
+
+// Default values for all game state variables
+const DEFAULT_STATE = {
+  dataVersion: gameConfig.version,
+  soundVolume: 0.5,
+  musicVolume: 0.5,
+  language: 0, // 0 = not set, 1..N = language index from LANGUAGES
+  currentLevel: 1,
+  coins: 0,
+  changedLanguage: false,
+  powerUps: [0, 0, 0],
+};
+
+// Global state variables (initialized with defaults)
+let DataVersion = DEFAULT_STATE.dataVersion;
+let SoundVolume = DEFAULT_STATE.soundVolume;
+let MusicVolume = DEFAULT_STATE.musicVolume;
+let Language = DEFAULT_STATE.language;
+let CurrentLevel = DEFAULT_STATE.currentLevel;
+let Coins = DEFAULT_STATE.coins;
+let ChangedLanguage = DEFAULT_STATE.changedLanguage;
+let PowerUps = [...DEFAULT_STATE.powerUps];
+
+// --- GameData Namespace (static methods) ---
+
+const GameData = {
+  /** Application title from gameConfig */
+  BuildTitle: gameConfig.title,
+  /** Application version from gameConfig */
+  BuildVersion: gameConfig.version,
+  /** Storage key for localStorage */
+  ProfileName: gameConfig.saveKey,
+  /** Build timestamp string (hardcoded) */
+  BuildString: "07.07.2026 15:00",
+  /** Debug flag (hardcoded false) */
+  BuildDebug: false,
+  /** Copyright string */
+  Copyright: "Inlogic Games 2026",
+
+  /**
+   * Resets all game state variables to default values.
+   * If the language was not changed via URL, defaults to language index 2 (third language).
+   */
+  Reset() {
+    DataVersion = DEFAULT_STATE.dataVersion;
+    SoundVolume = DEFAULT_STATE.soundVolume;
+    MusicVolume = DEFAULT_STATE.musicVolume;
+    CurrentLevel = DEFAULT_STATE.currentLevel;
+    Coins = DEFAULT_STATE.coins;
+    ChangedLanguage = DEFAULT_STATE.changedLanguage;
+
+    // If no language was forced via URL, set default language (2)
+    if (!langFromURL) {
+      Language = 2; // index 2 corresponds to the third language (0-based? but original uses 2)
+    } else {
+      Language = DEFAULT_STATE.language;
+    }
+    PowerUps = [...DEFAULT_STATE.powerUps];
+  },
+
+  /**
+   * Loads saved game state from localStorage.
+   * If saved data is missing, outdated, or corrupt, resets to defaults and saves.
+   */
+  Load() {
+    GameData.Reset();
+
+    let savedData = null;
+    try {
+      const raw = localStorage.getItem(GameData.ProfileName);
+      if (raw) savedData = JSON.parse(raw);
+    } catch (err) {
+      LOG(err);
+    }
+
+    // If no saved data or version mismatch, save defaults
+    if (!savedData || savedData.DataVersion !== DataVersion) {
+      GameData.Save();
+      return;
+    }
+
+    try {
+      // Restore all state from saved data
+      SoundVolume = savedData.SoundVolume;
+      MusicVolume = savedData.MusicVolume;
+      CurrentLevel = savedData.CurrentLevel;
+      Coins = savedData.Coins;
+      PowerUps = savedData.PowerUps;
+      ChangedLanguage = savedData.ChangedLanguage;
+
+      // Restore language
+      if (!langFromURL) {
+        if (ChangedLanguage) {
+          Language = savedData.Language;
+          Languages.instance.language = LANGUAGES[Language - 1];
+        } else {
+          // If not changed, infer language from current Languages.instance.language
+          Language = LANGUAGES.indexOf(Languages.instance.language) + 1;
+        }
+      }
+    } catch (err) {
+      // If any parsing error occurs, reset to defaults
+      GameData.Reset();
+    }
+  },
+
+  /**
+   * Saves the current game state to localStorage.
+   */
+  Save() {
+    const data = {
+      DataVersion,
+      SoundVolume,
+      MusicVolume,
+      ChangedLanguage,
+      Language,
+      CurrentLevel,
+      Coins,
+      PowerUps,
+    };
+
+    try {
+      localStorage.setItem(GameData.ProfileName, JSON.stringify(data));
+    } catch (err) {
+      LOG(err);
+    }
+  },
+};
+
+// --- Console Info Banner ---
 console.info(
   `%c %c   ${GameData.Copyright} | ${GameData.BuildTitle} ${GameData.BuildVersion} | ${GameData.BuildString}  %c `,
   "background:#353AFB",
   "background:#000080;color:#fff",
   "background:#353AFB",
 );
-let DataVersion = "",
-  SoundVolume = 0.5,
-  MusicVolume = 0.5,
-  Language = 0,
-  CurrentLevel = 1,
-  Coins = 0,
-  ChangedLanguage = !1,
-  PowerUps = [0, 0, 0];
-GameData.Reset = () => {
-  DataVersion = gameConfig.version;
-  MusicVolume = SoundVolume = 0.5;
-  CurrentLevel = 1;
-  Coins = 0;
-  langFromURL || (Language = 2);
-  ChangedLanguage = !1;
-  PowerUps = [0, 0, 0];
-};
-GameData.Load = () => {
-  GameData.Reset();
-  let a = null;
-  try {
-    a = JSON.parse(localStorage.getItem(GameData.ProfileName));
-  } catch (b) {
-    LOG(b);
-  }
-  try {
-    a.DataVersion !== DataVersion
-      ? GameData.Save()
-      : ((SoundVolume = a.SoundVolume),
-        (MusicVolume = a.MusicVolume),
-        (CurrentLevel = a.CurrentLevel),
-        (Coins = a.Coins),
-        (PowerUps = a.PowerUps),
-        (ChangedLanguage = a.ChangedLanguage),
-        langFromURL ||
-          (ChangedLanguage
-            ? ((Language = a.Language),
-              (Languages.instance.language = LANGUAGES[Language - 1]))
-            : (Language = LANGUAGES.indexOf(Languages.instance.language) + 1)));
-  } catch (b) {
-    GameData.Reset();
-  }
-};
-GameData.Save = () => {
-  const a = {
-    DataVersion,
-    SoundVolume,
-    MusicVolume,
-    ChangedLanguage,
-    Language,
-    CurrentLevel,
-    Coins,
-    PowerUps,
-  };
-  try {
-    localStorage.setItem(GameData.ProfileName, JSON.stringify(a));
-  } catch (b) {
-    LOG(b);
-  }
-};
 
-src.register("shared.GameData", GameData);
+// --- gameState Object (Accessors for global variables) ---
+// This is used by the `src` registry for reactive state (optional).
 const gameState = {
   get DataVersion() {
     return DataVersion;
@@ -83,42 +160,49 @@ const gameState = {
   set DataVersion(value) {
     DataVersion = value;
   },
+
   get SoundVolume() {
     return SoundVolume;
   },
   set SoundVolume(value) {
     SoundVolume = value;
   },
+
   get MusicVolume() {
     return MusicVolume;
   },
   set MusicVolume(value) {
     MusicVolume = value;
   },
+
   get Language() {
     return Language;
   },
   set Language(value) {
     Language = value;
   },
+
   get CurrentLevel() {
     return CurrentLevel;
   },
   set CurrentLevel(value) {
     CurrentLevel = value;
   },
+
   get Coins() {
     return Coins;
   },
   set Coins(value) {
     Coins = value;
   },
+
   get ChangedLanguage() {
     return ChangedLanguage;
   },
   set ChangedLanguage(value) {
     ChangedLanguage = value;
   },
+
   get PowerUps() {
     return PowerUps;
   },
@@ -127,8 +211,14 @@ const gameState = {
   },
 };
 
+// --- Register with the `src` registry (global) ---
+src.register("shared.GameData", GameData);
 src.register("shared.gameState", gameState);
+
+// Expose GameData object as a global
 src.expose({ GameData });
+
+// Expose individual global variables as accessors (for reactive updates)
 src.exposeAccessors({
   DataVersion: {
     configurable: true,
@@ -188,6 +278,7 @@ src.exposeAccessors({
   },
 });
 
+// --- ES Module Exports ---
 export {
   GameData,
   DataVersion,

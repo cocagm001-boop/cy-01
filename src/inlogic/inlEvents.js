@@ -21,7 +21,7 @@ class InlEvents {
   enable(a) {
     this.tagId = null == a ? gameConfig.title : a;
     ("GAME_TITLE" != gameConfig.title && "X.X.X" != gameConfig.version) ||
-      console.alert("Title or Version not set");
+      console.warn("Title or Version not set");
     this.enabled = !0;
     this.initProcessors();
     this.processor =
