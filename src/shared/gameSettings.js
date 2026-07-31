@@ -1,0 +1,13 @@
+var DEFAULT_WIDTH = 450,
+  DEFAULT_HEIGHT = 1080,
+  MAX_WIDTH = 3e3,
+  MAX_HEIGHT = 1080,
+  SCALE_MODE = "SMOOTH";
+
+src.register("shared.gameSettings", {
+  DEFAULT_WIDTH,
+  DEFAULT_HEIGHT,
+  MAX_WIDTH,
+  MAX_HEIGHT,
+  SCALE_MODE,
+});
