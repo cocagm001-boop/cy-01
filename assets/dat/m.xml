@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<stringresources>
+    <strings>
+
+        <string id="TAP_TO_PLAY">
+            <en>Tap to Start</en>
+            <es>Toca para comenzar</es>
+            <de>Tippe, zum Starten</de>
+            <it>Tocca per iniziare</it>
+            <fr>Touchez pour commencer</fr>
+            <ru>Нажмите, чтобы начать</ru>
+            <pt>Toque para Iniciar</pt>
+        </string>
+
+        <string id="SETTINGS">
+            <en>Settings</en>
+            <es>AJUSTES</es>
+            <de>EINSTELLUNGEN</de>
+            <it>IMPOSTAZIONI</it>
+            <fr>PARAMÈTRES</fr>
+            <ru>НАСТРОЙКИ</ru>
+            <pt>CONFIGURAÇÕES</pt>
+        </string>
+
+        <string id="LANGUAGE">
+            <en>ENGLISH</en>
+            <es>Español</es>
+            <de>Deutsch</de>
+            <it>Italiano</it>
+            <fr>Français</fr>
+            <ru>Русский</ru>
+            <pt>Português</pt>
+        </string>
+
+        <string id="LEVEL">
+            <en>LEVEL </en>
+            <es>NIVEL </es>
+            <de>LEVEL </de>
+            <it>LIVELLO </it>
+            <fr>NIVEAU </fr>
+            <ru>УРОВЕНЬ </ru>
+            <pt>NÍVEL </pt>
+        </string>
+
+        <string id="WATCH">
+            <en>Watch AD</en>
+            <es>Ver anuncio</es>
+            <de>Anzeige ansehen</de>
+            <it>Guarda l'annuncio</it>
+            <fr>Regarder la publicité</fr>
+            <ru>Смотреть рекламу</ru>
+            <pt>Ver anúncio</pt>
+        </string>
+
+        <string id="YOU_WON">
+            <en>You Won!</en>
+            <es>¡Ganaste!</es>
+            <de>Du hast gewonnen!</de>
+            <it>Hai vinto!</it>
+            <fr>Tu as gagné !</fr>
+            <ru>Ты выиграл!</ru>
+            <pt>Você ganhou!</pt>
+        </string>
+
+        <string id="YOU_LOST">
+            <en>YOU FAILED!</en>
+            <es>¡Has fallado!</es>
+            <de>Gescheitert!</de>
+            <it>Hai fallito!</it>
+            <fr>Vous avez échoué !</fr>
+            <ru>Вы проиграли!</ru>
+            <pt>Você falhou!</pt>
+        </string>
+
+        <string id="WELL_DONE">
+            <en>WELL DONE!</en>
+            <es>¡Bien hecho!</es>
+            <de>Gut gemacht!</de>
+            <it>Ben fatto!</it>
+            <fr>Bien joué !</fr>
+            <ru>Отлично!</ru>
+            <pt>Muito bem!</pt>
+        </string>
+
+        <string id="OUT_OF_SPACE">
+            <en>OUT OF SPACE!</en>
+            <es>¡Sin espacio!</es>
+            <de>Kein Platz mehr!</de>
+            <it>Spazio esaurito!</it>
+            <fr>Plus de place !</fr>
+            <ru>Нет места!</ru>
+            <pt>Sem espaço!</pt>
+        </string>
+
+        <string id="KEEP_PLAYING">
+            <en>KEEP PLAYING?</en>
+            <es>¿Seguir jugando?</es>
+            <de>Weiterspielen?</de>
+            <it>Continuare a giocare?</it>
+            <fr>Continuer à jouer ?</fr>
+            <ru>Продолжить игру?</ru>
+            <pt>Continuar jogando?</pt>
+        </string>
+
+        <string id="PLAY_ON">
+            <en>PLAY ON</en>
+            <es>Seguir jugando</es>
+            <de>Weiterspielen</de>
+            <it>Continua</it>
+            <fr>Continuer</fr>
+            <ru>Продолжить</ru>
+            <pt>Continuar</pt>
+        </string>
+
+        <string id="HOLD">
+            <en>HOLD TO SEE THE BOARD</en>
+            <es>Mantén pulsado para ver el tablero</es>
+            <de>Halten, um das Spielfeld zu sehen</de>
+            <it>Tieni premuto per vedere il tabellone</it>
+            <fr>Maintenez pour voir le plateau</fr>
+            <ru>Удерживайте, чтобы увидеть поле</ru>
+            <pt>Segure para ver o tabuleiro</pt>
+        </string>
+
+        <string id="CLAIM">
+            <en>CLAIM</en>
+            <es>Reclamar</es>
+            <de>Abholen</de>
+            <it>Riscatta</it>
+            <fr>Réclamer</fr>
+            <ru>Забрать</ru>
+            <pt>Resgatar</pt>
+        </string>
+
+        <string id="NO_THANKS">
+            <en>No Thanks</en>
+            <es>¡No, gracias!</es>
+            <de>Nein, danke!</de>
+            <it>No, grazie!</it>
+            <fr>Non merci !</fr>
+            <ru>Нет, спасибо!</ru>
+            <pt>Não, obrigado!</pt>
+        </string>
+
+        <string id="PICK_ANY">
+            <en>Pick any yarn loop to play!</en>
+            <es>¡Elige cualquier bucle de hilo para jugar!</es>
+            <de>Wähle eine beliebige Garnschlaufe, um zu spielen!</de>
+            <it>Scegli un qualsiasi anello di filo per giocare!</it>
+            <fr>Choisis n’importe quelle boucle de fil pour jouer !</fr>
+            <ru>Выбери любую петлю пряжи, чтобы играть!</ru>
+            <pt>Escolha qualquer laço de fio para jogar!</pt>
+        </string>
+
+    </strings>
+</stringresources>
