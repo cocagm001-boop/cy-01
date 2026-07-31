@@ -1,254 +1,307 @@
 const { inlHelper } = globalThis;
 
-const inlogicLog = (...a) => {};
-const inlogicError = (...a) => {
-  console.error(">INL ERROR<", ...a);
+const inlogicLog = (...args) => {};
+const inlogicError = (...args) => {
+  console.error(">INL ERROR<", ...args);
 };
 inlogicLog(`Module initialized! v${inlHelper.VERSION}`);
-const showToast = (a, b = 3e3) => {
-  if (null != document.body) {
-    const e = document.createElement("div");
-    e.textContent = a;
-    e.style.position = "fixed";
-    e.style.left = "50%";
-    e.style.transform = "translateX(-50%)";
-    e.style.backgroundColor = "rgba(0, 0, 0, 0.8)";
-    e.style.color = "white";
-    e.style.padding = "10px 20px";
-    e.style.borderRadius = "5px";
-    e.style.fontSize = "20px";
-    e.style.boxShadow = "0px 4px 6px rgba(0, 0, 0, 0.3)";
-    e.style.zIndex = "1000";
-    e.style.opacity = "0";
-    e.style.transition = "opacity 0.5s ease-in-out, bottom 0.5s ease-in-out";
-    a = 20 + 50 * document.querySelectorAll(".toast-message").length;
-    e.style.bottom = `${a}px`;
-    e.classList.add("toast-message");
-    document.body.appendChild(e);
-    setTimeout(() => {
-      e.style.opacity = "1";
-    }, 10);
-    setTimeout(() => {
-      e.style.opacity = "0";
-      setTimeout(() => {
-        document.body.removeChild(e);
-      }, 500);
-    }, b);
+
+// Utility to apply multiple inline styles
+const setStyles = (element, styles) => Object.assign(element.style, styles);
+
+// Block all events (used during the initial overlay protection period)
+const blockAllEvents = (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
+
+// Pause the game and mute audio, with fallback warnings
+const pauseAndMute = () => {
+  if (inlHelper.game.pauseGame == null) {
+    showToast("PAUSE GAME UNDEFINED !!!");
+  } else {
+    inlHelper.game.pauseGame();
+  }
+  if (inlHelper.game.setMute == null) {
+    showToast("SET MUTE UNDEFINED !!!");
+  } else {
+    inlHelper.game.setMute(true);
   }
 };
-inlHelper.ads.showFakeAd = (
-  a = '"This is a test inlogic ad. Closing in 5 seconds..."',
-) => {
-  const b = (aa) => {
-    aa.preventDefault();
-    aa.stopPropagation();
-  };
-  const e = () => {
-    h ||
-      ((h = !0),
-      inlHelper.game.resumeGame && inlHelper.game.resumeGame(),
-      inlHelper.game.setMute && inlHelper.game.setMute(!1),
-      document.body.contains(r) && document.body.removeChild(r));
-  };
-  let f = document.getElementById("adOverlay");
-  f && f.parentNode && f.parentNode.removeChild(f);
-  let h = !1,
-    n = !1;
-  const r = document.createElement("div");
-  r.id = "adOverlay";
-  r.style.position = "fixed";
-  r.style.top = "0";
-  r.style.left = "0";
-  r.style.width = "100vw";
-  r.style.height = "100vh";
-  r.style.backgroundColor = "rgba(0, 0, 0, 0.7)";
-  r.style.display = "flex";
-  r.style.justifyContent = "center";
-  r.style.alignItems = "center";
-  r.style.zIndex = "1000";
-  r.style.pointerEvents = "none";
-  r.addEventListener("click", b, !0);
-  r.addEventListener("mouseup", b, !0);
-  r.addEventListener("touchend", b, !0);
-  r.addEventListener("pointerup", b, !0);
-  f = document.createElement("div");
-  f.id = "fakeAd";
-  f.style.width = "50vw";
-  f.style.height = "50vh";
-  f.style.backgroundColor = "#fff";
-  f.style.borderRadius = "10px";
-  f.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.3)";
-  f.style.display = "flex";
-  f.style.flexDirection = "column";
-  f.style.justifyContent = "center";
-  f.style.alignItems = "center";
-  f.style.padding = "20px";
-  f.style.position = "relative";
-  const t = document.createElement("div");
-  t.textContent = "INLOGIC FAKE AD";
-  t.style.fontSize = "28px";
-  t.style.fontWeight = "600";
-  t.style.color = "#333";
-  t.style.marginBottom = "10px";
-  const w = document.createElement("p");
-  w.textContent = a;
-  w.style.fontSize = "20px";
-  w.style.color = "#555";
-  w.style.textAlign = "center";
-  w.style.marginBottom = "20px";
-  const x = document.createElement("button");
-  x.textContent = "Dismiss";
-  x.style.backgroundColor = "#e74c3c";
-  x.style.color = "#fff";
-  x.style.border = "none";
-  x.style.borderRadius = "5px";
-  x.style.padding = "10px 20px";
-  x.style.fontSize = "16px";
-  x.style.cursor = "pointer";
-  x.disabled = !0;
-  null == inlHelper.game.pauseGame
-    ? showToast("PAUSE GAME UNDEFINED !!!")
-    : inlHelper.game.pauseGame();
-  null == inlHelper.game.setMute
-    ? showToast("SET MUTE UNDEFINED !!!")
-    : inlHelper.game.setMute(!0);
-  x.addEventListener("click", () => {
-    n && !h && e();
+
+// Resume the game and unmute audio
+const resumeAndUnmute = () => {
+  if (inlHelper.game.resumeGame) inlHelper.game.resumeGame();
+  if (inlHelper.game.setMute) inlHelper.game.setMute(false);
+};
+
+// Remove an element safely if it is still in the DOM
+const removeIfPresent = (element) => {
+  if (element && element.parentNode) {
+    element.parentNode.removeChild(element);
+  }
+};
+
+// Create a full‑screen overlay that blocks clicks for the first 350ms
+const createBaseOverlay = (id) => {
+  const overlay = document.createElement("div");
+  overlay.id = id;
+  setStyles(overlay, {
+    position: "fixed",
+    top: "0",
+    left: "0",
+    width: "100vw",
+    height: "100vh",
+    backgroundColor: "rgba(0, 0, 0, 0.7)",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: "1000",
+    pointerEvents: "none",
   });
-  f.appendChild(t);
-  f.appendChild(w);
-  f.appendChild(x);
-  r.appendChild(f);
-  document.body.appendChild(r);
+  // Prevent any interaction during the protection time
+  overlay.addEventListener("click", blockAllEvents, true);
+  overlay.addEventListener("mouseup", blockAllEvents, true);
+  overlay.addEventListener("touchend", blockAllEvents, true);
+  overlay.addEventListener("pointerup", blockAllEvents, true);
+  return overlay;
+};
+
+// Create the white inner box common to all ads
+const createAdInnerContainer = () => {
+  const container = document.createElement("div");
+  setStyles(container, {
+    width: "50vw",
+    height: "50vh",
+    backgroundColor: "#fff",
+    borderRadius: "10px",
+    boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: "20px",
+    position: "relative",
+  });
+  return container;
+};
+
+// After a delay, remove event blockers and allow pointer events
+const enableOverlayInteractions = (overlay, delay = 350) => {
   setTimeout(() => {
-    e();
-  }, 5e3);
+    overlay.removeEventListener("click", blockAllEvents, true);
+    overlay.removeEventListener("mouseup", blockAllEvents, true);
+    overlay.removeEventListener("touchend", blockAllEvents, true);
+    overlay.removeEventListener("pointerup", blockAllEvents, true);
+    overlay.style.pointerEvents = "auto";
+  }, delay);
+};
+
+// Toast notification
+const showToast = (message, duration = 3000) => {
+  if (document.body) {
+    const toast = document.createElement("div");
+    toast.textContent = message;
+    setStyles(toast, {
+      position: "fixed",
+      left: "50%",
+      transform: "translateX(-50%)",
+      backgroundColor: "rgba(0, 0, 0, 0.8)",
+      color: "white",
+      padding: "10px 20px",
+      borderRadius: "5px",
+      fontSize: "20px",
+      boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.3)",
+      zIndex: "1000",
+      opacity: "0",
+      transition: "opacity 0.5s ease-in-out, bottom 0.5s ease-in-out",
+    });
+    const existingToasts = document.querySelectorAll(".toast-message");
+    toast.style.bottom = `${20 + 50 * existingToasts.length}px`;
+    toast.classList.add("toast-message");
+    document.body.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.style.opacity = "1";
+    });
+
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      setTimeout(() => {
+        removeIfPresent(toast);
+      }, 500);
+    }, duration);
+  }
+};
+
+// ---- FAKE AD (interstitial) ----
+inlHelper.ads.showFakeAd = (
+  message = '"This is a test inlogic ad. Closing in 5 seconds..."',
+) => {
+  const existingOverlay = document.getElementById("adOverlay");
+  if (existingOverlay) removeIfPresent(existingOverlay);
+
+  let dismissed = false;
+  let canDismiss = false;
+
+  const overlay = createBaseOverlay("adOverlay");
+  const adContainer = createAdInnerContainer();
+
+  const titleEl = document.createElement("div");
+  titleEl.textContent = "INLOGIC FAKE AD";
+  setStyles(titleEl, {
+    fontSize: "28px",
+    fontWeight: "600",
+    color: "#333",
+    marginBottom: "10px",
+  });
+
+  const descEl = document.createElement("p");
+  descEl.textContent = message;
+  setStyles(descEl, {
+    fontSize: "20px",
+    color: "#555",
+    textAlign: "center",
+    marginBottom: "20px",
+  });
+
+  const dismissBtn = document.createElement("button");
+  dismissBtn.textContent = "Dismiss";
+  setStyles(dismissBtn, {
+    backgroundColor: "#e74c3c",
+    color: "#fff",
+    border: "none",
+    borderRadius: "5px",
+    padding: "10px 20px",
+    fontSize: "16px",
+    cursor: "pointer",
+  });
+  dismissBtn.disabled = true;
+
+  const dismissAd = () => {
+    if (dismissed) return;
+    dismissed = true;
+    resumeAndUnmute();
+    removeIfPresent(overlay);
+  };
+
+  dismissBtn.addEventListener("click", () => {
+    if (canDismiss && !dismissed) dismissAd();
+  });
+
+  adContainer.appendChild(titleEl);
+  adContainer.appendChild(descEl);
+  adContainer.appendChild(dismissBtn);
+  overlay.appendChild(adContainer);
+  document.body.appendChild(overlay);
+
+  pauseAndMute();
+
+  // Auto-dismiss after 5 seconds
   setTimeout(() => {
-    r.removeEventListener("click", b, !0);
-    r.removeEventListener("mouseup", b, !0);
-    r.removeEventListener("touchend", b, !0);
-    r.removeEventListener("pointerup", b, !0);
-    r.style.pointerEvents = "auto";
-    x.disabled = !1;
-    n = !0;
+    dismissAd();
+  }, 5000);
+
+  enableOverlayInteractions(overlay, 350);
+  setTimeout(() => {
+    dismissBtn.disabled = false;
+    canDismiss = true;
   }, 350);
 };
-inlHelper.rewardAds.showFakeRewAd = (a, b, e) => {
-  const f = (ba) => {
-    ba.preventDefault();
-    ba.stopPropagation();
+
+// ---- REWARDED AD ----
+inlHelper.rewardAds.showFakeRewAd = (onSuccess, onFail, context) => {
+  const existingOverlay = document.getElementById("rewardAdOverlay");
+  if (existingOverlay) removeIfPresent(existingOverlay);
+
+  let dismissed = false;
+  let canDismiss = false;
+
+  const overlay = createBaseOverlay("rewardAdOverlay");
+  const adContainer = createAdInnerContainer();
+
+  const titleEl = document.createElement("div");
+  titleEl.textContent = "INLOGIC REWARDED AD";
+  setStyles(titleEl, {
+    fontSize: "28px",
+    fontWeight: "600",
+    color: "#333",
+    marginBottom: "10px",
+  });
+
+  const descEl = document.createElement("p");
+  descEl.textContent = "Watch this ad to earn a reward!";
+  setStyles(descEl, {
+    fontSize: "20px",
+    color: "#555",
+    textAlign: "center",
+    marginBottom: "20px",
+  });
+
+  const buttonContainer = document.createElement("div");
+  setStyles(buttonContainer, {
+    display: "flex",
+    gap: "20px",
+  });
+
+  const successBtn = document.createElement("button");
+  successBtn.textContent = "SUCCESSFUL";
+  setStyles(successBtn, {
+    backgroundColor: "#4CAF50",
+    color: "#fff",
+    border: "none",
+    padding: "10px 20px",
+    fontSize: "18px",
+    cursor: "pointer",
+    borderRadius: "5px",
+  });
+  successBtn.disabled = true;
+
+  const failBtn = document.createElement("button");
+  failBtn.textContent = "FAILED";
+  setStyles(failBtn, {
+    backgroundColor: "#f44336",
+    color: "#fff",
+    border: "none",
+    padding: "10px 20px",
+    fontSize: "18px",
+    cursor: "pointer",
+    borderRadius: "5px",
+  });
+  failBtn.disabled = true;
+
+  const handleAdResult = (callback) => {
+    if (dismissed) return;
+    dismissed = true;
+    if (typeof callback === "function") {
+      callback.call(context);
+    }
+    resumeAndUnmute();
+    removeIfPresent(overlay);
   };
-  let h = document.getElementById("rewardAdOverlay");
-  h && h.parentNode && h.parentNode.removeChild(h);
-  const n = document.createElement("div");
-  n.id = "rewardAdOverlay";
-  n.style.position = "fixed";
-  n.style.top = "0";
-  n.style.left = "0";
-  n.style.width = "100vw";
-  n.style.height = "100vh";
-  n.style.backgroundColor = "rgba(0, 0, 0, 0.7)";
-  n.style.display = "flex";
-  n.style.justifyContent = "center";
-  n.style.alignItems = "center";
-  n.style.zIndex = "1000";
-  n.style.pointerEvents = "none";
-  let r = !1,
-    t = !1;
-  n.addEventListener("click", f, !0);
-  n.addEventListener("mouseup", f, !0);
-  n.addEventListener("touchend", f, !0);
-  n.addEventListener("pointerup", f, !0);
-  h = document.createElement("div");
-  h.id = "fakeRewardedAd";
-  h.style.width = "50vw";
-  h.style.height = "50vh";
-  h.style.backgroundColor = "#fff";
-  h.style.borderRadius = "10px";
-  h.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.3)";
-  h.style.display = "flex";
-  h.style.flexDirection = "column";
-  h.style.justifyContent = "center";
-  h.style.alignItems = "center";
-  h.style.padding = "20px";
-  h.style.position = "relative";
-  const w = document.createElement("div");
-  w.textContent = "INLOGIC REWARDED AD";
-  w.style.fontSize = "28px";
-  w.style.fontWeight = "600";
-  w.style.color = "#333";
-  w.style.marginBottom = "10px";
-  const x = document.createElement("p");
-  x.textContent = "Watch this ad to earn a reward!";
-  x.style.fontSize = "20px";
-  x.style.color = "#555";
-  x.style.textAlign = "center";
-  x.style.marginBottom = "20px";
-  const aa = document.createElement("div");
-  aa.style.display = "flex";
-  aa.style.gap = "20px";
-  const z = document.createElement("button");
-  z.textContent = "SUCCESSFUL";
-  z.style.backgroundColor = "#4CAF50";
-  z.style.color = "#fff";
-  z.style.border = "none";
-  z.style.padding = "10px 20px";
-  z.style.fontSize = "18px";
-  z.style.cursor = "pointer";
-  z.style.borderRadius = "5px";
-  z.disabled = !0;
-  const y = document.createElement("button");
-  y.textContent = "FAILED";
-  y.style.backgroundColor = "#f44336";
-  y.style.color = "#fff";
-  y.style.border = "none";
-  y.style.padding = "10px 20px";
-  y.style.fontSize = "18px";
-  y.style.cursor = "pointer";
-  y.style.borderRadius = "5px";
-  y.disabled = !0;
-  aa.appendChild(z);
-  aa.appendChild(y);
-  h.appendChild(w);
-  h.appendChild(x);
-  h.appendChild(aa);
-  n.appendChild(h);
-  document.body.appendChild(n);
-  null == inlHelper.game.pauseGame
-    ? showToast("PAUSE GAME UNDEFINED !!!")
-    : inlHelper.game.pauseGame();
-  null == inlHelper.game.setMute
-    ? showToast("SET MUTE UNDEFINED !!!")
-    : inlHelper.game.setMute(!0);
-  z.addEventListener("click", () => {
-    t &&
-      !r &&
-      ((r = !0),
-      "function" === typeof a &&
-        (a.call(e),
-        inlHelper.game.resumeGame && inlHelper.game.resumeGame(),
-        inlHelper.game.setMute && inlHelper.game.setMute(!1)),
-      document.body.contains(n) && document.body.removeChild(n));
+
+  successBtn.addEventListener("click", () => {
+    if (canDismiss && !dismissed) handleAdResult(onSuccess);
   });
-  y.addEventListener("click", () => {
-    t &&
-      !r &&
-      ((r = !0),
-      "function" === typeof b &&
-        (b.call(e),
-        inlHelper.game.resumeGame && inlHelper.game.resumeGame(),
-        inlHelper.game.setMute && inlHelper.game.setMute(!1)),
-      document.body.contains(n) && document.body.removeChild(n));
+  failBtn.addEventListener("click", () => {
+    if (canDismiss && !dismissed) handleAdResult(onFail);
   });
+
+  buttonContainer.appendChild(successBtn);
+  buttonContainer.appendChild(failBtn);
+  adContainer.appendChild(titleEl);
+  adContainer.appendChild(descEl);
+  adContainer.appendChild(buttonContainer);
+  overlay.appendChild(adContainer);
+  document.body.appendChild(overlay);
+
+  pauseAndMute();
+
+  enableOverlayInteractions(overlay, 350);
   setTimeout(() => {
-    n.removeEventListener("click", f, !0);
-    n.removeEventListener("mouseup", f, !0);
-    n.removeEventListener("touchend", f, !0);
-    n.removeEventListener("pointerup", f, !0);
-    n.style.pointerEvents = "auto";
-    z.disabled = !1;
-    y.disabled = !1;
-    t = !0;
+    successBtn.disabled = false;
+    failBtn.disabled = false;
+    canDismiss = true;
   }, 350);
 };
 

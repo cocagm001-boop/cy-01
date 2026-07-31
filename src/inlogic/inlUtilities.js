@@ -1,88 +1,133 @@
 class InlUtilities {
   constructor() {}
-  hasCooldownPassed(a) {
-    if (null == a) throw Error("Choose AD_TYPE when checking cooldown!");
-    let b = Date.now(),
-      e = inlHelper.ads.config,
-      f = b - inlHelper.ads.startTime,
-      h = b - (inlHelper.ads.lastAdTime || 0);
-    if (a === AD_TYPES.REWARDED)
-      return (
-        (a = b - inlHelper.rewardAds.lastRewAdTime),
-        a <= rewAdsConfig.cooldown
-          ? ((a = ((rewAdsConfig.cooldown - a) / 1e3).toFixed(1)),
-            inlogicLog(`${a} s do dal\u0161ej rew ad`),
-            !1)
-          : !0
-      );
-    b = e.firstAdDelay;
-    if (0 < b) {
-      if (f < b)
-        return (
-          (a = ((b - f) / 1e3).toFixed(1)),
-          inlogicLog(`${a} s do prvej reklamy od \u0161tartu`),
-          !1
-        );
-      b = e.gameplayAdTimer;
-      if (a === AD_TYPES.GAMEPLAY_INTERRUPTING && f < b)
-        return (
-          (a = ((b - f) / 1e3).toFixed(1)),
-          inlogicLog(`${a} s do prvej preru\u0161uj\u00facej gameplay reklamy`),
-          !1
-        );
+
+  /**
+   * Check whether the cooldown for a specific ad type has passed.
+   * @param {string} adType - One of AD_TYPES.*
+   * @returns {boolean} true if allowed to show an ad
+   */
+  hasCooldownPassed(adType) {
+    if (adType == null) {
+      throw new Error("Choose AD_TYPE when checking cooldown!");
     }
-    f = e.cooldownTimer;
-    b = e.gameplayAdTimer;
-    e = e.regularCooldownGameplayAds;
-    a === AD_TYPES.GAMEPLAY_INTERRUPTING
-      ? (f = b)
-      : a !== AD_TYPES.GAMEPLAY || e || (f = b);
-    if (!f || 0 >= f)
-      return (
-        inlogicLog(
-          `\u017diadny cooldown pre "${a}", m\u00f4\u017ee\u0161 to hodi\u0165 hne\u010f`,
-        ),
-        !0
-      );
-    if (h < f)
-      return (
-        (h = ((f - h) / 1e3).toFixed(1)),
-        inlogicLog(
-          `${h} s zost\u00e1va z ${
-            a === AD_TYPES.GAMEPLAY || a === AD_TYPES.GAMEPLAY_INTERRUPTING
-              ? "Gameplay CD"
-              : "Ad CD"
-          }`,
-        ),
-        !1
-      );
-    inlogicLog(
-      `Cooldown pre "${a}" vypr\u0161al, m\u00f4\u017ee\u0161 uk\u00e1za\u0165 reklamu`,
-    );
-    return !0;
-  }
-  isPhaser3() {
-    if ("undefined" != typeof Phaser && Phaser.VERSION.startsWith("3")) {
-      if ("undefined" == typeof game) {
-        for (let a = 0; 5 > a; a++) console.error("no 'GAME' object found");
-        return !1;
+
+    // ---- Rewarded ad – uses its own separate config ----
+    if (adType === AD_TYPES.REWARDED) {
+      const msSinceLastRewAd = Date.now() - inlHelper.rewardAds.lastRewAdTime;
+      if (msSinceLastRewAd <= rewAdsConfig.cooldown) {
+        const secondsLeft = (
+          (rewAdsConfig.cooldown - msSinceLastRewAd) /
+          1000
+        ).toFixed(1);
+        inlogicLog(`${secondsLeft} s do ďalšej rew ad`);
+        return false;
       }
-      return !0;
+      return true;
     }
-    return !1;
+
+    // ---- Other ad types – use the main ads config ----
+    const now = Date.now();
+    const { startTime, lastAdTime = 0, config } = inlHelper.ads;
+    const {
+      firstAdDelay = 0,
+      gameplayAdTimer = 0,
+      cooldownTimer = 0,
+      regularCooldownGameplayAds,
+    } = config;
+
+    const timeSinceStart = now - startTime;
+    const timeSinceLastAd = now - lastAdTime;
+
+    // First ad delay – applies to all ad types except rewarded
+    if (firstAdDelay > 0) {
+      if (timeSinceStart < firstAdDelay) {
+        const secondsLeft = ((firstAdDelay - timeSinceStart) / 1000).toFixed(1);
+        inlogicLog(`${secondsLeft} s do prvej reklamy od štartu`);
+        return false;
+      }
+
+      // Extra initial protection for gameplay interrupting ads
+      if (adType === AD_TYPES.GAMEPLAY_INTERRUPTING && gameplayAdTimer > 0) {
+        if (timeSinceStart < gameplayAdTimer) {
+          const secondsLeft = (
+            (gameplayAdTimer - timeSinceStart) /
+            1000
+          ).toFixed(1);
+          inlogicLog(`${secondsLeft} s do prvej prerušujúcej gameplay reklamy`);
+          return false;
+        }
+      }
+    }
+
+    // Determine the effective cooldown duration
+    let effectiveCooldown = cooldownTimer;
+    if (adType === AD_TYPES.GAMEPLAY_INTERRUPTING) {
+      effectiveCooldown = gameplayAdTimer;
+    } else if (adType === AD_TYPES.GAMEPLAY) {
+      if (!regularCooldownGameplayAds) {
+        effectiveCooldown = gameplayAdTimer;
+      }
+    }
+
+    // No cooldown – allow immediately
+    if (!effectiveCooldown || effectiveCooldown <= 0) {
+      inlogicLog(`Žiadny cooldown pre "${adType}", môžeš to hodiť hneď`);
+      return true;
+    }
+
+    // Check remaining cooldown
+    if (timeSinceLastAd < effectiveCooldown) {
+      const secondsLeft = (
+        (effectiveCooldown - timeSinceLastAd) /
+        1000
+      ).toFixed(1);
+      const cooldownLabel =
+        adType === AD_TYPES.GAMEPLAY ||
+        adType === AD_TYPES.GAMEPLAY_INTERRUPTING
+          ? "Gameplay CD"
+          : "Ad CD";
+      inlogicLog(`${secondsLeft} s zostáva z ${cooldownLabel}`);
+      return false;
+    }
+
+    inlogicLog(`Cooldown pre "${adType}" vypršal, môžeš ukázať reklamu`);
+    return true;
   }
+
+  /**
+   * Detect if the runtime is Phaser 3 with a global `game` object.
+   */
+  isPhaser3() {
+    if (typeof Phaser === "undefined" || !Phaser.VERSION.startsWith("3")) {
+      return false;
+    }
+    if (typeof game === "undefined") {
+      for (let i = 0; i < 5; i++) {
+        console.error("no 'GAME' object found");
+      }
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Reset all active input pointers across every Phaser scene.
+   */
   resetPhaserInput() {
-    game.scene.scenes.forEach((a) => {
-      (a = a.input && a.input.manager) &&
-        Array.isArray(a.pointers) &&
-        a.pointers.forEach((b) => {
-          "function" === typeof b.reset
-            ? b.reset()
-            : ((b.active = !1),
-              (b.isDown = !1),
-              (b.justDown = !1),
-              (b.justUp = !1));
-        });
+    game.scene.scenes.forEach((scene) => {
+      const inputManager = scene.input && scene.input.manager;
+      if (!inputManager || !Array.isArray(inputManager.pointers)) return;
+
+      inputManager.pointers.forEach((pointer) => {
+        if (typeof pointer.reset === "function") {
+          pointer.reset();
+        } else {
+          pointer.active = false;
+          pointer.isDown = false;
+          pointer.justDown = false;
+          pointer.justUp = false;
+        }
+      });
     });
   }
 }

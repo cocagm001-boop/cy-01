@@ -1,154 +1,290 @@
+// Refactored InlAdsense class with improved readability, maintainability, and consistent naming
+
+/**
+ * Manages Google AdSense integration and ad break lifecycle.
+ * Handles both interstitial and rewarded ads with proper pause/mute and event tracking.
+ */
 class InlAdsense {
   constructor() {
-    this.enabled = !1;
+    this.enabled = false;
+    this.fullscreenAdVisible = false;
+    this.loaded = false;
+    this._adConfigRetryTimer = null;
   }
+
+  /**
+   * Enable AdSense and initialize the script and listeners.
+   */
   enable() {
-    this.enabled = !0;
-    this.initAdsense();
-    this.fullscreenAdVisible = this.loaded = adsConfig.autoAdSuccessful = !1;
+    if (this.enabled) return;
+
+    this.enabled = true;
+    this.fullscreenAdVisible = false;
+    this.loaded = false;
+    // Reset auto-success flag in global config (assumed to be used by AdHelper)
+    adsConfig.autoAdSuccessful = false;
+
+    this._initAdsense();
   }
-  initAdsense() {
-    if (this.enabled) {
-      if (!window.adsbygoogleLoaded) {
-        this.loaded = window.adsbygoogleLoaded = !0;
-        window.adsbygoogle = window.adsbygoogle || [];
-        const a = document.createElement("script");
-        a.async = !0;
-        a.src =
-          "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4405033009763302";
-        a.crossOrigin = "anonymous";
-        a.setAttribute("data-ad-frequency-hint", "1s");
-        adsenseConfig.placeholderAds &&
-          a.setAttribute("data-adbreak-test", "on");
-        adsenseConfig.channelId &&
-          a.setAttribute("data-ad-channel", adsenseConfig.channelId);
-        a.onload = () => {
-          window.adBreak = window.adConfig = (e) => {
-            window.adsbygoogle.push(e);
-          };
-          this._configureAdsense();
+
+  // ---------- Private Initialization ----------
+
+  /**
+   * Load Google AdSense script and configure if not already loaded.
+   */
+  _initAdsense() {
+    if (!this.enabled) return;
+
+    // Prevent duplicate script injection
+    if (!window.adsbygoogleLoaded) {
+      this.loaded = true;
+      window.adsbygoogleLoaded = true;
+      window.adsbygoogle = window.adsbygoogle || [];
+
+      const script = document.createElement("script");
+      script.async = true;
+      script.src =
+        "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4405033009763302";
+      script.crossOrigin = "anonymous";
+      script.setAttribute("data-ad-frequency-hint", "1s");
+
+      // Optional configuration from adsenseConfig
+      if (adsenseConfig.placeholderAds) {
+        script.setAttribute("data-adbreak-test", "on");
+      }
+      if (adsenseConfig.channelId) {
+        script.setAttribute("data-ad-channel", adsenseConfig.channelId);
+      }
+
+      script.onload = () => {
+        // Define adBreak and adConfig globally
+        window.adBreak = window.adConfig = (params) => {
+          window.adsbygoogle.push(params);
         };
-        document.head.appendChild(a);
-      }
-      adsenseConfig.automaticListeners && this._setupAdListeners();
+        this._configureAdsense();
+      };
+
+      document.head.appendChild(script);
+    }
+
+    // Set up automatic event listeners if configured
+    if (adsenseConfig.automaticListeners) {
+      this._setupAdListeners();
     }
   }
+
+  /**
+   * Configure AdSense with preload and sound settings; retry if adConfig not ready.
+   */
   _configureAdsense() {
-    "function" !== typeof window.adConfig
-      ? (clearTimeout(this._adConfigRetryTimer),
-        (this._adConfigRetryTimer = setTimeout(
-          () => this._configureAdsense(),
-          50,
-        )))
-      : (window.adConfig({ preloadAdBreaks: "on", sound: "on" }),
-        inlogicLog("Adsense configured"));
+    if (typeof window.adConfig !== "function") {
+      clearTimeout(this._adConfigRetryTimer);
+      this._adConfigRetryTimer = setTimeout(() => this._configureAdsense(), 50);
+      return;
+    }
+
+    window.adConfig({
+      preloadAdBreaks: "on",
+      sound: "on",
+    });
+    inlogicLog("Adsense configured");
   }
+
+  /**
+   * Register ad listeners to trigger ad breaks when the AdHelper signals.
+   */
   _setupAdListeners() {
-    inlHelper.ads.onShowAdListeners.push((a) => {
-      this.showAdBreak(a);
+    inlHelper.ads.onShowAdListeners.push((adOptions) => {
+      this.showAdBreak(adOptions);
     });
-    inlHelper.rewardAds.onShowRewardAdListeners.push((a, b, e) => {
-      this.showAdBreakRewarded(a, b, e);
+
+    inlHelper.rewardAds.onShowRewardAdListeners.push(
+      (onViewed, onDismissed, context) => {
+        this.showAdBreakRewarded(onViewed, onDismissed, context);
+      },
+    );
+  }
+
+  // ---------- Public Ad Break Methods ----------
+
+  /**
+   * Display an interstitial ad break.
+   * @param {Object} adOptions - Contains adType and other options.
+   */
+  showAdBreak(adOptions) {
+    if (this.fullscreenAdVisible || !this.enabled) return;
+
+    const adType = adOptions.adType;
+    const breakType = this._mapAdTypeToBreakType(adType);
+
+    this.fullscreenAdVisible = true;
+
+    if (typeof adBreak !== "function") {
+      // If adBreak is not defined, we cannot show the ad; reset visibility and return.
+      this.fullscreenAdVisible = false;
+      inlogicLog("adBreak not available for interstitial ad");
+      return;
+    }
+
+    adBreak({
+      type: breakType,
+      adBreakDone: (breakResult) => {
+        this._onAdFinished(breakType, breakResult.breakStatus);
+        if (breakResult.breakStatus === "viewed") {
+          inlHelper.ads.adSuccessful(adOptions);
+        }
+        this.fullscreenAdVisible = false;
+        this._unpauseGame();
+      },
+      beforeAd: () => {
+        this._pauseGame();
+      },
     });
   }
-  showAdBreak(a, b, e, f) {
-    if (!this.fullscreenAdVisible && this.enabled) {
-      let h = a.adType;
-      switch (h) {
-        case AD_TYPES.PREROLL:
-          h = "preroll";
-          break;
-        case AD_TYPES.GAME_LOADED:
-          h = "start";
-          break;
-        case AD_TYPES.GAME_OVER:
-          h = "next";
-          break;
-        default:
-          h = "browse";
+
+  /**
+   * Display a rewarded ad break.
+   * @param {Function} onViewed - Callback when ad is viewed successfully.
+   * @param {Function} onDismissed - Callback when ad is dismissed.
+   * @param {*} context - 'this' context for the callbacks.
+   */
+  showAdBreakRewarded(onViewed, onDismissed, context) {
+    if (this.fullscreenAdVisible || !this.enabled) return;
+
+    this.fullscreenAdVisible = true;
+
+    if (typeof adBreak !== "function") {
+      this.fullscreenAdVisible = false;
+      inlogicLog("adBreak not available for rewarded ad");
+      // Optionally call onDismissed to signal failure?
+      if (typeof onDismissed === "function") {
+        onDismissed.call(context);
       }
-      this.fullscreenAdVisible = !0;
-      "function" === typeof adBreak &&
-        adBreak({
-          type: h,
-          adBreakDone: (n) => {
-            this._onAdFinished(h, n.breakStatus);
-            "viewed" === n.breakStatus && inlHelper.ads.adSuccessful(a);
-            this.fullscreenAdVisible = !1;
-            inlHelper.game.setPaused(!1);
-            inlHelper.game.setMute(!1);
-          },
-          beforeAd: () => {
-            inlHelper.game.setMute(!0);
-            inlHelper.game.setPaused(!0);
-          },
-        });
+      return;
+    }
+
+    adBreak({
+      type: "reward",
+      beforeReward: (rewardFn) => {
+        if (typeof rewardFn === "function") {
+          rewardFn();
+        }
+      },
+      beforeAd: () => {
+        this._pauseGame();
+      },
+      adDismissed: () => {
+        if (typeof onDismissed === "function") {
+          onDismissed.call(context);
+        }
+      },
+      adViewed: () => {
+        if (typeof onViewed === "function") {
+          onViewed.call(context);
+        }
+      },
+      afterAd: () => {
+        this._unpauseGame();
+      },
+      adBreakDone: (breakResult) => {
+        this._onAdFinished("reward", breakResult.breakStatus);
+        // If not viewed or dismissed, treat as failure and call onDismissed
+        const status = breakResult.breakStatus;
+        if (status !== "viewed" && status !== "dismissed") {
+          if (typeof onDismissed === "function") {
+            onDismissed.call(context);
+          }
+        }
+        this.fullscreenAdVisible = false;
+      },
+    });
+  }
+
+  // ---------- Private Helpers ----------
+
+  /**
+   * Map internal ad types to Google AdBreak type strings.
+   * @param {string} adType - Internal ad type constant.
+   * @returns {string} Google ad break type.
+   */
+  _mapAdTypeToBreakType(adType) {
+    switch (adType) {
+      case AD_TYPES.PREROLL:
+        return "preroll";
+      case AD_TYPES.GAME_LOADED:
+        return "start";
+      case AD_TYPES.GAME_OVER:
+        return "next";
+      default:
+        return "browse";
     }
   }
-  showAdBreakRewarded(a, b, e) {
-    !this.fullscreenAdVisible &&
-      this.enabled &&
-      ((this.fullscreenAdVisible = !0),
-      "function" === typeof adBreak &&
-        adBreak({
-          type: "reward",
-          beforeReward: (f) => {
-            "function" === typeof f && f();
-          },
-          beforeAd: () => {
-            inlHelper.game.setPaused(!0);
-            inlHelper.game.setMute(!0);
-          },
-          adDismissed: () => {
-            "function" === typeof b && b.call(e);
-          },
-          adViewed: () => {
-            "function" === typeof a && a.call(e);
-          },
-          afterAd: () => {
-            inlHelper.game.setPaused(!1);
-            inlHelper.game.setMute(!1);
-          },
-          adBreakDone: (f) => {
-            this._onAdFinished("reward", f.breakStatus);
-            "viewed" !== f.breakStatus &&
-              "dismissed" !== f.breakStatus &&
-              "function" === typeof b &&
-              b.call(e);
-            this.fullscreenAdVisible = !1;
-          },
-        }));
+
+  /**
+   * Pause the game and mute audio before an ad.
+   */
+  _pauseGame() {
+    inlHelper.game.setPaused(true);
+    inlHelper.game.setMute(true);
   }
-  _onAdFinished(a, b) {
-    console.warn(a, b);
-    if ("reward" == a) {
-      let e = "dismissed" == b;
-      "viewed" == b &&
-        "dismissed" !== b &&
-        (inlHelper.eventsManager.trackEvent(
-          inlHelper.eventsManager.events.AD_REWARDED_COMPLETED,
-        ),
-        inlHelper.eventsManager.trackEvent(
-          inlHelper.eventsManager.events.AD_IMPRESSION,
-        ));
-      e &&
-        (inlHelper.eventsManager.trackEvent(
-          inlHelper.eventsManager.events.AD_REWARDED_DISMISSED,
-          { reason: "dismissed" },
-        ),
-        inlHelper.eventsManager.trackEvent(
-          inlHelper.eventsManager.events.AD_IMPRESSION,
-        ));
-    } else
-      "viewed" == b &&
-        inlHelper.eventsManager.trackEvent(
-          inlHelper.eventsManager.events.AD_IMPRESSION,
-          { interstitial: !0 },
-        );
-    inlogicLog("Ad finished", a, b);
+
+  /**
+   * Unpause the game and unmute audio after an ad.
+   */
+  _unpauseGame() {
+    inlHelper.game.setPaused(false);
+    inlHelper.game.setMute(false);
+  }
+
+  /**
+   * Handle ad completion events and track analytics.
+   * @param {string} breakType - The type of ad break ('preroll', 'start', 'next', 'browse', 'reward').
+   * @param {string} status - Break status ('viewed', 'dismissed', 'error', etc.).
+   */
+  _onAdFinished(breakType, status) {
+    inlogicLog("Ad finished", breakType, status);
+
+    const eventsManager = inlHelper.eventsManager;
+    const track = (eventName, params = {}) => {
+      eventsManager.trackEvent(eventName, params);
+    };
+
+    if (breakType === "reward") {
+      const isDismissed = status === "dismissed";
+      const isViewed = status === "viewed";
+
+      if (isViewed) {
+        track(eventsManager.events.AD_REWARDED_COMPLETED);
+        track(eventsManager.events.AD_IMPRESSION);
+      } else if (isDismissed) {
+        track(eventsManager.events.AD_REWARDED_DISMISSED, {
+          reason: "dismissed",
+        });
+        track(eventsManager.events.AD_IMPRESSION);
+      }
+      // Other statuses (e.g., error) are not tracked here, but could be added.
+    } else {
+      // Interstitial ads
+      if (status === "viewed") {
+        track(eventsManager.events.AD_IMPRESSION, { interstitial: true });
+      }
+    }
+  }
+
+  /**
+   * Optional cleanup method to remove listeners and timers.
+   */
+  destroy() {
+    if (this._adConfigRetryTimer) {
+      clearTimeout(this._adConfigRetryTimer);
+      this._adConfigRetryTimer = null;
+    }
+    // Note: Removing event listeners from inlHelper would require storing bound references.
+    // This implementation assumes the class lifecycle is managed externally.
   }
 }
 
+// Registration and export (kept as original)
 src.register("inlogic.InlAdsense", InlAdsense);
 src.expose({ InlAdsense });
 

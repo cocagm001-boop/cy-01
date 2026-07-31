@@ -1,71 +1,104 @@
+// Refactored InlRewardAds class with clearer variable names and cleaner logic.
+
 class InlRewardAds {
-  constructor(a) {
-    this.active = a.active;
-    this.test = a.test;
+  constructor({ active, test }) {
+    this.active = active;
+    this.test = test;
     this.lastRewAdTime = null;
     this.onShowRewardAdListeners = [];
-    this.test && this.active && showToast("TEST REW ADS ALLOWED");
+
+    if (this.test && this.active) {
+      showToast("TEST REW ADS ALLOWED");
+    }
   }
-  setActive(a) {
-    this.active = a;
-    rewAdsConfig.active = a;
+
+  setActive(active) {
+    this.active = active;
+    // Preserve the original external config update
+    rewAdsConfig.active = active;
   }
-  rewAdTriggered() {
+
+  markRewardAdTriggered() {
     this.lastRewAdTime = Date.now();
   }
-  showRewardedAd(a, b, e) {
-    0 == inlHelper.utilities.hasCooldownPassed(AD_TYPES.REWARDED) &&
+
+  showRewardedAd(onSuccess, onFail, context) {
+    const cooldownPassed = inlHelper.utilities.hasCooldownPassed(
+      AD_TYPES.REWARDED,
+    );
+    if (!cooldownPassed) {
       console.warn("Cooldown for REW ADS has not yet passed !!!");
-    this.rewAdTriggered();
-    if (this.test)
-      this.showFakeRewAd(
+    }
+
+    this.markRewardAdTriggered();
+
+    if (this.test) {
+      // Use the test fake ad provided by the module (defined on inlHelper.rewardAds)
+      inlHelper.rewardAds.showFakeRewAd(
         () => {
           this._applyRewardedAdCooldownSmart();
-          "function" === typeof a && a.call(e);
+          onSuccess?.call(context);
         },
         () => {
-          "function" === typeof b && b.call(e);
+          onFail?.call(context);
         },
-        e,
+        context,
       );
-    else {
-      const f = () => {
-          this._applyRewardedAdCooldownSmart();
-          "function" === typeof a && a.call(e);
-          inlHelper.utilities.isPhaser3() &&
-            inlHelper.utilities.resetPhaserInput();
-        },
-        h = () => {
-          "function" === typeof b && b.call(e);
-          inlHelper.utilities.isPhaser3() &&
-            inlHelper.utilities.resetPhaserInput();
-        };
-      this.onShowRewardAdListeners.forEach((n) => {
-        n.call(window, f, h, e);
+    } else {
+      const onRealSuccess = () => {
+        this._applyRewardedAdCooldownSmart();
+        onSuccess?.call(context);
+        if (inlHelper.utilities.isPhaser3()) {
+          inlHelper.utilities.resetPhaserInput();
+        }
+      };
+      const onRealFail = () => {
+        onFail?.call(context);
+        if (inlHelper.utilities.isPhaser3()) {
+          inlHelper.utilities.resetPhaserInput();
+        }
+      };
+
+      // Notify all registered listeners (e.g., third‑party ad SDKs)
+      this.onShowRewardAdListeners.forEach((listener) => {
+        listener.call(window, onRealSuccess, onRealFail, context);
       });
     }
   }
-  _applyRewardedAdCooldownSmart(a = 6e4) {
-    const b = adsConfig.cooldownTimer;
-    a > b && (a = b);
-    if (!b || 0 >= b)
+
+  _applyRewardedAdCooldownSmart(minDesiredCooldown = 60000) {
+    const cooldownTimer = adsConfig.cooldownTimer;
+
+    // Ensure we do not request more cooldown than the configured timer
+    if (minDesiredCooldown > cooldownTimer) {
+      minDesiredCooldown = cooldownTimer;
+    }
+
+    if (!cooldownTimer || cooldownTimer <= 0) {
       inlogicLog(
-        "Rewarded ad success \u2013 cooldownTimer is 0, skipping cooldown logic.",
+        "Rewarded ad success – cooldownTimer is 0, skipping cooldown logic.",
       );
-    else {
-      const e = Date.now(),
-        f = b - (e - (inlHelper.ads.lastAdTime || 0));
-      f < a
-        ? (inlHelper.ads.adSuccessful({
-            adType: AD_TYPES.REWARDED,
-            customLastAdTime: e - (b - a),
-          }),
-          inlogicLog(
-            `Rewarded ad success \u2013 cooldown adjusted. New cooldown remaining: ${a}ms`,
-          ))
-        : inlogicLog(
-            `Rewarded ad success \u2013 no adjustment needed. Remaining cooldown: ${f}ms, which is >= ${a}ms`,
-          );
+      return;
+    }
+
+    const now = Date.now();
+    const lastAdTime = inlHelper.ads.lastAdTime || 0;
+    const remainingCooldown = cooldownTimer - (now - lastAdTime);
+
+    if (remainingCooldown < minDesiredCooldown) {
+      // Adjust the last ad time to make the remaining cooldown exactly minDesiredCooldown
+      const customLastAdTime = now - (cooldownTimer - minDesiredCooldown);
+      inlHelper.ads.adSuccessful({
+        adType: AD_TYPES.REWARDED,
+        customLastAdTime,
+      });
+      inlogicLog(
+        `Rewarded ad success – cooldown adjusted. New cooldown remaining: ${minDesiredCooldown}ms`,
+      );
+    } else {
+      inlogicLog(
+        `Rewarded ad success – no adjustment needed. Remaining cooldown: ${remainingCooldown}ms, which is >= ${minDesiredCooldown}ms`,
+      );
     }
   }
 }
