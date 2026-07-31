@@ -1,25 +1,125 @@
 class ContainerSettings extends GameContainer {
-  constructor(a, b = 0, e = 0) {
-    super(a, b, e);
-    a.add.existing(this);
-    this.scene = a;
+  constructor(scene, b = 0, e = 0) {
+    super(scene, b, e);
+    scene.add.existing(this);
+    this.scene = scene;
     this.initContainer();
   }
+
+  /**
+   * Creates all UI elements for a single volume slider (music or sound).
+   * Returns the created objects so they can be assigned to instance properties.
+   */
+  createVolumeSlider({
+    yLogo,
+    yBackground,
+    yForeground,
+    ySlider,
+    volumeVar, // 'MusicVolume' or 'SoundVolume'
+    initialVolume,
+    texturePrefix, // 'music' or 'sound'
+    updateFn, // function to call on volume change
+  }) {
+    const offTexture = `${texturePrefix}_off`;
+    const onTexture = `${texturePrefix}_on`;
+
+    // Create the static images
+    const logo = new GameImage(
+      this.scene,
+      -120,
+      yLogo,
+      initialVolume > 0 ? onTexture : offTexture,
+    );
+    const background = new GameImage(this.scene, 55, yBackground, "sound_bar1");
+    const foreground = new GameImage(this.scene, 55, yForeground, "sound_bar2");
+    const knob = new GameImage(this.scene, 55, ySlider, "sound_bar3");
+
+    // Initial crop based on current volume
+    foreground.setCrop(
+      0,
+      0,
+      initialVolume * foreground.width,
+      foreground.height,
+    );
+
+    // Add the slider plugin
+    knob.slider = this.scene.plugins.get("rexsliderplugin").add(knob, {
+      endPoints: [
+        {
+          x: knob.x - background.displayWidth / 2 + 20,
+          y: knob.y,
+        },
+        {
+          x: knob.x + background.displayWidth / 2 - 20,
+          y: knob.y,
+        },
+      ],
+      value: initialVolume,
+    });
+
+    // State flag for saving on pointer out
+    let valueChanged = false;
+
+    // --- Event handlers --------------------------------------------------
+    knob.slider.on("valuechange", () => {
+      const val = knob.slider.value;
+      foreground.setCrop(0, 0, val * foreground.width, foreground.height);
+      logo.setTexture("spritesheet", val > 0 ? onTexture : offTexture);
+      window[volumeVar] = val;
+      valueChanged = true;
+      updateFn();
+    });
+
+    knob.on("pointerover", () => knob.setScale(1.15));
+    knob.on("pointerout", () => {
+      knob.setScale(1);
+      if (valueChanged) {
+        GameData.Save();
+        updateFn();
+        valueChanged = false;
+      }
+    });
+
+    logo
+      .on("pointerdown", () => {
+        const current = window[volumeVar];
+        if (current > 0) {
+          // Mute – store previous volume for later restore
+          this[`previous${volumeVar}`] = current;
+          knob.slider.value = 0;
+          logo.setTexture("spritesheet", offTexture);
+        } else {
+          // Unmute – restore previous or default to 0.5
+          const prev = this[`previous${volumeVar}`] || 0.5;
+          knob.slider.value = prev;
+          logo.setTexture("spritesheet", onTexture);
+        }
+        window[volumeVar] = knob.slider.value;
+        GameData.Save();
+        updateFn();
+        playSound(this.scene, "navigation_up");
+      })
+      .setInteractive();
+
+    return { logo, background, foreground, knob };
+  }
+
   initContainer() {
+    // Background and static UI elements
     this.background = this.scene.add
       .sprite(0, -410, "spritesheet", "settings_tab")
       .setOrigin(0.5, 0);
+
     this.buttonExit = new GameButton(
       this.scene,
       220,
       -390,
       "x_btn",
-      () => {
-        this.scene.setSettingsVisibility(!1);
-      },
+      () => this.scene.setSettingsVisibility(false),
       this,
       "navigation_back",
     );
+
     this.settingsTxt = new GameText(
       this.scene,
       0,
@@ -28,100 +128,46 @@ class ContainerSettings extends GameContainer {
       280,
       48,
       "#fff",
-      !0,
+      true,
     );
-    this.musicSliderLogo = new GameImage(
-      this.scene,
-      -120,
-      -125,
-      0 < MusicVolume ? "music_on" : "music_off",
-    );
-    this.musicSliderBackground = new GameImage(
-      this.scene,
-      55,
-      -125,
-      "sound_bar1",
-    );
-    this.musicSliderForeground = new GameImage(
-      this.scene,
-      55,
-      -126,
-      "sound_bar2",
-    );
-    this.musicSliderForeground.setCrop(
-      0,
-      0,
-      MusicVolume * this.musicSliderForeground.width,
-      this.musicSliderForeground.height,
-    );
-    this.musicSlider = new GameImage(this.scene, 55, -126, "sound_bar3");
-    this.musicSlider.slider = this.scene.plugins
-      .get("rexsliderplugin")
-      .add(this.musicSlider, {
-        endPoints: [
-          {
-            x:
-              this.musicSlider.x -
-              this.musicSliderBackground.displayWidth / 2 +
-              20,
-            y: this.musicSlider.y,
-          },
-          {
-            x:
-              this.musicSlider.x +
-              this.musicSliderBackground.displayWidth / 2 -
-              20,
-            y: this.musicSlider.y,
-          },
-        ],
-        value: MusicVolume,
-      });
-    this.soundSliderLogo = new GameImage(
-      this.scene,
-      -120,
-      -230,
-      0 < SoundVolume ? "sound_on" : "sound_off",
-    );
-    this.soundSliderBackground = new GameImage(
-      this.scene,
-      55,
-      -230,
-      "sound_bar1",
-    );
-    this.soundSliderForeground = new GameImage(
-      this.scene,
-      55,
-      -231,
-      "sound_bar2",
-    );
-    this.soundSliderForeground.setCrop(
-      0,
-      0,
-      SoundVolume * this.soundSliderForeground.width,
-      this.soundSliderForeground.height,
-    );
-    this.soundSlider = new GameImage(this.scene, 55, -231, "sound_bar3");
-    this.soundSlider.slider = this.scene.plugins
-      .get("rexsliderplugin")
-      .add(this.soundSlider, {
-        endPoints: [
-          {
-            x:
-              this.soundSlider.x -
-              this.musicSliderBackground.displayWidth / 2 +
-              20,
-            y: this.soundSlider.y,
-          },
-          {
-            x:
-              this.soundSlider.x +
-              this.musicSliderBackground.displayWidth / 2 -
-              20,
-            y: this.soundSlider.y,
-          },
-        ],
-        value: SoundVolume,
-      });
+
+    // --- Music slider ----------------------------------------------------
+    const music = this.createVolumeSlider({
+      yLogo: -125,
+      yBackground: -125,
+      yForeground: -126,
+      ySlider: -126,
+      volumeVar: "MusicVolume",
+      initialVolume: MusicVolume,
+      texturePrefix: "music",
+      updateFn: updateMusicVolume,
+    });
+    Object.assign(this, {
+      musicSliderLogo: music.logo,
+      musicSliderBackground: music.background,
+      musicSliderForeground: music.foreground,
+      musicSlider: music.knob,
+    });
+
+    // --- Sound slider ----------------------------------------------------
+    const sound = this.createVolumeSlider({
+      yLogo: -230,
+      yBackground: -230,
+      yForeground: -231,
+      ySlider: -231,
+      volumeVar: "SoundVolume",
+      initialVolume: SoundVolume,
+      texturePrefix: "sound",
+      updateFn: () => SceneGame.instance.updateSoundVolume(),
+    });
+    Object.assign(this, {
+      soundSliderLogo: sound.logo,
+      soundSliderBackground: sound.background,
+      soundSliderForeground: sound.foreground,
+      soundSlider: sound.knob,
+    });
+
+    // --- Language section ------------------------------------------------
     this.languageText = new GameText(
       this.scene,
       0,
@@ -143,25 +189,24 @@ class ContainerSettings extends GameContainer {
       -161,
       -10,
       "arrow_left",
-      () => {
-        this.changeLanguage(-1);
-      },
+      () => this.changeLanguage(-1),
       this,
     );
     this.buttonLeft.setHitArea(40);
+    this.buttonLeft.setBaseScale(0.85);
+
     this.buttonRight = new GameButton(
       this.scene,
       161,
       -10,
       "arrow_right",
-      () => {
-        this.changeLanguage(1);
-      },
+      () => this.changeLanguage(1),
       this,
     );
     this.buttonRight.setHitArea(40);
-    this.buttonLeft.setBaseScale(0.85);
     this.buttonRight.setBaseScale(0.85);
+
+    // --- Add everything to the container ---------------------------------
     this.add([
       this.background,
       this.settingsTxt,
@@ -179,104 +224,28 @@ class ContainerSettings extends GameContainer {
       this.buttonRight,
       this.languageText,
     ]);
-    gameConfig.inlLogoAllowed &&
-      ((this.logo = this.scene.add.image(0, 110, "spritesheet", "logo_inl")),
-      this.add(this.logo));
-    this.musicSlider.slider.on("valuechange", () => {
-      this.updateMusicSlider();
-    });
-    this.musicSlider.on("pointerover", () => {
-      this.musicSlider.setScale(1.15);
-    });
-    this.musicSlider.on("pointerout", () => {
-      this.musicSlider.setScale(1);
-      this.musicValueChanged &&
-        (GameData.Save(), updateMusicVolume(), (this.musicValueChanged = !1));
-    });
-    this.musicSliderLogo
-      .on("pointerdown", () => {
-        0 < MusicVolume
-          ? ((this.previousMusicVolume = MusicVolume),
-            (this.musicSlider.slider.value = 0),
-            this.musicSliderLogo.setTexture("spritesheet", "music_off"))
-          : ((this.musicSlider.slider.value = this.previousMusicVolume
-              ? this.previousMusicVolume
-              : 0.5),
-            this.musicSliderLogo.setTexture("spritesheet", "music_on"));
-        MusicVolume = this.musicSlider.slider.value;
-        GameData.Save();
-        updateMusicVolume();
-        playSound(this.scene, "navigation_up");
-      })
-      .setInteractive();
-    this.soundSlider.slider.on("valuechange", () => {
-      this.updateSoundSlider();
-    });
-    this.soundSlider.on("pointerover", () => {
-      this.soundSlider.setScale(1.15);
-    });
-    this.soundSlider.on("pointerout", () => {
-      this.soundSlider.setScale(1);
-      this.soundValueChanged &&
-        (GameData.Save(), (this.soundValueChanged = !1));
-    });
-    this.soundSliderLogo
-      .on("pointerdown", () => {
-        0 < SoundVolume
-          ? ((this.previousSoundVolume = SoundVolume),
-            (this.soundSlider.slider.value = 0),
-            this.soundSliderLogo.setTexture("spritesheet", "sound_off"))
-          : ((this.soundSlider.slider.value = this.previousSoundVolume
-              ? this.previousSoundVolume
-              : 0.5),
-            this.soundSliderLogo.setTexture("spritesheet", "sound_on"));
-        SoundVolume = this.soundSlider.slider.value;
-        GameData.Save();
-        SceneGame.instance.updateSoundVolume();
-        playSound(this.scene, "navigation_up");
-      })
-      .setInteractive();
+
+    // Optional company logo
+    if (gameConfig.inlLogoAllowed) {
+      this.logo = this.scene.add.image(0, 110, "spritesheet", "logo_inl");
+      this.add(this.logo);
+    }
   }
-  updateMusicSlider() {
-    this.musicSliderForeground.setCrop(
-      0,
-      0,
-      this.musicSlider.slider.value * this.musicSliderForeground.width,
-      this.musicSliderForeground.height,
-    );
-    this.musicSliderLogo.setTexture(
-      "spritesheet",
-      0 < this.musicSlider.slider.value ? "music_on" : "music_off",
-    );
-    MusicVolume = this.musicSlider.slider.value;
-    this.musicValueChanged = !0;
-    updateMusicVolume();
-  }
-  updateSoundSlider() {
-    this.soundSliderForeground.setCrop(
-      0,
-      0,
-      this.soundSlider.slider.value * this.soundSliderForeground.width,
-      this.soundSliderForeground.height,
-    );
-    this.soundSliderLogo.setTexture(
-      "spritesheet",
-      0 < this.soundSlider.slider.value ? "sound_on" : "sound_off",
-    );
-    SoundVolume = this.soundSlider.slider.value;
-    this.soundValueChanged = !0;
-    SceneGame.instance.updateSoundVolume();
-  }
-  changeLanguage(a) {
-    Language += a;
-    0 === Language ? (Language = 7) : 8 === Language && (Language = 1);
-    ChangedLanguage = !0;
+
+  // Language cycling remains unchanged
+  changeLanguage(step) {
+    Language += step;
+    if (Language === 0) Language = 7;
+    else if (Language === 8) Language = 1;
+
+    ChangedLanguage = true;
     Languages.instance.language = LANGUAGES[Language - 1];
     GameData.Save();
     SceneGame.instance.updateLanguage();
   }
 }
 
+// Register and export as before
 src.register("features.settings.ContainerSettings", ContainerSettings);
 src.expose({ ContainerSettings });
 
