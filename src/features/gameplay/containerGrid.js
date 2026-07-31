@@ -1,160 +1,229 @@
 class ContainerGrid extends Phaser.GameObjects.Container {
-  constructor(a, b, e) {
-    super(a, 0, 0);
-    this.scene = a;
-    this.gridSize = b.level_grid_image.width;
-    this.tileSizeX = 13;
-    this.tileSizeY = 11;
+  // Tile dimensions for the yarn grid
+  static TILE_SIZE_X = 13;
+  static TILE_SIZE_Y = 11;
+
+  constructor(scene, levelConfig, paletteMap) {
+    super(scene, 0, 0);
+    this.scene = scene;
+    this.gridSize = levelConfig.level_grid_image.width;
+    this.tileSizeX = ContainerGrid.TILE_SIZE_X;
+    this.tileSizeY = ContainerGrid.TILE_SIZE_Y;
     this.totalSize = this.gridSize * this.tileSizeX;
     this.offset = this.totalSize / 2;
-    this.conveyorBelt = new GameImage(this.scene, 8, -24, "pas");
-    this.conveyorStart = new GameImage(this.scene, -250, 212, "jumpy");
+
+    // Edge caches for quick collision detection (holds the outermost non-null cell index per row/column)
     this.edgeCache = {
       bottom: new Int16Array(this.gridSize).fill(-1),
       top: new Int16Array(this.gridSize).fill(-1),
       left: new Int16Array(this.gridSize).fill(-1),
       right: new Int16Array(this.gridSize).fill(-1),
     };
-    this.dataGrid = this.parseCells(b.level_grid_image.cells, e);
-    this.initEraser();
-    this.initGrid();
-    a.add.existing(this);
+
+    // Background visuals
+    this.conveyorBelt = new GameImage(this.scene, 8, -24, "pas");
+    this.conveyorStart = new GameImage(this.scene, -250, 212, "jumpy");
     this.add([this.conveyorBelt, this.conveyorStart]);
+
+    // Parse the level data into a 2D grid of color values
+    this.dataGrid = this.parseCells(
+      levelConfig.level_grid_image.cells,
+      paletteMap,
+    );
+
+    // Prepare reusable eraser textures
+    this.initEraser();
+    // Draw the yarn grid using a RenderTexture
+    this.initGrid();
+
+    scene.add.existing(this);
   }
-  parseCells(a, b) {
-    const e = [];
-    this.removedStitches = this.totalStitches = 0;
-    for (let f = 0; f < this.gridSize; f++) {
-      const h = [];
-      for (let n = 0; n < this.gridSize; n++) {
-        const r = b[a[f * this.gridSize + n]];
-        h.push(void 0 !== r ? r : null);
+
+  /**
+   * Converts the flat cell array into a 2D grid of color tints.
+   * Each cell entry is a palette index; we map it to the actual color value.
+   */
+  parseCells(cells, paletteMap) {
+    const grid = [];
+    this.removedStitches = 0;
+    this.totalStitches = 0;
+
+    for (let row = 0; row < this.gridSize; row++) {
+      const rowData = [];
+      for (let col = 0; col < this.gridSize; col++) {
+        const paletteIndex = cells[row * this.gridSize + col];
+        const color = paletteMap[paletteIndex];
+        rowData.push(color !== undefined ? color : null);
         this.totalStitches++;
       }
-      e.push(h);
+      grid.push(rowData);
     }
-    return e;
+    return grid;
   }
+
+  /**
+   * Creates the RenderTexture and draws every valid yarn cell.
+   * Also populates the edgeCache with the first/last non-null cell in each row/column.
+   */
   initGrid() {
-    this.rt = this.scene.add.renderTexture(
+    this.renderTexture = this.scene.add.renderTexture(
       -this.offset,
       -this.offset,
       this.totalSize,
       this.totalSize,
     );
-    this.add(this.rt);
-    this.rt.beginDraw();
-    for (let a = 0; a < this.gridSize; a++)
-      for (let b = 0; b < this.gridSize; b++) {
-        const e = this.dataGrid[a][b];
-        null !== e &&
-          (this.rt.batchDrawFrame(
-            "spritesheet",
-            "yarn",
-            b * this.tileSizeX,
-            a * this.tileSizeY,
-            1,
-            this.swapRB(e),
-          ),
-          -1 === this.edgeCache.top[b] && (this.edgeCache.top[b] = a),
-          (this.edgeCache.bottom[b] = a),
-          -1 === this.edgeCache.left[a] && (this.edgeCache.left[a] = b),
-          (this.edgeCache.right[a] = b));
+    this.add(this.renderTexture);
+
+    this.renderTexture.beginDraw();
+    for (let row = 0; row < this.gridSize; row++) {
+      for (let col = 0; col < this.gridSize; col++) {
+        const color = this.dataGrid[row][col];
+        if (color === null) continue;
+
+        const drawX = col * this.tileSizeX;
+        const drawY = row * this.tileSizeY;
+        this.renderTexture.batchDrawFrame(
+          "spritesheet",
+          "yarn",
+          drawX,
+          drawY,
+          1,
+          this.swapRedBlueChannels(color),
+        );
+
+        // Update edge caches
+        if (this.edgeCache.top[col] === -1) this.edgeCache.top[col] = row;
+        this.edgeCache.bottom[col] = row;
+        if (this.edgeCache.left[row] === -1) this.edgeCache.left[row] = col;
+        this.edgeCache.right[row] = col;
       }
-    this.rt.endDraw();
+    }
+    this.renderTexture.endDraw();
   }
+
+  /**
+   * Generates two small textures used as eraser stamps:
+   * - "eraser_pixel": erases exactly one tile
+   * - "eraser_pixel_down": erases a tile plus the bottom edge (when no tile below)
+   */
   initEraser() {
     if (!this.scene.textures.exists("eraser_pixel")) {
-      const graphics = this.scene.make.graphics({ x: 0, y: 0, add: !1 });
-      graphics
-        .fillStyle(16777215, 1)
-        .fillRect(0, 0, this.tileSizeX + 1, this.tileSizeY);
-      graphics.generateTexture(
-        "eraser_pixel",
-        this.tileSizeX + 1,
-        this.tileSizeY,
-      );
-      graphics.destroy();
+      const gfx = this.scene.make.graphics({ add: false });
+      gfx.fillStyle(0xffffff, 1);
+      gfx.fillRect(0, 0, this.tileSizeX + 1, this.tileSizeY);
+      gfx.generateTexture("eraser_pixel", this.tileSizeX + 1, this.tileSizeY);
+      gfx.destroy();
     }
+
     if (!this.scene.textures.exists("eraser_pixel_down")) {
-      const graphics = this.scene.make.graphics({ x: 0, y: 0, add: !1 });
-      graphics
-        .fillStyle(16777215, 1)
-        .fillRect(0, 0, this.tileSizeX + 1, this.tileSizeX + 5);
-      graphics.generateTexture(
+      const gfx = this.scene.make.graphics({ add: false });
+      gfx.fillStyle(0xffffff, 1);
+      gfx.fillRect(0, 0, this.tileSizeX + 1, this.tileSizeX + 5);
+      gfx.generateTexture(
         "eraser_pixel_down",
         this.tileSizeX + 1,
         this.tileSizeX + 5,
       );
-      graphics.destroy();
+      gfx.destroy();
     }
   }
-  removeStitch(a, b) {
-    this.dataGrid[b][a] = null;
+
+  /**
+   * Removes a stitch at (col, row), updates the visual grid and edge cache.
+   * Triggers a win condition when all stitches are removed.
+   */
+  removeStitch(col, row) {
+    this.dataGrid[row][col] = null;
+
     this.scene.time.delayedCall(25, () => {
-      b + 1 === this.gridSize || null === this.dataGrid[b + 1][a]
-        ? this.rt.erase(
-            "eraser_pixel_down",
-            a * this.tileSizeX,
-            b * this.tileSizeY,
-          )
-        : this.rt.erase("eraser_pixel", a * this.tileSizeX, b * this.tileSizeY);
-      if (0 < b) {
-        const e = this.dataGrid[b - 1][a];
-        e &&
-          (this.rt.beginDraw(),
-          this.rt.batchDrawFrame(
+      const hasTileBelow =
+        row + 1 < this.gridSize && this.dataGrid[row + 1][col] !== null;
+      const eraseKey = hasTileBelow ? "eraser_pixel" : "eraser_pixel_down";
+      this.renderTexture.erase(
+        eraseKey,
+        col * this.tileSizeX,
+        row * this.tileSizeY,
+      );
+
+      // Redraw the tile above if it exists (it may have had its bottom edge exposed)
+      if (row > 0) {
+        const colorAbove = this.dataGrid[row - 1][col];
+        if (colorAbove !== null) {
+          this.renderTexture.beginDraw();
+          this.renderTexture.batchDrawFrame(
             "spritesheet",
             "yarn",
-            a * this.tileSizeX,
-            (b - 1) * this.tileSizeY,
+            col * this.tileSizeX,
+            (row - 1) * this.tileSizeY,
             1,
-            this.swapRB(e),
-          ),
-          this.rt.endDraw());
+            this.swapRedBlueChannels(colorAbove),
+          );
+          this.renderTexture.endDraw();
+        }
       }
-      b === this.edgeCache.bottom[a] && this.updateEdge("bottom", a);
-      b === this.edgeCache.top[a] && this.updateEdge("top", a);
-      a === this.edgeCache.left[b] && this.updateEdge("left", b);
-      a === this.edgeCache.right[b] && this.updateEdge("right", b);
+
+      // Refresh edges if the removed cell was at an extremity
+      if (row === this.edgeCache.bottom[col]) this.updateEdge("bottom", col);
+      if (row === this.edgeCache.top[col]) this.updateEdge("top", col);
+      if (col === this.edgeCache.left[row]) this.updateEdge("left", row);
+      if (col === this.edgeCache.right[row]) this.updateEdge("right", row);
     });
+
     this.removedStitches++;
-    this.removedStitches === this.totalStitches && this.scene.gameOver(!0);
-  }
-  updateEdge(a, b) {
-    let e = this.gridSize;
-    if ("bottom" === a) {
-      for (--e; 0 <= e; e--)
-        if (null !== this.dataGrid[e][b]) {
-          this.edgeCache.bottom[b] = e;
-          return;
-        }
-      this.edgeCache.bottom[b] = -1;
-    } else if ("top" === a) {
-      for (a = 0; a < e; a++)
-        if (null !== this.dataGrid[a][b]) {
-          this.edgeCache.top[b] = a;
-          return;
-        }
-      this.edgeCache.top[b] = -1;
-    } else if ("left" === a) {
-      for (a = 0; a < e; a++)
-        if (null !== this.dataGrid[b][a]) {
-          this.edgeCache.left[b] = a;
-          return;
-        }
-      this.edgeCache.left[b] = -1;
-    } else if ("right" === a) {
-      for (--e; 0 <= e; e--)
-        if (null !== this.dataGrid[b][e]) {
-          this.edgeCache.right[b] = e;
-          return;
-        }
-      this.edgeCache.right[b] = -1;
+    if (this.removedStitches === this.totalStitches) {
+      this.scene.gameOver(true);
     }
   }
-  swapRB(a) {
-    return ((a & 255) << 16) | (((a >> 8) & 255) << 8) | ((a >> 16) & 255);
+
+  /**
+   * Recalculates the outermost non-null cell for a given side (top/bottom for columns,
+   * left/right for rows).
+   */
+  updateEdge(side, index) {
+    const max = this.gridSize;
+    if (side === "bottom") {
+      for (let row = max - 1; row >= 0; row--) {
+        if (this.dataGrid[row][index] !== null) {
+          this.edgeCache.bottom[index] = row;
+          return;
+        }
+      }
+      this.edgeCache.bottom[index] = -1;
+    } else if (side === "top") {
+      for (let row = 0; row < max; row++) {
+        if (this.dataGrid[row][index] !== null) {
+          this.edgeCache.top[index] = row;
+          return;
+        }
+      }
+      this.edgeCache.top[index] = -1;
+    } else if (side === "left") {
+      for (let col = 0; col < max; col++) {
+        if (this.dataGrid[index][col] !== null) {
+          this.edgeCache.left[index] = col;
+          return;
+        }
+      }
+      this.edgeCache.left[index] = -1;
+    } else if (side === "right") {
+      for (let col = max - 1; col >= 0; col--) {
+        if (this.dataGrid[index][col] !== null) {
+          this.edgeCache.right[index] = col;
+          return;
+        }
+      }
+      this.edgeCache.right[index] = -1;
+    }
+  }
+
+  /**
+   * Swaps the red and blue channels of an RGB integer.
+   * Used because the yarn colors are stored in ABGR format but the sprite tint expects ARGB.
+   */
+  swapRedBlueChannels(color) {
+    return (
+      ((color & 0xff) << 16) | ((color >> 8) & 0xff00) | ((color >> 16) & 0xff)
+    );
   }
 }
 
