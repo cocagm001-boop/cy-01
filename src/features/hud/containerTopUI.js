@@ -1,50 +1,83 @@
 class ContainerTopUI extends GameContainer {
-  constructor(a) {
-    super(a, 0, 0);
-    a.add.existing(this);
-    this.scene = a;
+  // Constants for layout
+  static BASE_WIDTH = 550;
+  static BUTTON_OFFSET = 48;
+  static LEVEL_UI_OFFSET = 62;
+  static COIN_PULSE_DURATION = 90;
+  static COIN_PULSE_SCALE = 0.65;
+  static COIN_BASE_SCALE = 0.5;
+
+  constructor(scene) {
+    super(scene, 0, 0);
+    this.scene = scene;
+    scene.add.existing(this);
+
+    // Store references for cleanup
+    this.fullscreenChangeHandler = null;
+
     this.initContainer();
   }
+
   initContainer() {
-    gameConfig.fullscreenAllowed &&
-      !RUNNING_ON_IOS &&
-      ((this.buttonFullscreen = new GameButton(
-        this.scene,
-        0,
-        50,
-        "max_btn",
-        () => {
-          screenfull.isEnabled && screenfull.toggle();
-        },
-        this,
-      )),
-      screenfull.on(
-        "change",
-        () => {
-          screenfull.isFullscreen
-            ? SceneGame.instance.containerTopUI.buttonFullscreen.background.setTexture(
-                "spritesheet",
-                "min_btn",
-              )
-            : SceneGame.instance.containerTopUI.buttonFullscreen.background.setTexture(
-                "spritesheet",
-                "max_btn",
-              );
-        },
-        this,
-      ),
-      this.add(this.buttonFullscreen));
+    this.initFullscreenButton();
+    this.initSettingsButton();
+    this.initLevelUI();
+    this.add([this.buttonSettings, this.containerLevelUI]);
+  }
+
+  initFullscreenButton() {
+    const isFullscreenAllowed = gameConfig.fullscreenAllowed && !RUNNING_ON_IOS;
+
+    if (!isFullscreenAllowed) {
+      this.buttonFullscreen = null;
+      return;
+    }
+
+    this.buttonFullscreen = new GameButton(
+      this.scene,
+      0,
+      50,
+      "max_btn",
+      () => {
+        if (screenfull.isEnabled) {
+          screenfull.toggle();
+        }
+      },
+      this,
+    );
+
+    // Store handler reference for possible removal
+    this.fullscreenChangeHandler = () => {
+      const instance = SceneGame.instance?.containerTopUI;
+      if (!instance?.buttonFullscreen) return;
+
+      const textureKey = screenfull.isFullscreen ? "min_btn" : "max_btn";
+      instance.buttonFullscreen.background.setTexture(
+        "spritesheet",
+        textureKey,
+      );
+    };
+
+    screenfull.on("change", this.fullscreenChangeHandler, this);
+    this.add(this.buttonFullscreen);
+  }
+
+  initSettingsButton() {
     this.buttonSettings = new GameButton(
       this.scene,
       0,
       50,
       "settings_btn",
       () => {
-        this.scene.setSettingsVisibility(!0);
+        this.scene.setSettingsVisibility(true);
       },
       this,
     );
+  }
+
+  initLevelUI() {
     this.containerLevelUI = this.scene.add.container(0, 65);
+
     this.windowCoins = new GameImage(this.scene, 0, -23, "coins_bar");
     this.textCoins = new GameText(
       this.scene,
@@ -54,9 +87,10 @@ class ContainerTopUI extends GameContainer {
       110,
       38,
       "#2a2a5f",
-      !1,
+      false,
     );
     this.iconCoins = new GameImage(this.scene, -53, -26, "coin", 0.5);
+
     this.windowLevelNumber = new GameImage(this.scene, 0, 24, "lvl_bar");
     this.textLevelNumber = new GameText(
       this.scene,
@@ -66,8 +100,9 @@ class ContainerTopUI extends GameContainer {
       190,
       26,
       "#fdfdfd",
-      !1,
+      false,
     );
+
     this.containerLevelUI.add([
       this.windowCoins,
       this.textCoins,
@@ -75,31 +110,59 @@ class ContainerTopUI extends GameContainer {
       this.textLevelNumber,
       this.iconCoins,
     ]);
-    this.add([this.buttonSettings, this.containerLevelUI]);
   }
+
   updateLevelNumber() {
-    this.textLevelNumber.setNewText(STR("LEVEL") + CurrentLevel);
+    const levelText = `${STR("LEVEL")}${CurrentLevel}`;
+    this.textLevelNumber.setNewText(levelText);
   }
+
   updateCoins() {
     this.textCoins.setText(Coins);
-    this.coinPulseTween && this.coinPulseTween.stop();
-    this.iconCoins.setScale(0.5);
+
+    // Stop any ongoing pulse tween
+    if (this.coinPulseTween) {
+      this.coinPulseTween.stop();
+      this.coinPulseTween = null;
+    }
+
+    // Reset scale and pulse
+    this.iconCoins.setScale(ContainerTopUI.COIN_BASE_SCALE);
     this.coinPulseTween = this.scene.tweens.add({
       targets: this.iconCoins,
-      scale: 0.65,
-      duration: 90,
-      yoyo: !0,
+      scale: ContainerTopUI.COIN_PULSE_SCALE,
+      duration: ContainerTopUI.COIN_PULSE_DURATION,
+      yoyo: true,
       ease: "Quad.easeOut",
     });
   }
-  resize(a) {
-    const b = Math.min(a.width / 550, 1);
-    this.buttonFullscreen?.setBaseScale(b);
-    this.buttonSettings.setBaseScale(b);
-    this.containerLevelUI.setScale(b);
-    this.buttonFullscreen?.setPosition(-a.width / 2 + 48 * b, 48 * b);
-    this.buttonSettings.setPosition(a.width / 2 - 48 * b, 48 * b);
-    this.containerLevelUI.setPosition(0, 62 * b);
+
+  resize(dimensions) {
+    const scale = Math.min(dimensions.width / ContainerTopUI.BASE_WIDTH, 1);
+    const offset = ContainerTopUI.BUTTON_OFFSET * scale;
+    const levelOffset = ContainerTopUI.LEVEL_UI_OFFSET * scale;
+
+    // Fullscreen button (if exists)
+    if (this.buttonFullscreen) {
+      this.buttonFullscreen.setBaseScale(scale);
+      this.buttonFullscreen.setPosition(-dimensions.width / 2 + offset, offset);
+    }
+
+    // Settings button
+    this.buttonSettings.setBaseScale(scale);
+    this.buttonSettings.setPosition(dimensions.width / 2 - offset, offset);
+
+    // Level UI container
+    this.containerLevelUI.setScale(scale);
+    this.containerLevelUI.setPosition(0, levelOffset);
+  }
+
+  // Optional cleanup method (if needed)
+  destroy() {
+    if (this.fullscreenChangeHandler && screenfull) {
+      screenfull.off("change", this.fullscreenChangeHandler);
+    }
+    super.destroy();
   }
 }
 
