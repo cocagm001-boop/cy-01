@@ -1,0 +1,91 @@
+@import url("https://fonts.googleapis.com/css2?family=Lilita+One&family=Ubuntu&display=swap");
+
+@font-face {
+  font-family: "baloo_cyrillic";
+  src: url("assets/font/baloo_cyrillic.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "GameFont";
+  src: url("assets/font/baloo_cyrillic.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  overflow: hidden;
+}
+
+body {
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  border: none;
+  font-family: "baloo_cyrillic", "Segoe UI", sans-serif;
+  background: #34a249;
+}
+
+body,
+html {
+  width: 100%;
+  height: 100%;
+}
+
+#game {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.custom-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483647;
+  width: 35px;
+  height: 39px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  transform: translate3d(-100px, -100px, 0);
+  will-change: transform;
+  display: none;
+}
+
+.rotate-image-container {
+  display: none;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+
+#rotate__image {
+  width: 85%;
+  max-width: 250px;
+}
+
+canvas {
+  user-select: none;
+  /* iOS Safari */
+  -webkit-user-select: none;
+  /* Safari */
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-touch-callout: none; /* iOS Safari */
+  -webkit-user-select: none; /* Safari */
+  -khtml-user-select: none; /* Konqueror HTML */
+  -moz-user-select: none; /* Old versions of Firefox */
+  -ms-user-select: none; /* Internet Explorer/Edge */
+  user-select: none; /* Non-prefixed version, currently */
+}

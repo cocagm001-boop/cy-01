@@ -343,7 +343,7 @@ class ScenePreload extends Phaser.Scene {
           x: 0,
           y: 0,
           text: STR("TAP_TO_PLAY"),
-          style: { font: "50px GameFont", fill: "#ffffff" },
+          style: { font: "50px baloo_cyrillic", fill: "#ffffff" },
         })
         .setOrigin(0.5)
         .setDepth(1);

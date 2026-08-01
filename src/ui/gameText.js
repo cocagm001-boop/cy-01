@@ -29,7 +29,7 @@ class GameText extends Phaser.GameObjects.Text {
     const displayText = translatable ? STR(text) : text;
 
     super(scene, x, y, displayText, {
-      fontFamily: "GameFont",
+      fontFamily: "baloo_cyrillic",
       fontSize: maxFontSize,
       align: "center",
       color: color,
