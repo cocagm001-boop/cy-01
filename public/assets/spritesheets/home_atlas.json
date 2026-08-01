@@ -1,0 +1,77 @@
+{
+  "frames": {
+    "home_background": {
+      "filename": "home_background",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      },
+      "sourceSize": {
+        "w": 1920,
+        "h": 1080
+      }
+    },
+    "thread_spool": {
+      "filename": "thread_spool",
+      "frame": {
+        "x": 0,
+        "y": 1090,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 50,
+        "h": 50
+      }
+    },
+    "wool_spool": {
+      "filename": "wool_spool",
+      "frame": {
+        "x": 60,
+        "y": 1090,
+        "w": 50,
+        "h": 50
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 50,
+        "h": 50
+      },
+      "sourceSize": {
+        "w": 50,
+        "h": 50
+      }
+    }
+  },
+  "meta": {
+    "app": "{http://spritepacker.app/}",
+    "version": "SpritePacker v.1.0.0",
+    "image": "home_atlas.png",
+    "size": {
+      "w": 1920,
+      "h": 1140
+    },
+    "scale": 1
+  }
+}

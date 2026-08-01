@@ -65,15 +65,19 @@ class ScenePreload extends Phaser.Scene {
   }
 
   // --------------------------------------------------------------------------
-  // Load splash screen assets, then load everything else
+  // Load initial background assets, then load everything else
   // --------------------------------------------------------------------------
   startSplashLoading() {
     this.load.image("tap_window", "assets/splash/tap_window.png");
-    this.load.image("splash_horizontal", "assets/splash/splash_horizontal.png");
-    this.load.image("splash_vertical", "assets/splash/splash_vertical.png");
-    this.load.image("splash_logo", "assets/splash/splash_logo.png");
     this.load.image("loading", "assets/splash/loading.png");
     this.load.image("loading1", "assets/splash/loading1.png");
+
+    // Load new background and atlas for the animated grid here so they can be shown during loading
+    this.load.atlas(
+      "home_atlas",
+      "assets/spritesheets/home_atlas.png",
+      "assets/spritesheets/home_atlas.json",
+    );
 
     this.load.once("complete", () => {
       inlHelper.game.onSplashLoaded();
@@ -84,53 +88,81 @@ class ScenePreload extends Phaser.Scene {
   }
 
   // --------------------------------------------------------------------------
-  // Display the splash background + logo
+  // Display the background + animated grid
   // --------------------------------------------------------------------------
   showSplash() {
-    this.imgSplash = this.add.image(0, 0, "splash_vertical");
-    this.imgSplashLogo = this.add.image(0, 0, "splash_logo");
+    // We assume home_background was loaded above (adjust key/frame if it's inside an atlas)
+    this.imgBackground = this.add.image(0, 0, "home_background");
+    this.imgBackground = this.add.sprite(0, 0, "home_atlas", "home_background");
+
+    this.createAnimatedGrid();
     this.layoutSplash(this.cameras.main.width, this.cameras.main.height);
   }
 
   // --------------------------------------------------------------------------
-  // Layout helper for splash screen depending on orientation
+  // Create an animated diagonal grid using thread and wool icons
+  // --------------------------------------------------------------------------
+  createAnimatedGrid() {
+    const spacing = 180;
+
+    this.gridContainer = this.add.container(0, 0);
+
+    for (let i = -15; i < 35; i++) {
+      for (let j = -15; j < 35; j++) {
+        const frame = (i + j) % 2 === 0 ? "thread_spool" : "wool_spool";
+
+        const xOffset = j % 2 === 0 ? 0 : spacing / 2;
+
+        const icon = this.add.image(
+          i * spacing + xOffset,
+          j * spacing,
+          "home_atlas",
+          frame,
+        );
+
+        icon.setAlpha(0.3);
+
+        this.gridContainer.add(icon);
+      }
+    }
+
+    this.tweens.add({
+      targets: this.gridContainer,
+      x: -spacing * 2,
+      y: spacing * 2,
+      duration: 20000,
+      ease: "Linear",
+      repeat: -1,
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // Layout helper depending on orientation
   // --------------------------------------------------------------------------
   layoutSplash(width, height) {
-    if (!this.imgSplash) return;
+    if (!this.imgBackground) return;
 
     const isLandscape = width > height;
 
-    // Choose appropriate splash image (horizontal / vertical)
-    this.imgSplash.setTexture(
-      isLandscape ? "splash_horizontal" : "splash_vertical",
-    );
-    this.imgSplash.setPosition(width / 2, height / 2);
-    this.imgSplash.setScale(
-      Math.max(width / this.imgSplash.width, height / this.imgSplash.height),
-    );
-
-    if (!this.imgSplashLogo) return;
+    this.imgBackground.setPosition(width / 2, height / 2);
 
     if (isLandscape) {
-      // Landscape: logo aligned to the left third
-      this.imgSplashLogo.setScale(
-        Math.min(
-          (0.35 * width) / this.imgSplashLogo.width,
-          (0.5 * height) / this.imgSplashLogo.height,
+      this.imgBackground.setAngle(0);
+      this.imgBackground.setScale(
+        Math.max(
+          width / this.imgBackground.width,
+          height / this.imgBackground.height,
         ),
       );
-      this.imgSplashLogo.setPosition(0.26 * width, height / 2);
     } else {
-      // Portrait: logo centered in the upper half
-      const midY = 0.5 * height;
-      const bottomAnchor = this.getBottomAnchorY(height);
-      this.imgSplashLogo.setScale(
-        Math.min(
-          (0.7 * width) / this.imgSplashLogo.width,
-          (0.7 * (bottomAnchor - midY)) / this.imgSplashLogo.height,
+      // Rotate 90 degrees for portrait and recalculate scale based on swapped dimensions
+      this.imgBackground.setAngle(90);
+      this.imgBackground.setScale(
+        Math.max(
+          width / this.imgBackground.height,
+          height / this.imgBackground.width,
         ),
       );
-      this.imgSplashLogo.setPosition(width / 2, (midY + bottomAnchor) / 2);
     }
   }
 
