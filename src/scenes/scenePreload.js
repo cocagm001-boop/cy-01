@@ -7,61 +7,18 @@ class ScenePreload extends Phaser.Scene {
   // Preload – either show developer logo or jump directly to splash screen
   // --------------------------------------------------------------------------
   preload() {
-    this.cameras.main.setBackgroundColor("#000000");
+    this.cameras.main.setBackgroundColor("#3063C7");
 
     if (gameConfig.inlLogoAllowed) {
       this.load.audio("inlogic_logo", [
         "assets/audio/inlogic_logo.ogg",
         "assets/audio/inlogic_logo.mp3",
       ]);
-      this.load.image("logo_inlogic", "assets/splash/logo_inlogic.png");
-      this.load.once("complete", () => this.logoSequence());
+      this.load.once("complete", () => this.startSplashLoading());
       this.load.start();
     } else {
       this.startSplashLoading();
     }
-  }
-
-  // --------------------------------------------------------------------------
-  // Developer logo fade-in / fade-out sequence
-  // --------------------------------------------------------------------------
-  logoSequence() {
-    this.logo = this.add
-      .image(
-        this.cameras.main.centerX,
-        this.cameras.main.centerY,
-        "logo_inlogic",
-      )
-      .setAlpha(0);
-
-    // Play audio only if AudioContext is already running
-    this.time.delayedCall(150, () => {
-      if (new window.AudioContext().state === "running") {
-        playSound(this, "inlogic_logo");
-      }
-    });
-
-    // Fade in
-    this.tweens.add({
-      targets: this.logo,
-      alpha: 1,
-      duration: 750,
-      ease: "Sine.easeOut",
-    });
-
-    // Wait, then fade out and continue
-    this.tweens.add({
-      targets: this.logo,
-      alpha: 0,
-      delay: 1250,
-      duration: 750,
-      ease: "Sine.easeIn",
-      onComplete: () => {
-        this.logo.destroy();
-        this.logo = null;
-        this.startSplashLoading();
-      },
-    });
   }
 
   // --------------------------------------------------------------------------
@@ -71,13 +28,6 @@ class ScenePreload extends Phaser.Scene {
     this.load.image("tap_window", "assets/splash/tap_window.png");
     this.load.image("loading", "assets/splash/loading.png");
     this.load.image("loading1", "assets/splash/loading1.png");
-
-    // Load new background and atlas for the animated grid here so they can be shown during loading
-    this.load.atlas(
-      "home_atlas",
-      "assets/spritesheets/home_atlas.png",
-      "assets/spritesheets/home_atlas.json",
-    );
 
     this.load.once("complete", () => {
       inlHelper.game.onSplashLoaded();
@@ -187,6 +137,31 @@ class ScenePreload extends Phaser.Scene {
       "spritesheet",
       "assets/spritesheets/spritesheet.webp",
       "assets/spritesheets/spritesheet.json",
+    );
+    this.load.atlas(
+      "home_atlas",
+      "assets/spritesheets/home_atlas.png",
+      "assets/spritesheets/home_atlas.json",
+    );
+    this.load.atlas(
+      "home_atlas",
+      "assets/spritesheets/popup-sprite.webp",
+      "assets/spritesheets/popup-sprite.json",
+    );
+    this.load.atlas(
+      "home_atlas",
+      "assets/spritesheets/preloader-sprite.webp",
+      "assets/spritesheets/preloader-sprite.json",
+    );
+    this.load.atlas(
+      "home_atlas",
+      "assets/spritesheets/game-hud-sprite.webp",
+      "assets/spritesheets/game-hud-sprite.json",
+    );
+    this.load.atlas(
+      "home_atlas",
+      "assets/spritesheets/buttons-sprite.webp",
+      "assets/spritesheets/buttons-sprite.json",
     );
     this.load.json("levels", "assets/levels/levels.json");
     this.load.json("yarn-palette", "assets/levels/yarn-palette.json");
