@@ -26,6 +26,7 @@ class SceneGame extends Phaser.Scene {
     this._createAnimations();
     this._initializeUI();
     this.scale.on("resize", this.resize, this);
+    this.events.once("shutdown", this.shutdown, this);
     this.scale.refresh();
     this.levelsData = this.cache.json.get("levels");
     playMusic(this, "music");
@@ -94,6 +95,7 @@ class SceneGame extends Phaser.Scene {
     this.containerKeepPlaying = new ContainerKeepPlaying(this).setVisible(
       false,
     );
+    this.containerShop = new ContainerShop(this).setVisible(false);
 
     this.textLevelStart = new DecoratedGameText(
       this,
@@ -144,15 +146,49 @@ class SceneGame extends Phaser.Scene {
   // UI toggle helpers
   // --------------------------------------------------------------------------
   setSettingsVisibility(visible) {
-    this.tweenDarkOverlay(visible);
     if (visible) {
+      if (this.containerShop.visible) {
+        this.containerShop.hideContainer();
+      }
+      this.tweenDarkOverlay(true);
       this.gamePaused = true;
       this.containerSettings.showContainer();
       this.containerGame.pauseYarnSounds();
     } else {
+      this.tweenDarkOverlay(this.containerShop.visible);
       this.gamePaused = false;
       this.containerSettings.hideContainer();
     }
+  }
+
+  setShopVisibility(visible) {
+    if (visible) {
+      if (this.containerSettings.visible) {
+        this.containerSettings.hideContainer();
+      }
+      this.tweenDarkOverlay(true);
+      this.gamePaused = true;
+      this.containerShop.showContainer();
+      this.containerGame.pauseYarnSounds();
+    } else {
+      this.tweenDarkOverlay(this.containerSettings.visible);
+      this.gamePaused = false;
+      this.containerShop.hideContainer();
+    }
+  }
+
+  restartLevel() {
+    this.gamePaused = false;
+    this.containerGame.pauseYarnSounds();
+    stopMusic();
+    this.scene.restart();
+  }
+
+  goHome() {
+    this.gamePaused = false;
+    this.containerGame.pauseYarnSounds();
+    stopMusic();
+    this.scene.start("ScenePreload");
   }
 
   setGameOverVisibility(visible) {
@@ -522,6 +558,10 @@ class SceneGame extends Phaser.Scene {
     this.containerSettings.setPosition(centerX, centerY);
     this.containerSettings.defaultY = centerY;
 
+    this.containerShop.setBaseScale(Math.min(gameSize.width / 550, 1));
+    this.containerShop.setPosition(centerX, centerY);
+    this.containerShop.defaultY = centerY;
+
     this.containerGameOver.setPosition(centerX, centerY);
     this.containerGameOver.resize(gameSize);
     this.containerGameOver.defaultY = centerY;
@@ -568,16 +608,6 @@ class SceneGame extends Phaser.Scene {
     LOG("SceneGame.onGamePause");
     if (SceneGame.instance.PAUSED) return;
 
-    if (
-      !this.containerGameOver.visible &&
-      !this.containerKeepPlaying.visible &&
-      !this.containerOutOfSpace.visible &&
-      !this.containerWellDone.visible &&
-      !this.containerSettings.visible
-    ) {
-      this.setSettingsVisibility(true);
-    }
-
     SceneGame.instance.PAUSED = true;
     SceneGame.instance.pauseGameplay();
     pauseMusic();
@@ -598,6 +628,15 @@ class SceneGame extends Phaser.Scene {
       resumeMusic();
       resumeAudioContext();
     }, 250);
+  }
+
+  shutdown() {
+    const events = this.game.events;
+    events.off(Phaser.Core.Events.FOCUS, this.onGameResume, this);
+    events.off(Phaser.Core.Events.VISIBLE, this.onGameResume, this);
+    events.off(Phaser.Core.Events.HIDDEN, this.onGamePause, this);
+    events.off(Phaser.Core.Events.BLUR, this.onGamePause, this);
+    this.scale.off("resize", this.resize, this);
   }
 }
 

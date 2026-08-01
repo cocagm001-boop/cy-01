@@ -35,7 +35,6 @@ const gameConfig = {
   title: "GAME_TITLE",
   saveKey: "inl_game",
   removeGameInit: false,
-  fullscreenAllowed: true,
   inlLogoAllowed: true,
   cheatVersion: false,
   debugVersion: false,
@@ -89,7 +88,6 @@ const urlParams = getUrlParams();
 // Mapping of URL parameter → config override
 const urlParamMappings = [
   { param: "cheats", target: gameConfig, key: "cheatVersion" },
-  { param: "fullscreen_allowed", target: gameConfig, key: "fullscreenAllowed" },
   { param: "marketing_allowed", target: gameConfig, key: "inlLogoAllowed" },
   { param: "ads_enabled", target: adsConfig, key: "enabled" },
   { param: "rew_ads_enabled", target: rewAdsConfig, key: "active" },

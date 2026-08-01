@@ -1,6 +1,7 @@
 class ScenePreload extends Phaser.Scene {
   constructor() {
     super({ key: "ScenePreload", active: true });
+    this.compactAtlases = new Map();
   }
 
   // --------------------------------------------------------------------------
@@ -10,10 +11,6 @@ class ScenePreload extends Phaser.Scene {
     this.cameras.main.setBackgroundColor("#3063C7");
 
     if (gameConfig.inlLogoAllowed) {
-      this.load.audio("inlogic_logo", [
-        "assets/audio/inlogic_logo.ogg",
-        "assets/audio/inlogic_logo.mp3",
-      ]);
       this.load.once("complete", () => this.startSplashLoading());
       this.load.start();
     } else {
@@ -25,24 +22,48 @@ class ScenePreload extends Phaser.Scene {
   // Load initial background assets, then load everything else
   // --------------------------------------------------------------------------
   startSplashLoading() {
-    this.load.image("tap_window", "assets/splash/tap_window.png");
-    this.load.image("loading", "assets/splash/loading.png");
-    this.load.image("loading1", "assets/splash/loading1.png");
+    let queuedAssets = 0;
 
-    this.load.once("complete", () => {
+    if (!this.textures.exists("home_atlas")) {
+      this.load.atlas(
+        "home_atlas",
+        "assets/spritesheets/home_atlas.png",
+        "assets/spritesheets/home_atlas.json",
+      );
+      queuedAssets++;
+    }
+    if (!this.textures.exists("preloader-sprite")) {
+      this.loadCompactAtlas(
+        "preloader-sprite",
+        "assets/spritesheets/preloader-sprite.webp",
+        "assets/spritesheets/preloader-sprite.json",
+      );
+      queuedAssets++;
+    }
+    if (!this.textures.exists("tap_window")) {
+      this.load.image("tap_window", "assets/splash/tap_window.png");
+      queuedAssets++;
+    }
+
+    const onSplashAssetsReady = () => {
+      this.addCompactAtlasFrames("preloader-sprite");
       inlHelper.game.onSplashLoaded();
       this.showSplash();
       this.loadAllAssets();
-    });
-    this.load.start();
+    };
+
+    if (queuedAssets === 0) {
+      onSplashAssetsReady();
+    } else {
+      this.load.once("complete", onSplashAssetsReady);
+      this.load.start();
+    }
   }
 
   // --------------------------------------------------------------------------
   // Display the background + animated grid
   // --------------------------------------------------------------------------
   showSplash() {
-    // We assume home_background was loaded above (adjust key/frame if it's inside an atlas)
-    this.imgBackground = this.add.image(0, 0, "home_background");
     this.imgBackground = this.add.sprite(0, 0, "home_atlas", "home_background");
 
     this.createAnimatedGrid();
@@ -123,8 +144,24 @@ class ScenePreload extends Phaser.Scene {
     this.loadProgress = 0;
 
     // Loading bar visuals
-    this.barBg = this.add.image(0, 0, "loading");
-    this.barFill = this.add.image(0, 0, "loading1");
+    this.barBg = this.add.image(
+      0,
+      0,
+      "preloader-sprite",
+      "preloader-progress-bg",
+    );
+    this.barFill = this.add.image(
+      0,
+      0,
+      "preloader-sprite",
+      "preloader-progress-value",
+    );
+    this.barDivider = this.add.image(
+      0,
+      0,
+      "preloader-sprite",
+      "preloader-divider",
+    );
     this.barMask = this.add.graphics();
     this.barFill.setMask(this.barMask.createGeometryMask());
     this.barMask.setVisible(false);
@@ -138,28 +175,18 @@ class ScenePreload extends Phaser.Scene {
       "assets/spritesheets/spritesheet.webp",
       "assets/spritesheets/spritesheet.json",
     );
-    this.load.atlas(
-      "home_atlas",
-      "assets/spritesheets/home_atlas.png",
-      "assets/spritesheets/home_atlas.json",
-    );
-    this.load.atlas(
-      "home_atlas",
+    this.loadCompactAtlas(
+      "popup-sprite",
       "assets/spritesheets/popup-sprite.webp",
       "assets/spritesheets/popup-sprite.json",
     );
-    this.load.atlas(
-      "home_atlas",
-      "assets/spritesheets/preloader-sprite.webp",
-      "assets/spritesheets/preloader-sprite.json",
-    );
-    this.load.atlas(
-      "home_atlas",
+    this.loadCompactAtlas(
+      "game-hud-sprite",
       "assets/spritesheets/game-hud-sprite.webp",
       "assets/spritesheets/game-hud-sprite.json",
     );
-    this.load.atlas(
-      "home_atlas",
+    this.loadCompactAtlas(
+      "buttons-sprite",
       "assets/spritesheets/buttons-sprite.webp",
       "assets/spritesheets/buttons-sprite.json",
     );
@@ -212,6 +239,9 @@ class ScenePreload extends Phaser.Scene {
     this.load.on(
       "complete",
       () => {
+        this.addCompactAtlasFrames("popup-sprite");
+        this.addCompactAtlasFrames("game-hud-sprite");
+        this.addCompactAtlasFrames("buttons-sprite");
         languages = new Languages(this.game);
         loadLanguageSettings();
         GameData.Load();
@@ -224,6 +254,58 @@ class ScenePreload extends Phaser.Scene {
     this.load.start();
   }
 
+  loadCompactAtlas(key, imageUrl, jsonUrl) {
+    const dataKey = `${key}-atlas-data`;
+    this.compactAtlases.set(key, dataKey);
+
+    if (!this.textures.exists(key)) {
+      this.load.image(key, imageUrl);
+    }
+    if (!this.cache.json.exists(dataKey)) {
+      this.load.json(dataKey, jsonUrl);
+    }
+  }
+
+  addCompactAtlasFrames(key) {
+    const dataKey = this.compactAtlases.get(key);
+    const data = dataKey ? this.cache.json.get(dataKey) : null;
+    if (!data?.frames || !this.textures.exists(key)) return;
+
+    const texture = this.textures.get(key);
+    Object.entries(data.frames).forEach(([frameKey, frame]) => {
+      if (texture.has(frameKey)) return;
+
+      const newFrame = texture.add(
+        frameKey,
+        0,
+        frame.x,
+        frame.y,
+        frame.width,
+        frame.height,
+      );
+
+      const sourceWidth = frame.originalWidth ?? frame.width;
+      const sourceHeight = frame.originalHeight ?? frame.height;
+      if (
+        frame.offsetX ||
+        frame.offsetY ||
+        sourceWidth !== frame.width ||
+        sourceHeight !== frame.height
+      ) {
+        newFrame.setTrim(
+          sourceWidth,
+          sourceHeight,
+          frame.offsetX || 0,
+          frame.offsetY || 0,
+          frame.width,
+          frame.height,
+        );
+      }
+    });
+
+    texture.customData.meta = data.meta || {};
+  }
+
   // --------------------------------------------------------------------------
   // Update the fill bar mask based on progress (0.0 to 1.0)
   // --------------------------------------------------------------------------
@@ -233,13 +315,17 @@ class ScenePreload extends Phaser.Scene {
 
     const barWidth = this.barFill.displayWidth;
     const barHeight = this.barFill.displayHeight;
+    const fillX = this.barFill.x - barWidth / 2;
+    const fillY = this.barFill.y - barHeight / 2;
+    const visibleWidth = barWidth * progress;
 
-    this.barMask.fillRect(
-      this.barFill.x - barWidth / 2,
-      this.barFill.y - barHeight / 2,
-      barWidth * progress,
-      barHeight,
-    );
+    this.barMask.fillRect(fillX, fillY, visibleWidth, barHeight);
+
+    if (this.barDivider) {
+      this.barDivider
+        .setPosition(fillX + visibleWidth, this.barFill.y)
+        .setVisible(progress > 0 && progress < 1);
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -250,6 +336,7 @@ class ScenePreload extends Phaser.Scene {
       // Hide loading bar
       if (this.barBg) this.barBg.setVisible(false);
       if (this.barFill) this.barFill.setVisible(false);
+      if (this.barDivider) this.barDivider.setVisible(false);
 
       // Tap-to-play text
       this.tapText = this.make
@@ -266,7 +353,7 @@ class ScenePreload extends Phaser.Scene {
       // Decorative window behind the text
       this.imgTapWindow = this.add.image(0, 0, "tap_window");
 
-      // Invisible full‑screen button to start the game
+      // Invisible screen-sized button to start the game
       this.startButton = this.add.rectangle(
         0,
         0,
@@ -291,23 +378,24 @@ class ScenePreload extends Phaser.Scene {
   // Layout all UI elements after resize or initial creation
   // --------------------------------------------------------------------------
   layoutUI(width, height) {
-    const bottomY = this.getBottomAnchorY(height);
+    const anchorY = this.getCenterAnchorY(height);
     let scaleFactor;
 
     // Loading bar
     if (this.barBg && this.barFill) {
       scaleFactor = Math.min(width / 600, 1);
-      this.barBg.setPosition(width / 2, bottomY).setScale(scaleFactor);
-      this.barFill.setPosition(width / 2, bottomY).setScale(scaleFactor);
+      this.barBg.setPosition(width / 2, anchorY).setScale(scaleFactor);
+      this.barFill.setPosition(width / 2, anchorY).setScale(scaleFactor);
+      this.barDivider?.setScale(scaleFactor);
       this.updateMask(this.loadProgress || 0);
     }
 
     // Tap-to-play elements
     if (this.tapText) {
       scaleFactor = Math.min(width / 800, 1);
-      this.tapText.setPosition(width / 2, bottomY).setScale(scaleFactor);
+      this.tapText.setPosition(width / 2, anchorY).setScale(scaleFactor);
       if (this.imgTapWindow) {
-        this.imgTapWindow.setPosition(width / 2, bottomY).setScale(scaleFactor);
+        this.imgTapWindow.setPosition(width / 2, anchorY).setScale(scaleFactor);
       }
     }
 
@@ -320,8 +408,8 @@ class ScenePreload extends Phaser.Scene {
   // --------------------------------------------------------------------------
   // Calculate the Y anchor used for UI elements at the bottom
   // --------------------------------------------------------------------------
-  getBottomAnchorY(height) {
-    return height - Math.min(200, 0.2 * height);
+  getCenterAnchorY(height) {
+    return height / 2 + Math.min(130, 0.12 * height);
   }
 
   // --------------------------------------------------------------------------

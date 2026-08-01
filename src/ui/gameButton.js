@@ -14,6 +14,7 @@ class GameButton extends Phaser.GameObjects.Container {
    * @param {*} context - The `this` context for the callback.
    * @param {string} [soundKey='navigation_up'] - The sound key to play on click.
    * @param {number} [hoverScale=1.05] - The scale multiplier when the mouse hovers over the button.
+   * @param {object} [options] - Optional atlas/pressed-state configuration.
    */
   constructor(
     scene,
@@ -24,6 +25,7 @@ class GameButton extends Phaser.GameObjects.Container {
     context,
     soundKey = "navigation_up",
     hoverScale = 1.05,
+    options = {},
   ) {
     super(scene, x, y);
 
@@ -36,9 +38,12 @@ class GameButton extends Phaser.GameObjects.Container {
     this.locked = false;
     this.texts = [];
     this.icons = [];
+    this.textureKey = options.textureKey || "spritesheet";
+    this.defaultFrame = texture;
+    this.pressedFrame = options.pressedFrame || null;
 
     // Build the button visuals and interactivity
-    this.drawButton(x, y, texture);
+    this.drawButton(x, y, texture, this.textureKey);
     this.setInteractivity(callback, context);
   }
 
@@ -47,11 +52,12 @@ class GameButton extends Phaser.GameObjects.Container {
    * @param {number} x - The x position.
    * @param {number} y - The y position.
    * @param {string} texture - The background image key.
+   * @param {string} textureKey - The atlas texture key.
    */
-  drawButton(x, y, texture) {
+  drawButton(x, y, texture, textureKey) {
     this.x = x;
     this.y = y;
-    this.background = new GameImage(this.scene, 0, 0, texture);
+    this.background = new GameImage(this.scene, 0, 0, texture, 1, textureKey);
     this.add(this.background);
   }
 
@@ -90,6 +96,9 @@ class GameButton extends Phaser.GameObjects.Container {
         // Play an error sound (assumes global playSound function exists)
         playSound(this.scene, "incorrect_button");
       } else {
+        if (this.pressedFrame) {
+          this.background.setTexture(this.textureKey, this.pressedFrame);
+        }
         if (this.playSound) {
           playSound(this.scene, this.playSound);
         }
@@ -101,6 +110,7 @@ class GameButton extends Phaser.GameObjects.Container {
     // execute the callback and spring back to base scale.
     this.background.on("pointerup", () => {
       if (!this.locked && this.pointerDown) {
+        this.resetFrame();
         animateScale(this.baseScale, "Back.easeOut", 150);
         callback.call(context);
       }
@@ -117,6 +127,7 @@ class GameButton extends Phaser.GameObjects.Container {
     // Pointer out: reset scale (if not locked) and clear the down flag
     this.background.on("pointerout", () => {
       this.pointerDown = false;
+      this.resetFrame();
       if (!this.locked) {
         animateScale(this.baseScale);
       }
@@ -173,10 +184,18 @@ class GameButton extends Phaser.GameObjects.Container {
    * @param {number} [scale=1] - The scale of the icon.
    * @param {number} [offsetX=0] - Horizontal offset from the button center.
    * @param {number} [offsetY=0] - Vertical offset from the button center.
+   * @param {string} [textureKey='spritesheet'] - The atlas texture key.
    * @returns {GameImage} The created image object.
    */
-  addIcon(texture, scale = 1, offsetX = 0, offsetY = 0) {
-    const icon = new GameImage(this.scene, offsetX, offsetY, texture, scale);
+  addIcon(texture, scale = 1, offsetX = 0, offsetY = 0, textureKey = "spritesheet") {
+    const icon = new GameImage(
+      this.scene,
+      offsetX,
+      offsetY,
+      texture,
+      scale,
+      textureKey,
+    );
     this.add(icon);
     this.icons.push(icon);
     return icon;
@@ -249,6 +268,12 @@ class GameButton extends Phaser.GameObjects.Container {
       radius,
     );
     this.background.input.hitAreaCallback = Phaser.Geom.Circle.Contains;
+  }
+
+  resetFrame() {
+    if (this.pressedFrame) {
+      this.background.setTexture(this.textureKey, this.defaultFrame);
+    }
   }
 }
 

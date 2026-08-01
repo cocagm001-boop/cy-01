@@ -152,5 +152,55 @@
             <pt>Escolha qualquer laço de fio para jogar!</pt>
         </string>
 
+        <string id="MUSIC">
+            <en>Music</en>
+            <es>Música</es>
+            <de>Musik</de>
+            <it>Musica</it>
+            <fr>Musique</fr>
+            <ru>Музыка</ru>
+            <pt>Música</pt>
+        </string>
+
+        <string id="SOUND">
+            <en>Sound</en>
+            <es>Sonido</es>
+            <de>Ton</de>
+            <it>Audio</it>
+            <fr>Son</fr>
+            <ru>Звук</ru>
+            <pt>Som</pt>
+        </string>
+
+        <string id="HOME">
+            <en>Home</en>
+            <es>Inicio</es>
+            <de>Start</de>
+            <it>Home</it>
+            <fr>Accueil</fr>
+            <ru>Домой</ru>
+            <pt>Início</pt>
+        </string>
+
+        <string id="RESTART">
+            <en>Restart</en>
+            <es>Reiniciar</es>
+            <de>Neustart</de>
+            <it>Riavvia</it>
+            <fr>Rejouer</fr>
+            <ru>Заново</ru>
+            <pt>Reiniciar</pt>
+        </string>
+
+        <string id="SHOP">
+            <en>Shop</en>
+            <es>Tienda</es>
+            <de>Shop</de>
+            <it>Negozio</it>
+            <fr>Boutique</fr>
+            <ru>Магазин</ru>
+            <pt>Loja</pt>
+        </string>
+
     </strings>
 </stringresources>

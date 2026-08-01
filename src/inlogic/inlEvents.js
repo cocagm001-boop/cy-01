@@ -1,3 +1,6 @@
+const inlHelper = globalThis.inlHelper || (globalThis.inlHelper = {});
+inlHelper.VERSION ??= "1.0.0";
+
 export class InlEvents {
   // Static freeze prevents accidental modifications to event types
   static EVENTS = Object.freeze({

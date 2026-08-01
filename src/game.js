@@ -14,9 +14,6 @@ const config = {
   fps: { target: 60, forceSetTimeOut: !1, smoothStep: !1 },
   id: "gameCanvas",
   backgroundColor: "#515099",
-  plugins: {
-    global: [{ key: "rexsliderplugin", plugin: RexSliderPlugin, start: !0 }],
-  },
   scene: [ScenePreload, SceneGame],
 };
 const phaserInit = () => {

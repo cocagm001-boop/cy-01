@@ -12,54 +12,13 @@ class ContainerTopUI extends GameContainer {
     this.scene = scene;
     scene.add.existing(this);
 
-    // Store references for cleanup
-    this.fullscreenChangeHandler = null;
-
     this.initContainer();
   }
 
   initContainer() {
-    this.initFullscreenButton();
     this.initSettingsButton();
     this.initLevelUI();
     this.add([this.buttonSettings, this.containerLevelUI]);
-  }
-
-  initFullscreenButton() {
-    const isFullscreenAllowed = gameConfig.fullscreenAllowed && !RUNNING_ON_IOS;
-
-    if (!isFullscreenAllowed) {
-      this.buttonFullscreen = null;
-      return;
-    }
-
-    this.buttonFullscreen = new GameButton(
-      this.scene,
-      0,
-      50,
-      "max_btn",
-      () => {
-        if (screenfull.isEnabled) {
-          screenfull.toggle();
-        }
-      },
-      this,
-    );
-
-    // Store handler reference for possible removal
-    this.fullscreenChangeHandler = () => {
-      const instance = SceneGame.instance?.containerTopUI;
-      if (!instance?.buttonFullscreen) return;
-
-      const textureKey = screenfull.isFullscreen ? "min_btn" : "max_btn";
-      instance.buttonFullscreen.background.setTexture(
-        "spritesheet",
-        textureKey,
-      );
-    };
-
-    screenfull.on("change", this.fullscreenChangeHandler, this);
-    this.add(this.buttonFullscreen);
   }
 
   initSettingsButton() {
@@ -78,18 +37,40 @@ class ContainerTopUI extends GameContainer {
   initLevelUI() {
     this.containerLevelUI = this.scene.add.container(0, 65);
 
-    this.windowCoins = new GameImage(this.scene, 0, -23, "coins_bar");
-    this.textCoins = new GameText(
+    this.buttonCoins = new GameButton(
       this.scene,
-      25,
-      -27,
+      0,
+      -23,
+      "game-hud-header-label-wrap",
+      () => this.scene.setShopVisibility(true),
+      this,
+      "navigation_up",
+      1.03,
+      { textureKey: "game-hud-sprite" },
+    );
+    this.textCoins = this.buttonCoins.addText(
       Coins,
-      110,
       38,
       "#2a2a5f",
+      25,
+      -4,
       false,
+      0.62,
     );
-    this.iconCoins = new GameImage(this.scene, -53, -26, "coin", 0.5);
+    this.iconCoins = this.buttonCoins.addIcon(
+      "game-hud-coin-icon",
+      0.5,
+      -54,
+      -3,
+      "game-hud-sprite",
+    );
+    this.buttonCoins.addIcon(
+      "game-hud-coin-button",
+      0.62,
+      72,
+      -2,
+      "game-hud-sprite",
+    );
 
     this.windowLevelNumber = new GameImage(this.scene, 0, 24, "lvl_bar");
     this.textLevelNumber = new GameText(
@@ -104,11 +85,9 @@ class ContainerTopUI extends GameContainer {
     );
 
     this.containerLevelUI.add([
-      this.windowCoins,
-      this.textCoins,
+      this.buttonCoins,
       this.windowLevelNumber,
       this.textLevelNumber,
-      this.iconCoins,
     ]);
   }
 
@@ -119,6 +98,7 @@ class ContainerTopUI extends GameContainer {
 
   updateCoins() {
     this.textCoins.setText(Coins);
+    this.scene.containerShop?.updateCoins();
 
     // Stop any ongoing pulse tween
     if (this.coinPulseTween) {
@@ -142,12 +122,6 @@ class ContainerTopUI extends GameContainer {
     const offset = ContainerTopUI.BUTTON_OFFSET * scale;
     const levelOffset = ContainerTopUI.LEVEL_UI_OFFSET * scale;
 
-    // Fullscreen button (if exists)
-    if (this.buttonFullscreen) {
-      this.buttonFullscreen.setBaseScale(scale);
-      this.buttonFullscreen.setPosition(-dimensions.width / 2 + offset, offset);
-    }
-
     // Settings button
     this.buttonSettings.setBaseScale(scale);
     this.buttonSettings.setPosition(dimensions.width / 2 - offset, offset);
@@ -157,13 +131,6 @@ class ContainerTopUI extends GameContainer {
     this.containerLevelUI.setPosition(0, levelOffset);
   }
 
-  // Optional cleanup method (if needed)
-  destroy() {
-    if (this.fullscreenChangeHandler && screenfull) {
-      screenfull.off("change", this.fullscreenChangeHandler);
-    }
-    super.destroy();
-  }
 }
 
 src.register("features.hud.ContainerTopUI", ContainerTopUI);

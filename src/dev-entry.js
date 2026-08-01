@@ -3,14 +3,7 @@ import Phaser from "phaser";
 globalThis.Phaser = Phaser;
 
 const loadGame = async () => {
-  const { default: RexSliderPlugin } = await import(
-    "phaser3-rex-plugins/plugins/slider-plugin.js"
-  );
-
-  globalThis.RexSliderPlugin = RexSliderPlugin;
-
   await import("./core/src.js");
-  await import("./core/screenfull.js");
   await import("./inlogic/inlogicConfig.js");
   await import("./inlogic/adHelper.js");
   await import("./inlogic/inlogicHelper.js");
@@ -39,6 +32,7 @@ const loadGame = async () => {
   await import("./features/powerups/containerPowerUps.js");
   await import("./features/settings/containerSettings.js");
   await import("./features/settings/volumeSettings.js");
+  await import("./features/shop/containerShop.js");
   await import("./features/hud/containerTopUI.js");
   await import("./features/results/containerWellDone.js");
   await import("./scenes/sceneGame.js");
