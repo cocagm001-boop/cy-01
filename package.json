@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Yarn Art Loop browser game",
+  "description": "Crazy Yarn",
   "scripts": {
     "build": "webpack --config webpack.config.js",
     "dev": "webpack serve --config webpack.config.js"

@@ -37,15 +37,11 @@ const phaserInit = () => {
     Number.isNaN(y) && (y = 1);
     if (window.innerHeight > window.innerWidth) {
       if (!game.device.os.desktop) {
-        LOG("leaveIncorrectOrientation()");
-        hideDiv("wrongRotation");
         showDiv("gameCanvas");
         if (SceneGame && SceneGame.instance) SceneGame.instance.onGameResume();
         resumeMusic();
       }
     } else if (!game.device.os.desktop) {
-      LOG("enterIncorrectOrientation()");
-      showDiv("wrongRotation");
       hideDiv("gameCanvas");
       if (SceneGame && SceneGame.instance) SceneGame.instance.onGamePause();
       pauseMusic();
