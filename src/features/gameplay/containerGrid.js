@@ -1,18 +1,30 @@
-class ContainerGrid extends Phaser.GameObjects.Container {
-  // Tile dimensions for the yarn grid
-  static TILE_SIZE_X = 13;
-  static TILE_SIZE_Y = 11;
-
-  constructor(scene, levelConfig, paletteMap) {
+/**
+ * @class ContainerGrid
+ * @extends Phaser.GameObjects.Container
+ */
+export class ContainerGrid extends Phaser.GameObjects.Container {
+  /**
+   * @param {Phaser.Scene} scene
+   * @param {Object} levelData
+   * @param {Array} palette
+   */
+  constructor(scene, levelData, palette) {
     super(scene, 0, 0);
+
     this.scene = scene;
-    this.gridSize = levelConfig.level_grid_image.width;
-    this.tileSizeX = ContainerGrid.TILE_SIZE_X;
-    this.tileSizeY = ContainerGrid.TILE_SIZE_Y;
+    this.gridSize = levelData.level_grid_image.width;
+
+    // Grid dimensions
+    this.tileSizeX = 13;
+    this.tileSizeY = 11;
     this.totalSize = this.gridSize * this.tileSizeX;
     this.offset = this.totalSize / 2;
 
-    // Edge caches for quick collision detection (holds the outermost non-null cell index per row/column)
+    // Visual decorative elements
+    this.conveyorBelt = new GameImage(this.scene, 8, -24, "pas");
+    this.conveyorStart = new GameImage(this.scene, -250, 212, "jumpy");
+
+    // Edge boundary cache tracking non-empty tiles per row/col
     this.edgeCache = {
       bottom: new Int16Array(this.gridSize).fill(-1),
       top: new Int16Array(this.gridSize).fill(-1),
@@ -20,149 +32,142 @@ class ContainerGrid extends Phaser.GameObjects.Container {
       right: new Int16Array(this.gridSize).fill(-1),
     };
 
-    // Background visuals
-    this.conveyorBelt = new GameImage(this.scene, 8, -24, "pas");
-    this.conveyorStart = new GameImage(this.scene, -250, 212, "jumpy");
-    this.add([this.conveyorBelt, this.conveyorStart]);
+    // State tracking
+    this.totalStitches = 0;
+    this.removedStitches = 0;
+    this.dataGrid = this.parseCells(levelData.level_grid_image.cells, palette);
 
-    // Parse the level data into a 2D grid of color values
-    this.dataGrid = this.parseCells(
-      levelConfig.level_grid_image.cells,
-      paletteMap,
-    );
-
-    // Prepare reusable eraser textures
-    this.initEraser();
-    // Draw the yarn grid using a RenderTexture
-    this.initGrid();
+    // Initialization
+    this.initEraserTextures();
+    this.initRenderTexture();
 
     scene.add.existing(this);
+    this.add([this.conveyorBelt, this.conveyorStart]);
   }
 
   /**
-   * Converts the flat cell array into a 2D grid of color tints.
-   * Each cell entry is a palette index; we map it to the actual color value.
+   * Maps 1D cell index array into 2D grid matrix using the palette
    */
-  parseCells(cells, paletteMap) {
-    const grid = [];
+  parseCells(cellData, palette) {
     this.removedStitches = 0;
     this.totalStitches = 0;
+
+    const matrix = [];
 
     for (let row = 0; row < this.gridSize; row++) {
       const rowData = [];
       for (let col = 0; col < this.gridSize; col++) {
-        const paletteIndex = cells[row * this.gridSize + col];
-        const color = paletteMap[paletteIndex];
-        rowData.push(color !== undefined ? color : null);
+        const colorIndex = cellData[row * this.gridSize + col];
+        const colorValue = palette[colorIndex] ?? null;
+
+        rowData.push(colorValue);
         this.totalStitches++;
       }
-      grid.push(rowData);
+      matrix.push(rowData);
     }
-    return grid;
+
+    return matrix;
   }
 
   /**
-   * Creates the RenderTexture and draws every valid yarn cell.
-   * Also populates the edgeCache with the first/last non-null cell in each row/column.
+   * Initializes the render texture and draws the initial grid state
    */
-  initGrid() {
-    this.renderTexture = this.scene.add.renderTexture(
+  initRenderTexture() {
+    this.rt = this.scene.add.renderTexture(
       -this.offset,
       -this.offset,
       this.totalSize,
       this.totalSize,
     );
-    this.add(this.renderTexture);
+    this.add(this.rt);
 
-    this.renderTexture.beginDraw();
+    this.rt.beginDraw();
     for (let row = 0; row < this.gridSize; row++) {
       for (let col = 0; col < this.gridSize; col++) {
         const color = this.dataGrid[row][col];
         if (color === null) continue;
 
-        const drawX = col * this.tileSizeX;
-        const drawY = row * this.tileSizeY;
-        this.renderTexture.batchDrawFrame(
+        // Draw yarn sprite frame
+        this.rt.batchDrawFrame(
           "spritesheet",
           "yarn",
-          drawX,
-          drawY,
+          col * this.tileSizeX,
+          row * this.tileSizeY,
           1,
-          this.swapRedBlueChannels(color),
+          this.swapRedBlue(color),
         );
 
-        // Update edge caches
-        if (this.edgeCache.top[col] === -1) this.edgeCache.top[col] = row;
+        // Update initial boundary caches
+        if (this.edgeCache.top[col] === -1) {
+          this.edgeCache.top[col] = row;
+        }
         this.edgeCache.bottom[col] = row;
-        if (this.edgeCache.left[row] === -1) this.edgeCache.left[row] = col;
+
+        if (this.edgeCache.left[row] === -1) {
+          this.edgeCache.left[row] = col;
+        }
         this.edgeCache.right[row] = col;
       }
     }
-    this.renderTexture.endDraw();
+    this.rt.endDraw();
   }
 
   /**
-   * Generates two small textures used as eraser stamps:
-   * - "eraser_pixel": erases exactly one tile
-   * - "eraser_pixel_down": erases a tile plus the bottom edge (when no tile below)
+   * Ensures standard white textures exist for erasing operations
    */
-  initEraser() {
-    if (!this.scene.textures.exists("eraser_pixel")) {
-      const gfx = this.scene.make.graphics({ add: false });
-      gfx.fillStyle(0xffffff, 1);
-      gfx.fillRect(0, 0, this.tileSizeX + 1, this.tileSizeY);
-      gfx.generateTexture("eraser_pixel", this.tileSizeX + 1, this.tileSizeY);
-      gfx.destroy();
-    }
+  initEraserTextures() {
+    this.createEraserTexture(
+      "eraser_pixel",
+      this.tileSizeX + 1,
+      this.tileSizeY,
+    );
+    this.createEraserTexture(
+      "eraser_pixel_down",
+      this.tileSizeX + 1,
+      this.tileSizeX + 5,
+    );
+  }
 
-    if (!this.scene.textures.exists("eraser_pixel_down")) {
-      const gfx = this.scene.make.graphics({ add: false });
-      gfx.fillStyle(0xffffff, 1);
-      gfx.fillRect(0, 0, this.tileSizeX + 1, this.tileSizeX + 5);
-      gfx.generateTexture(
-        "eraser_pixel_down",
-        this.tileSizeX + 1,
-        this.tileSizeX + 5,
-      );
-      gfx.destroy();
-    }
+  createEraserTexture(key, width, height) {
+    if (this.scene.textures.exists(key)) return;
+
+    const graphics = this.scene.make.graphics({ x: 0, y: 0, add: false });
+    graphics.fillStyle(0xffffff, 1).fillRect(0, 0, width, height);
+    graphics.generateTexture(key, width, height);
+    graphics.destroy();
   }
 
   /**
-   * Removes a stitch at (col, row), updates the visual grid and edge cache.
-   * Triggers a win condition when all stitches are removed.
+   * Removes a stitch at (col, row) and updates surrounding state
    */
   removeStitch(col, row) {
     this.dataGrid[row][col] = null;
 
     this.scene.time.delayedCall(25, () => {
-      const hasTileBelow =
-        row + 1 < this.gridSize && this.dataGrid[row + 1][col] !== null;
-      const eraseKey = hasTileBelow ? "eraser_pixel" : "eraser_pixel_down";
-      this.renderTexture.erase(
-        eraseKey,
-        col * this.tileSizeX,
-        row * this.tileSizeY,
-      );
+      const isBottomEdge =
+        row + 1 === this.gridSize || this.dataGrid[row + 1][col] === null;
+      const eraserKey = isBottomEdge ? "eraser_pixel_down" : "eraser_pixel";
 
-      // Redraw the tile above if it exists (it may have had its bottom edge exposed)
+      this.rt.erase(eraserKey, col * this.tileSizeX, row * this.tileSizeY);
+
+      // Redraw stitch directly above if it exists to fix overlapping visual artifacts
       if (row > 0) {
-        const colorAbove = this.dataGrid[row - 1][col];
-        if (colorAbove !== null) {
-          this.renderTexture.beginDraw();
-          this.renderTexture.batchDrawFrame(
+        const topNeighborColor = this.dataGrid[row - 1][col];
+        if (topNeighborColor !== null) {
+          this.rt.beginDraw();
+          this.rt.batchDrawFrame(
             "spritesheet",
             "yarn",
             col * this.tileSizeX,
             (row - 1) * this.tileSizeY,
             1,
-            this.swapRedBlueChannels(colorAbove),
+            this.swapRedBlue(topNeighborColor),
           );
-          this.renderTexture.endDraw();
+          this.rt.endDraw();
         }
       }
 
-      // Refresh edges if the removed cell was at an extremity
+      // Refresh edge cache if modified cell was at an edge
       if (row === this.edgeCache.bottom[col]) this.updateEdge("bottom", col);
       if (row === this.edgeCache.top[col]) this.updateEdge("top", col);
       if (col === this.edgeCache.left[row]) this.updateEdge("left", row);
@@ -176,58 +181,65 @@ class ContainerGrid extends Phaser.GameObjects.Container {
   }
 
   /**
-   * Recalculates the outermost non-null cell for a given side (top/bottom for columns,
-   * left/right for rows).
+   * Scans a specific row or column to recompute the outer edge index
    */
-  updateEdge(side, index) {
-    const max = this.gridSize;
-    if (side === "bottom") {
-      for (let row = max - 1; row >= 0; row--) {
-        if (this.dataGrid[row][index] !== null) {
-          this.edgeCache.bottom[index] = row;
-          return;
+  updateEdge(direction, lineIndex) {
+    const size = this.gridSize;
+
+    switch (direction) {
+      case "bottom": {
+        for (let row = size - 1; row >= 0; row--) {
+          if (this.dataGrid[row][lineIndex] !== null) {
+            this.edgeCache.bottom[lineIndex] = row;
+            return;
+          }
         }
+        this.edgeCache.bottom[lineIndex] = -1;
+        break;
       }
-      this.edgeCache.bottom[index] = -1;
-    } else if (side === "top") {
-      for (let row = 0; row < max; row++) {
-        if (this.dataGrid[row][index] !== null) {
-          this.edgeCache.top[index] = row;
-          return;
+      case "top": {
+        for (let row = 0; row < size; row++) {
+          if (this.dataGrid[row][lineIndex] !== null) {
+            this.edgeCache.top[lineIndex] = row;
+            return;
+          }
         }
+        this.edgeCache.top[lineIndex] = -1;
+        break;
       }
-      this.edgeCache.top[index] = -1;
-    } else if (side === "left") {
-      for (let col = 0; col < max; col++) {
-        if (this.dataGrid[index][col] !== null) {
-          this.edgeCache.left[index] = col;
-          return;
+      case "left": {
+        for (let col = 0; col < size; col++) {
+          if (this.dataGrid[lineIndex][col] !== null) {
+            this.edgeCache.left[lineIndex] = col;
+            return;
+          }
         }
+        this.edgeCache.left[lineIndex] = -1;
+        break;
       }
-      this.edgeCache.left[index] = -1;
-    } else if (side === "right") {
-      for (let col = max - 1; col >= 0; col--) {
-        if (this.dataGrid[index][col] !== null) {
-          this.edgeCache.right[index] = col;
-          return;
+      case "right": {
+        for (let col = size - 1; col >= 0; col--) {
+          if (this.dataGrid[lineIndex][col] !== null) {
+            this.edgeCache.right[lineIndex] = col;
+            return;
+          }
         }
+        this.edgeCache.right[lineIndex] = -1;
+        break;
       }
-      this.edgeCache.right[index] = -1;
     }
   }
 
   /**
-   * Swaps the red and blue channels of an RGB integer.
-   * Used because the yarn colors are stored in ABGR format but the sprite tint expects ARGB.
+   * Converts RGB color integer endianness (RGB <-> BGR)
+   * @param {number} color
+   * @returns {number}
    */
-  swapRedBlueChannels(color) {
-    return (
-      ((color & 0xff) << 16) | ((color >> 8) & 0xff00) | ((color >> 16) & 0xff)
-    );
+  swapRedBlue(color) {
+    return ((color & 0xff) << 16) | (color & 0xff00) | ((color >> 16) & 0xff);
   }
 }
 
+// Module registration and export bindings
 src.register("features.gameplay.ContainerGrid", ContainerGrid);
 src.expose({ ContainerGrid });
-
-export { ContainerGrid };

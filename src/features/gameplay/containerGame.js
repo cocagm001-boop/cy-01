@@ -1,32 +1,64 @@
+// Constants extracted for readability and maintainability
 const DEFAULT_BALL_LIMIT = 5;
+const VERTICAL_SPACING = 95;
+const SLOT_HORIZONTAL_GAP = 90;
+const SPAWN_COLUMN_OFFSET_Y = 350;
+const SLOT_Y_OFFSET = 230;
+const PATH_EDGE_OFFSET_X = 169;
+const PATH_EDGE_OFFSET_Y = 203;
+const TWEEN_DURATION = 300;
+const COLUMN_ANIM_DURATION = 400;
+const STARS_EXPLODE_COUNT = 12;
+const BIG_STAR_EXPLODE_COUNT = 1;
+const TUTORIAL_HAND_SCALE = 0.6;
+const TUTORIAL_FRAME_RATE = 2;
+const COUNTER_TEXT_X = -250;
 
 class ContainerGame extends Phaser.GameObjects.Container {
-  constructor(scene, levelData) {
+  /**
+   * @param {Phaser.Scene} scene
+   * @param {Object} levelConfig - Contains palette entries and level data
+   */
+  constructor(scene, levelConfig) {
     super(scene, 0, 0);
     this.scene = scene;
+
+    // Build palette map from hex colors
     this.paletteMap = {};
-    levelData.entries.forEach((entry) => {
-      const hexClean = entry.hex.replace("#", "");
-      this.paletteMap[entry.index] = parseInt(hexClean, 16);
+    levelConfig.entries.forEach((entry) => {
+      const hexValue = entry.hex.replace("#", "");
+      this.paletteMap[entry.index] = parseInt(hexValue, 16);
     });
 
+    // Game state
     this.scrolledDown = false;
     this.activeBallLimit = DEFAULT_BALL_LIMIT;
     this.activeBalls = [];
     this.spawnColumns = [];
     this.columnQueues = [];
     this.loopDefs = {};
-    this.verticalSpacing = 95;
+    this.verticalSpacing = VERTICAL_SPACING;
     this.TUTORIAL_STEP = 0;
     this.isPickAnyActive = false;
     this.slotCount = 0;
     this.slots = [];
 
-    const particleManager = this.scene.add
-      .particles("spritesheet")
-      .setDepth(999);
+    // Particle effects
+    this._setupParticles(scene);
+
+    // Register update loop
+    this.scene.events.on("update", this.update, this);
+    scene.add.existing(this);
+  }
+
+  // ------------------------------------------------------------
+  // Particle emitters setup
+  // ------------------------------------------------------------
+  _setupParticles(scene) {
+    const particles = scene.add.particles("spritesheet").setDepth(999);
     this.particleIndex = 0;
-    this.starsEmitter = particleManager.createEmitter({
+
+    this.starsEmitter = particles.createEmitter({
       frame: "star1",
       frequency: -1,
       lifespan: 500,
@@ -34,9 +66,10 @@ class ContainerGame extends Phaser.GameObjects.Container {
       speedX: {
         onEmit: (particle) => {
           const speed = Phaser.Math.Between(100, 160);
-          const baseAngle = (this.particleIndex / 12) * Math.PI * 2;
-          const angleVariation = Phaser.Math.FloatBetween(-0.26, 0.26);
-          const angle = baseAngle + angleVariation;
+          const baseAngle =
+            (this.particleIndex / STARS_EXPLODE_COUNT) * Math.PI * 2;
+          const angleJitter = Phaser.Math.FloatBetween(-0.26, 0.26);
+          const angle = baseAngle + angleJitter;
           particle.customAngle = angle;
           return Math.cos(angle) * speed;
         },
@@ -45,69 +78,78 @@ class ContainerGame extends Phaser.GameObjects.Container {
         onEmit: (particle) => {
           const speed = Phaser.Math.Between(100, 160);
           const angle =
-            particle.customAngle ?? (this.particleIndex / 12) * Math.PI * 2;
+            particle.customAngle !== undefined
+              ? particle.customAngle
+              : (this.particleIndex / STARS_EXPLODE_COUNT) * Math.PI * 2;
           this.particleIndex++;
           return Math.sin(angle) * speed;
         },
       },
       scale: {
         onEmit: () => 0.2,
-        onUpdate: (particle, progress) =>
-          progress < 0.4
-            ? Phaser.Math.Linear(0.2, 0.5, progress / 0.4)
-            : Phaser.Math.Linear(0.5, 0, (progress - 0.4) / 0.6),
+        onUpdate: (particle, key, t, lifeProgress) => {
+          if (lifeProgress < 0.4) {
+            return Phaser.Math.Linear(0.2, 0.5, lifeProgress / 0.4);
+          } else {
+            return Phaser.Math.Linear(0.5, 0, (lifeProgress - 0.4) / 0.6);
+          }
+        },
       },
       rotate: { start: 0, end: Phaser.Math.Between(-360, 360) },
     });
 
-    this.bigStarEmitter = particleManager.createEmitter({
+    this.bigStarEmitter = particles.createEmitter({
       frame: "star2",
       frequency: -1,
       lifespan: 600,
       scale: {
         onEmit: () => 0,
-        onUpdate: (particle, progress) =>
-          progress < 0.5
-            ? Phaser.Math.Linear(0, 1.25, progress / 0.5)
-            : Phaser.Math.Linear(1.25, 0, (progress - 0.5) / 0.5),
+        onUpdate: (particle, key, t, lifeProgress) => {
+          if (lifeProgress < 0.5) {
+            return Phaser.Math.Linear(0, 1.25, lifeProgress / 0.5);
+          } else {
+            return Phaser.Math.Linear(1.25, 0, (lifeProgress - 0.5) / 0.5);
+          }
+        },
       },
       rotate: { start: 0, end: Phaser.Math.Between(-30, 30) },
     });
-
-    this.scene.events.on("update", this.update, this);
-    scene.add.existing(this);
   }
 
-  // ---------------------------------------------------------------------------
-  // DEBUG BUTTONS
-  // ---------------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // Debug / Cheat buttons (only for development)
+  // ------------------------------------------------------------
   addDebugButtons() {
+    const buttonYBase = 430;
+    const buttonSpacing = 45;
+    const buttonScale = 0.3;
+
     this.buttonForceWin = new GameButton(
       this.scene,
       240,
-      430,
+      buttonYBase,
       "green_btn",
       () => this.scene.gameOver(true),
       this,
-    ).setBaseScale(0.3);
+    ).setBaseScale(buttonScale);
     this.buttonForceWin.addText("1", 42, "#fdfdfd");
     this.buttonForceWin.texts[0].setText("WIN");
 
     this.buttonForceLoss = new GameButton(
       this.scene,
       240,
-      475,
+      buttonYBase + buttonSpacing,
       "green_btn",
       () => this.scene.gameOver(false),
       this,
-    ).setBaseScale(0.3);
+    ).setBaseScale(buttonScale);
     this.buttonForceLoss.addText("1", 42, "#fdfdfd");
     this.buttonForceLoss.texts[0].setText("LOSE");
 
     this.buttonAddCoins = new GameButton(
       this.scene,
       240,
-      520,
+      buttonYBase + buttonSpacing * 2,
       "green_btn",
       () => {
         Coins += 1000;
@@ -115,21 +157,24 @@ class ContainerGame extends Phaser.GameObjects.Container {
         this.scene.updateCoins();
       },
       this,
-    ).setBaseScale(0.3);
+    ).setBaseScale(buttonScale);
     this.buttonAddCoins.addText("1", 42, "#fdfdfd");
     this.buttonAddCoins.texts[0].setText("ADD COINS");
 
     this.add([this.buttonForceWin, this.buttonForceLoss, this.buttonAddCoins]);
   }
 
-  // ---------------------------------------------------------------------------
-  // POWER-UPS
-  // ---------------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // Power‑ups
+  // ------------------------------------------------------------
   powerupIncreaseLimit() {
     this.activeBallLimit += 1;
-    this.refreshUI();
+    this.updateCounterText();
+    this.updateColumnVisuals();
+    this.updateSlotInteractivity();
 
-    if (this.limitTween?.progress < 1) {
+    const isTweenPlaying = this.limitTween?.progress < 1;
+    if (isTweenPlaying) {
       this.containerGrid.conveyorStart.setScale(1);
       this.counterText.setScale(1);
       this.limitTween.stop();
@@ -144,41 +189,43 @@ class ContainerGame extends Phaser.GameObjects.Container {
   }
 
   powerupShuffleQueues() {
-    let allBalls = [];
-    this.spawnColumns.forEach((column) => allBalls.push(...column));
-    Phaser.Utils.Array.Shuffle(allBalls);
+    // Flatten all pending balls
+    let allPending = [];
+    this.spawnColumns.forEach((column) => allPending.push(...column));
+    Phaser.Utils.Array.Shuffle(allPending);
 
-    this.spawnColumns.forEach((column, index) => {
-      this.spawnColumns[index] = allBalls.splice(0, column.length);
+    // Redistribute among columns preserving column lengths
+    this.spawnColumns.forEach((column, idx) => {
+      this.spawnColumns[idx] = allPending.splice(0, column.length);
     });
-
     this.updateColumnVisuals();
   }
 
   powerupPickAny() {
     if (this.isPickAnyActive) return;
     this.isPickAnyActive = true;
-    this.scene.scrollGameToColumns(this.updateColumnVisuals);
+    this.scene.scrollGameToColumns(() => this.updateColumnVisuals());
   }
 
-  // ---------------------------------------------------------------------------
-  // REVIVE GAMEPLAY
-  // ---------------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // Revive mechanic (after ad or continue)
+  // ------------------------------------------------------------
   reviveGameplay() {
-    // Return all balls from slots back to their columns
-    this.slots.forEach((ball, index) => {
-      if (!ball) return;
-      this.slots[index] = null;
-      const columnIndex = index % this.spawnColumns.length;
-      this.spawnColumns[columnIndex].unshift(ball);
-      ball.setInteractiveState(false);
-    });
+    // Return balls from slots back to columns
+    for (let i = 0; i < this.slots.length; i++) {
+      const ball = this.slots[i];
+      if (ball) {
+        this.slots[i] = null;
+        this.spawnColumns[i % this.spawnColumns.length].unshift(ball);
+        ball.setInteractiveState(false);
+      }
+    }
 
-    // Collect active balls and reset them
-    const previousActiveBalls = [...this.activeBalls];
+    // Move active balls back to columns or slots
+    const ballsToReposition = [...this.activeBalls];
     this.activeBalls = [];
 
-    previousActiveBalls.forEach((ball, index) => {
+    ballsToReposition.forEach((ball, index) => {
       ball.isMoving = false;
       ball.isFlying = false;
       ball.updateFrame();
@@ -196,54 +243,57 @@ class ContainerGame extends Phaser.GameObjects.Container {
             targets: ball,
             x: this.slotPositions[emptySlotIndex].x,
             y: this.slotPositions[emptySlotIndex].y,
-            duration: 300,
+            duration: TWEEN_DURATION,
             ease: "Cubic.easeOut",
-            onComplete: () => this.refreshUI(),
+            onComplete: () => {
+              this.updateColumnVisuals();
+              this.updateSlotInteractivity();
+            },
           });
         } else {
-          // No empty slot, return to column
-          const columnIndex = index % this.spawnColumns.length;
-          this.spawnColumns[columnIndex].unshift(ball);
+          this.spawnColumns[index % this.spawnColumns.length].unshift(ball);
         }
       } else {
-        const columnIndex = index % this.spawnColumns.length;
-        this.spawnColumns[columnIndex].unshift(ball);
+        this.spawnColumns[index % this.spawnColumns.length].unshift(ball);
       }
     });
 
-    this.refreshUI();
+    this.updateCounterText();
+    this.updateColumnVisuals();
+    this.updateSlotInteractivity();
   }
 
-  // ---------------------------------------------------------------------------
-  // LEVEL LOADING
-  // ---------------------------------------------------------------------------
-  loadLevel(levelConfig) {
+  // ------------------------------------------------------------
+  // Level loading
+  // ------------------------------------------------------------
+  loadLevel(levelData) {
     this.activeBallLimit = DEFAULT_BALL_LIMIT;
     this.lastClickTime = Date.now();
 
-    // Clear existing objects
+    // Destroy existing objects
     this.activeBalls.forEach((ball) => ball.destroy());
     this.spawnColumns.forEach((column) =>
       column.forEach((ball) => ball.destroy()),
     );
-    this.slots.forEach((ball) => ball?.destroy?.());
-    this.activeBalls = [];
-    this.containerGrid?.destroy();
+    this.slots.forEach((slot) => slot?.destroy?.());
 
-    // Setup new level data
-    this.slotCount = levelConfig.queue.temporary_containers || 5;
+    this.activeBalls = [];
+    if (this.containerGrid) this.containerGrid.destroy();
+
+    // Setup new level
+    this.slotCount = levelData.queue.temporary_containers || 5;
     this.slots = Array(this.slotCount).fill(null);
 
-    const gridData = levelConfig.yarn_loops_grid;
+    const gridData = levelData.yarn_loops_grid;
     this.columnQueues = gridData.columns
       .slice(0, gridData.active_column_count)
-      .map((columnEntries) =>
-        columnEntries.map((entry) => {
+      .map((column) =>
+        column.map((cell) => {
           const loopId = `loop_${Math.random().toString(36).substr(2, 9)}`;
           this.loopDefs[loopId] = {
             id: loopId,
-            tint: this.paletteMap[entry.palette_index],
-            life: entry.size,
+            tint: this.paletteMap[cell.palette_index],
+            life: cell.size,
           };
           return loopId;
         }),
@@ -253,46 +303,49 @@ class ContainerGame extends Phaser.GameObjects.Container {
 
     this.containerGrid = new ContainerGrid(
       this.scene,
-      levelConfig,
+      levelData,
       this.paletteMap,
     );
     this.add(this.containerGrid);
 
-    this.setupCoordinates(levelConfig);
+    this.setupCoordinates(levelData);
     this.drawSlotVisuals();
+    this.updateCounterText();
     this.refillColumns();
   }
 
-  setupCoordinates(levelConfig) {
-    const gridHalfWidth = (5 * levelConfig.level_grid_image.width) / 2;
-
-    this.spawnYStart = gridHalfWidth + 350;
-    this.slotY = gridHalfWidth + 230;
-    this.slotXStart = -(90 * (this.slotCount - 1)) / 2;
-
+  setupCoordinates(levelData) {
+    const imageHalfWidth = (5 * levelData.level_grid_image.width) / 2;
+    this.spawnYStart = imageHalfWidth + SPAWN_COLUMN_OFFSET_Y;
+    this.slotY = imageHalfWidth + SLOT_Y_OFFSET;
+    this.slotXStart = (-SLOT_HORIZONTAL_GAP * (this.slotCount - 1)) / 2;
     this.slotPositions = Array.from({ length: this.slotCount }, (_, i) => ({
-      x: this.slotXStart + 90 * i,
+      x: this.slotXStart + SLOT_HORIZONTAL_GAP * i,
       y: this.slotY,
     }));
 
-    const columnXStart = -(90 * (this.columnQueues.length - 1)) / 2;
-    this.columnX = this.columnQueues.map((_, i) => columnXStart + 90 * i);
+    const columnXStart =
+      (-SLOT_HORIZONTAL_GAP * (this.columnQueues.length - 1)) / 2;
+    this.columnX = this.columnQueues.map(
+      (_, i) => columnXStart + SLOT_HORIZONTAL_GAP * i,
+    );
 
-    const pathWidth = gridHalfWidth + 169;
-    const pathHeight = gridHalfWidth + 203;
+    const pathEdgeX = imageHalfWidth + PATH_EDGE_OFFSET_X;
+    const pathEdgeY = imageHalfWidth + PATH_EDGE_OFFSET_Y;
     this.path = [
-      { x: -pathWidth + 90, y: pathHeight - 85 },
-      { x: pathWidth, y: pathHeight - 85 },
-      { x: pathWidth, y: -pathHeight },
-      { x: -pathWidth, y: -pathHeight },
-      { x: -pathWidth, y: pathHeight - 125 },
+      { x: -pathEdgeX + SLOT_HORIZONTAL_GAP, y: pathEdgeY - 85 },
+      { x: pathEdgeX, y: pathEdgeY - 85 },
+      { x: pathEdgeX, y: -pathEdgeY },
+      { x: -pathEdgeX, y: -pathEdgeY },
+      { x: -pathEdgeX, y: pathEdgeY - 125 },
     ];
 
-    this.counterText?.destroy();
+    // Counter text
+    if (this.counterText) this.counterText.destroy();
     this.counterText = new GameText(
       this.scene,
-      -250,
-      gridHalfWidth + 125,
+      COUNTER_TEXT_X,
+      imageHalfWidth + 125,
       "5/5",
       48,
       26,
@@ -303,30 +356,23 @@ class ContainerGame extends Phaser.GameObjects.Container {
   }
 
   drawSlotVisuals() {
-    this.slotImages?.forEach((img) => img.destroy());
-    this.slotImages = [];
-
-    this.slotPositions.forEach((pos) => {
-      const slotImage = new GameImage(
-        this.scene,
-        pos.x,
-        pos.y + 15,
-        "policko",
-      ).setScale(0.95);
-      this.slotImages.push(slotImage);
-    });
-
+    if (this.slotImages?.length) {
+      this.slotImages.forEach((img) => img.destroy());
+    }
+    this.slotImages = this.slotPositions.map((pos) =>
+      new GameImage(this.scene, pos.x, pos.y + 15, "policko").setScale(0.95),
+    );
     this.add(this.slotImages);
   }
 
-  // ---------------------------------------------------------------------------
-  // TUTORIAL
-  // ---------------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // Tutorial hand
+  // ------------------------------------------------------------
   tutorialStep(step) {
     if (step > 0 && !this.tutorialHand) {
       this.tutorialHand = this.scene.add
         .sprite(0, 0, "spritesheet")
-        .setScale(0.6)
+        .setScale(TUTORIAL_HAND_SCALE)
         .setOrigin(0.1, 0.2);
       this.add(this.tutorialHand);
 
@@ -337,11 +383,10 @@ class ContainerGame extends Phaser.GameObjects.Container {
             { key: "spritesheet", frame: "hand" },
             { key: "spritesheet", frame: "hand_click" },
           ],
-          frameRate: 2,
+          frameRate: TUTORIAL_FRAME_RATE,
           repeat: -1,
         });
       }
-
       this.tutorialHand.play("tutorialHand");
     }
 
@@ -373,29 +418,26 @@ class ContainerGame extends Phaser.GameObjects.Container {
         });
         break;
       default:
-        this.tutorialHand?.destroy();
-        this.tutorialHand = null;
+        if (this.tutorialHand) {
+          this.tutorialHand.destroy();
+          this.tutorialHand = null;
+        }
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // COUNTER TEXT
-  // ---------------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // UI & state updates
+  // ------------------------------------------------------------
   updateCounterText() {
     const remaining = this.activeBallLimit - this.activeBalls.length;
     this.counterText.setNewText(`${remaining}/${this.activeBallLimit}`);
     this.counterText.setColor(remaining <= 0 ? "#ff3333" : "#fdfdfd");
   }
 
-  // ---------------------------------------------------------------------------
-  // BALL CLICK HANDLING
-  // ---------------------------------------------------------------------------
   onBallClicked(ball) {
     // Remove from slot if present
     const slotIndex = this.slots.indexOf(ball);
-    if (slotIndex !== -1) {
-      this.slots[slotIndex] = null;
-    }
+    if (slotIndex !== -1) this.slots[slotIndex] = null;
 
     // Tutorial progression
     if (this.tutorialHand) {
@@ -406,163 +448,149 @@ class ContainerGame extends Phaser.GameObjects.Container {
       }
     }
 
-    // Remove from any spawn column
-    this.spawnColumns.forEach((column, colIndex) => {
-      const ballIndex = column.indexOf(ball);
-      if (ballIndex !== -1) {
-        this.spawnColumns[colIndex].splice(ballIndex, 1);
-      }
+    // Remove from spawn column
+    this.spawnColumns.forEach((column, colIdx) => {
+      const index = column.indexOf(ball);
+      if (index !== -1) this.spawnColumns[colIdx].splice(index, 1);
     });
 
     ball.setInteractiveState(false);
-
     if (!this.activeBalls.includes(ball)) {
       this.activeBalls.push(ball);
     }
-
     this.updateCounterText();
   }
 
   onBallStarted() {
-    this.refreshUI();
+    this.updateColumnVisuals();
+    this.updateSlotInteractivity();
     if (this.isEndOfLevel()) {
       this.activeBalls.forEach((ball) => {
-        ball.moveSpeed = MOVE_SPEED_END;
+        ball.moveSpeed = MOVE_SPEED_END; // global constant defined elsewhere
       });
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // END-OF-LEVEL CHECK
-  // ---------------------------------------------------------------------------
   isEndOfLevel() {
-    const columnBalls = this.spawnColumns.reduce(
+    const ballsInColumns = this.spawnColumns.reduce(
       (sum, col) => sum + col.length,
       0,
     );
-    const slottedBalls = this.slots.filter((b) => b !== null).length;
-    const totalRemaining = columnBalls + slottedBalls + this.activeBalls.length;
-    return totalRemaining <= this.slotCount;
+    const ballsInSlots = this.slots.filter((slot) => slot !== null).length;
+    const totalBalls = ballsInColumns + ballsInSlots + this.activeBalls.length;
+    return totalBalls <= this.slotCount;
   }
 
-  // ---------------------------------------------------------------------------
-  // BALL RETURN LOGIC
-  // ---------------------------------------------------------------------------
-  handleBallReturn(ball, wasSuccessful) {
-    const isEndGame = this.isEndOfLevel();
+  handleBallReturn(ball, wasDestroyed) {
+    const endOfLevel = this.isEndOfLevel();
 
-    ball.resetString?.();
+    if (ball.resetString) ball.resetString();
 
-    if (wasSuccessful) {
-      this.destroyBallWithEffect(ball);
-      this.refreshUI();
-      return;
+    if (wasDestroyed) {
+      // Ball destroyed (e.g., matched)
+      this.activeBalls = this.activeBalls.filter((b) => b !== ball);
+      this.bigStarEmitter.explode(
+        BIG_STAR_EXPLODE_COUNT,
+        ball.getWorldTransformMatrix().tx,
+        ball.getWorldTransformMatrix().ty,
+      );
+      this.particleIndex = 0;
+      this.starsEmitter.explode(
+        STARS_EXPLODE_COUNT,
+        ball.getWorldTransformMatrix().tx,
+        ball.getWorldTransformMatrix().ty,
+      );
+      ball.destroyAnimation();
+    } else if (endOfLevel) {
+      // No more moves – send ball on victory path
+      this.add(ball);
+      ball.setInteractiveState(false);
+      ball.startPath();
+    } else {
+      // Place ball into an empty slot or game over
+      const emptySlotIndex = this.slots.indexOf(null);
+      if (emptySlotIndex === -1) {
+        this.scene.gameOver(false);
+        return;
+      }
+
+      if (CurrentLevel === 1 && this.TUTORIAL_STEP === 3) {
+        this.tutorialStep(++this.TUTORIAL_STEP);
+      }
+
+      this.activeBalls = this.activeBalls.filter((b) => b !== ball);
+      this.slots[emptySlotIndex] = ball;
+      this.add(ball);
+      ball.setInteractiveState(false);
+
+      this.scene.tweens.add({
+        targets: ball,
+        x: this.slotPositions[emptySlotIndex].x,
+        y: this.slotPositions[emptySlotIndex].y,
+        duration: TWEEN_DURATION,
+        ease: "Cubic.easeOut",
+        onComplete: () => {
+          this.updateCounterText();
+          this.updateColumnVisuals();
+          this.updateSlotInteractivity();
+        },
+      });
     }
 
-    if (isEndGame) {
-      this.sendBallOnFinalPath(ball);
-      this.refreshUI();
-      return;
-    }
-
-    this.placeBallInSlotOrLose(ball);
+    this.updateCounterText();
+    this.updateColumnVisuals();
+    this.updateSlotInteractivity();
   }
 
-  destroyBallWithEffect(ball) {
-    this.activeBalls = this.activeBalls.filter((b) => b !== ball);
-    this.bigStarEmitter.explode(
-      1,
-      ball.getWorldTransformMatrix().tx,
-      ball.getWorldTransformMatrix().ty,
-    );
-    this.particleIndex = 0;
-    this.starsEmitter.explode(
-      12,
-      ball.getWorldTransformMatrix().tx,
-      ball.getWorldTransformMatrix().ty,
-    );
-    ball.destroyAnimation();
-  }
-
-  sendBallOnFinalPath(ball) {
-    this.add(ball);
-    ball.setInteractiveState(false);
-    ball.startPath();
-  }
-
-  placeBallInSlotOrLose(ball) {
-    const emptySlotIndex = this.slots.indexOf(null);
-
-    if (emptySlotIndex === -1) {
-      this.scene.gameOver(false);
-      return;
-    }
-
-    // Tutorial step if needed
-    if (CurrentLevel === 1 && this.TUTORIAL_STEP === 3) {
-      this.tutorialStep(++this.TUTORIAL_STEP);
-    }
-
-    this.activeBalls = this.activeBalls.filter((b) => b !== ball);
-    this.slots[emptySlotIndex] = ball;
-    this.add(ball);
-    ball.setInteractiveState(false);
-
-    this.scene.tweens.add({
-      targets: ball,
-      x: this.slotPositions[emptySlotIndex].x,
-      y: this.slotPositions[emptySlotIndex].y,
-      duration: 300,
-      ease: "Cubic.easeOut",
-      onComplete: () => this.refreshUI(),
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // SLOT & COLUMN VISUALS
-  // ---------------------------------------------------------------------------
   updateSlotInteractivity() {
     const canInteract = this.activeBalls.length < this.activeBallLimit;
-    this.slots.forEach((ball) => {
-      ball?.setInteractiveState(canInteract);
+    this.slots.forEach((slot) => {
+      if (slot) slot.setInteractiveState(canInteract);
     });
   }
 
+  // ------------------------------------------------------------
+  // Column & ball spawning
+  // ------------------------------------------------------------
   refillColumns() {
-    this.columnQueues.forEach((queue, colIndex) => {
+    this.columnQueues.forEach((queue, colIdx) => {
       while (queue.length > 0) {
         const loopId = queue.shift();
         const loopDef = this.loopDefs[loopId];
-        const ball = new YarnBall(
+        const newBall = new YarnBall(
           this.scene,
-          this.columnX[colIndex],
+          this.columnX[colIdx],
           this.spawnYStart + 500,
           loopDef,
         );
-        ball.activate(this.containerGrid, this.path, (b, success) =>
-          this.handleBallReturn(b, success),
+        newBall.activate(this.containerGrid, this.path, (ball, success) =>
+          this.handleBallReturn(ball, success),
         );
-        this.add(ball);
-        this.spawnColumns[colIndex].push(ball);
+        this.add(newBall);
+        this.spawnColumns[colIdx].push(newBall);
       }
     });
 
+    // Delay to allow Phaser to register objects before visual update
     this.scene.time.delayedCall(5, () => this.updateColumnVisuals());
   }
 
   updateColumnVisuals() {
-    const canInteract = this.activeBalls.length < this.activeBallLimit;
+    const canSpawnInteract = this.activeBalls.length < this.activeBallLimit;
 
-    this.spawnColumns.forEach((column, colIndex) => {
-      column.forEach((ball, rowIndex) => {
+    this.spawnColumns.forEach((column, colIdx) => {
+      column.forEach((ball, posInCol) => {
         if (ball.isFlying || ball.isMoving) return;
 
         this.bringToTop(ball);
-        const targetX = this.columnX[colIndex];
-        const targetY = this.spawnYStart + rowIndex * this.verticalSpacing;
+        const targetX = this.columnX[colIdx];
+        const targetY = this.spawnYStart + posInCol * this.verticalSpacing;
 
-        if (Math.abs(ball.x - targetX) < 1 && Math.abs(ball.y - targetY) < 1) {
-          this.setBallInteractivity(ball, rowIndex, canInteract);
+        const isAtTarget =
+          Math.abs(ball.x - targetX) < 1 && Math.abs(ball.y - targetY) < 1;
+
+        if (isAtTarget) {
+          this._setBallInteractivity(ball, posInCol, canSpawnInteract);
         } else {
           this.scene.tweens.killTweensOf(ball);
           ball.setInteractiveState(false);
@@ -570,10 +598,11 @@ class ContainerGame extends Phaser.GameObjects.Container {
             targets: ball,
             x: targetX,
             y: targetY,
-            duration: 400,
+            duration: COLUMN_ANIM_DURATION,
             ease: "Cubic.easeOut",
-            onComplete: () =>
-              this.setBallInteractivity(ball, rowIndex, canInteract),
+            onComplete: () => {
+              this._setBallInteractivity(ball, posInCol, canSpawnInteract);
+            },
           });
         }
       });
@@ -582,19 +611,18 @@ class ContainerGame extends Phaser.GameObjects.Container {
     if (this.tutorialHand) this.bringToTop(this.tutorialHand);
   }
 
-  setBallInteractivity(ball, rowIndex, canInteract) {
+  _setBallInteractivity(ball, positionInColumn, canInteract) {
     if (ball.isMoving) return;
-
     if (this.isPickAnyActive) {
       ball.setInteractiveState(canInteract);
     } else {
-      ball.setInteractiveState(rowIndex === 0 && canInteract);
+      ball.setInteractiveState(positionInColumn === 0 && canInteract);
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // SOUND CONTROL
-  // ---------------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // Sound controls
+  // ------------------------------------------------------------
   pauseYarnSounds() {
     this.activeBalls.forEach((ball) => {
       ball.decountSound?.stop();
@@ -611,12 +639,11 @@ class ContainerGame extends Phaser.GameObjects.Container {
     this.activeBalls.forEach((ball) => ball.string.setVisible(false));
   }
 
-  // ---------------------------------------------------------------------------
-  // MAIN UPDATE LOOP
-  // ---------------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // Main update loop
+  // ------------------------------------------------------------
   update(time, delta) {
     if (this.scene.gamePaused) return;
-
     for (let i = this.activeBalls.length - 1; i >= 0; i--) {
       const ball = this.activeBalls[i];
       if (ball?.active && ball.isMoving) {
@@ -624,17 +651,9 @@ class ContainerGame extends Phaser.GameObjects.Container {
       }
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // UI HELPER
-  // ---------------------------------------------------------------------------
-  refreshUI() {
-    this.updateCounterText();
-    this.updateColumnVisuals();
-    this.updateSlotInteractivity();
-  }
 }
 
+// Register and expose
 src.register("features.gameplay.DEFAULT_BALL_LIMIT", DEFAULT_BALL_LIMIT);
 src.register("features.gameplay.ContainerGame", ContainerGame);
 src.expose({ DEFAULT_BALL_LIMIT, ContainerGame });
