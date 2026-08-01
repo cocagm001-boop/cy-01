@@ -175,7 +175,7 @@ class ScenePreload extends Phaser.Scene {
       "assets/spritesheets/spritesheet.webp",
       "assets/spritesheets/spritesheet.json",
     );
-    this.loadCompactAtlas(
+    this.load.atlas(
       "popup-sprite",
       "assets/spritesheets/popup-sprite.webp",
       "assets/spritesheets/popup-sprite.json",

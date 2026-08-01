@@ -1,11 +1,17 @@
 const POPUP_ATLAS = "popup-sprite";
+
 const BUTTON_TEXT_COLOR = "#ffffff";
 const BUTTON_FONT_SIZE = 34;
+
+const BUTTON_START_Y = -120;
+const BUTTON_VERTICAL_SPACING = 100;
 
 class ContainerSettings extends GameContainer {
   constructor(scene, x = 0, y = 0) {
     super(scene, x, y);
+
     scene.add.existing(this);
+
     this.scene = scene;
     this.initContainer();
   }
@@ -20,19 +26,6 @@ class ContainerSettings extends GameContainer {
       POPUP_ATLAS,
     );
 
-    this.buttonExit = new GameButton(
-      this.scene,
-      173,
-      -237,
-      "close-button-brown",
-      () => this.scene.setSettingsVisibility(false),
-      this,
-      "navigation_back",
-      1.05,
-      { textureKey: POPUP_ATLAS },
-    );
-    this.buttonExit.addIcon("close-button-icon", 0.72, 0, 0, POPUP_ATLAS);
-
     this.settingsTxt = new GameText(
       this.scene,
       0,
@@ -44,35 +37,51 @@ class ContainerSettings extends GameContainer {
       true,
     ).setShadow(2, 3, "#6d3f22", 3);
 
+    this.buttonExit = new GameButton(
+      this.scene,
+      163,
+      -237,
+      "close-button-brown",
+      () => this.scene.setSettingsVisibility(false),
+      this,
+      "navigation_back",
+      1.05,
+      { textureKey: POPUP_ATLAS },
+    );
+
+    const buttonY = (index) => BUTTON_START_Y + index * BUTTON_VERTICAL_SPACING;
+
     this.buttonMusic = this.createPopupButton({
-      y: -125,
+      y: buttonY(0),
       title: "MUSIC",
       icon: this.getMusicIcon(),
       onClick: () => this.toggleMusic(),
     });
 
     this.buttonSound = this.createPopupButton({
-      y: 5,
+      y: buttonY(1),
       title: "SOUND",
       icon: this.getSoundIcon(),
       onClick: () => this.toggleSound(),
     });
 
     this.buttonHome = this.createPopupButton({
-      y: 110,
-      width: 257,
+      y: buttonY(2),
       title: "HOME",
       icon: "setup-home-icon",
       background: "blue-button-257x84",
       pressed: "blue-button-257x84-pressed",
-      iconX: -62,
-      textX: 36,
-      textWidth: 134,
+
+      // Layout adapted for the narrower button.
+      // iconX: -62,
+      textX: 30,
+      textWidth: 125,
+
       onClick: () => this.scene.goHome(),
     });
 
     this.buttonRestart = this.createPopupButton({
-      y: 220,
+      y: buttonY(3),
       title: "RESTART",
       icon: "setup-restart-icon",
       onClick: () => this.scene.restartLevel(),
@@ -97,9 +106,12 @@ class ContainerSettings extends GameContainer {
     onClick,
     background = "green-button-407x131",
     pressed = "green-button-407x131-pressed",
-    iconX = -130,
-    textX = 50,
-    textWidth = 230,
+    iconX = -70,
+    iconY = 0,
+    iconScale = 0.86,
+    textX = 32,
+    textY = -1,
+    textWidth = 220,
   }) {
     const button = new GameButton(
       this.scene,
@@ -110,25 +122,32 @@ class ContainerSettings extends GameContainer {
       this,
       "navigation_up",
       1.03,
-      { textureKey: POPUP_ATLAS, pressedFrame: pressed },
+      {
+        textureKey: POPUP_ATLAS,
+        pressedFrame: pressed,
+      },
     );
 
-    button.addIcon(icon, 0.86, iconX, 0, POPUP_ATLAS);
-    button.addText(
-      title,
-      BUTTON_FONT_SIZE,
-      BUTTON_TEXT_COLOR,
-      textX,
-      -1,
-      true,
-      textWidth / button.background.width,
-    ).setShadow(2, 3, "#366529", 2);
+    button.addIcon(icon, iconScale, iconX, iconY, POPUP_ATLAS);
+
+    button
+      .addText(
+        title,
+        BUTTON_FONT_SIZE,
+        BUTTON_TEXT_COLOR,
+        textX,
+        textY,
+        true,
+        textWidth / button.background.width,
+      )
+      .setShadow(2, 3, "#366529", 2);
 
     return button;
   }
 
   toggleMusic() {
     MusicVolume = MusicVolume > 0 ? 0 : 0.5;
+
     updateMusicVolume();
     GameData.Save();
     this.updateAudioButtons();
@@ -136,6 +155,7 @@ class ContainerSettings extends GameContainer {
 
   toggleSound() {
     SoundVolume = SoundVolume > 0 ? 0 : 0.5;
+
     this.scene.updateSoundVolume();
     GameData.Save();
     this.updateAudioButtons();
@@ -143,6 +163,7 @@ class ContainerSettings extends GameContainer {
 
   updateAudioButtons() {
     this.buttonMusic.icons[0].setTexture(POPUP_ATLAS, this.getMusicIcon());
+
     this.buttonSound.icons[0].setTexture(POPUP_ATLAS, this.getSoundIcon());
   }
 
@@ -161,6 +182,7 @@ class ContainerSettings extends GameContainer {
 }
 
 src.register("features.settings.ContainerSettings", ContainerSettings);
+
 src.expose({ ContainerSettings });
 
 export { ContainerSettings };

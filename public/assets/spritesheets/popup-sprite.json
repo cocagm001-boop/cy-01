@@ -1,650 +1,329 @@
 {
   "frames": {
     "blue-button-257x84-pressed": {
-      "x": 664,
-      "y": 849,
-      "width": 257,
-      "height": 84,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 257,
-      "originalHeight": 84
+      "filename": "blue-button-257x84-pressed",
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 257,
+        "h": 84
+      }
     },
     "blue-button-257x84": {
-      "x": 1161,
-      "y": 993,
-      "width": 257,
-      "height": 84,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 257,
-      "originalHeight": 84
-    },
-    "box-reward-boosterBack": {
-      "x": 924,
-      "y": 674,
-      "width": 96,
-      "height": 101,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 96,
-      "originalHeight": 101
-    },
-    "box-reward-boosterLamp": {
-      "x": 544,
-      "y": 596,
-      "width": 96,
-      "height": 101,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 96,
-      "originalHeight": 101
-    },
-    "box-reward-boosterWand": {
-      "x": 544,
-      "y": 718,
-      "width": 96,
-      "height": 101,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 96,
-      "originalHeight": 101
-    },
-    "brown-button-218x53": {
-      "x": 1512,
-      "y": 399,
-      "width": 218,
-      "height": 53,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 218,
-      "originalHeight": 53
-    },
-    "brown-button-257x84-pressed": {
-      "x": 1420,
-      "y": 993,
-      "width": 257,
-      "height": 84,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 257,
-      "originalHeight": 84
-    },
-    "brown-button-257x84": {
-      "x": 0,
-      "y": 1126,
-      "width": 257,
-      "height": 84,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 257,
-      "originalHeight": 84
-    },
-    "close-button-brown-limited": {
-      "x": 1704,
-      "y": 805,
-      "width": 70,
-      "height": 70,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 70,
-      "originalHeight": 70
+      "filename": "blue-button-257x84",
+      "frame": {
+        "x": 267,
+        "y": 0,
+        "w": 257,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 257,
+        "h": 84
+      }
     },
     "close-button-brown": {
-      "x": 945,
-      "y": 501,
-      "width": 70,
-      "height": 70,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 70,
-      "originalHeight": 70
-    },
-    "close-button-icon": {
-      "x": 1771,
-      "y": 559,
-      "width": 27,
-      "height": 28,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 27,
-      "originalHeight": 28
+      "filename": "close-button-brown",
+      "frame": {
+        "x": 534,
+        "y": 0,
+        "w": 70,
+        "h": 70
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 70,
+        "h": 70
+      },
+      "sourceSize": {
+        "w": 70,
+        "h": 70
+      }
     },
     "complete-level-ad-button-icon": {
-      "x": 1733,
-      "y": 158,
-      "width": 75,
-      "height": 77,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 75,
-      "originalHeight": 77
-    },
-    "double-offer-lock": {
-      "x": 945,
-      "y": 573,
-      "width": 48,
-      "height": 59,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 48,
-      "originalHeight": 59
+      "filename": "complete-level-ad-button-icon",
+      "frame": {
+        "x": 0,
+        "y": 94,
+        "w": 75,
+        "h": 77
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 75,
+        "h": 77
+      },
+      "sourceSize": {
+        "w": 75,
+        "h": 77
+      }
     },
     "green-button-171x69-pressed": {
-      "x": 1639,
-      "y": 604,
-      "width": 171,
-      "height": 69,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 171,
-      "originalHeight": 69
+      "filename": "green-button-171x69-pressed",
+      "frame": {
+        "x": 85,
+        "y": 94,
+        "w": 171,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 171,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 171,
+        "h": 69
+      }
     },
     "green-button-171x69": {
-      "x": 1579,
-      "y": 686,
-      "width": 171,
-      "height": 69,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 171,
-      "originalHeight": 69
-    },
-    "green-button-218x53-pressed": {
-      "x": 1033,
-      "y": 938,
-      "width": 218,
-      "height": 53,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 218,
-      "originalHeight": 53
-    },
-    "green-button-218x53": {
-      "x": 1253,
-      "y": 938,
-      "width": 218,
-      "height": 53,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 218,
-      "originalHeight": 53
-    },
-    "green-button-407x131-pressed": {
-      "x": 1033,
-      "y": 805,
-      "width": 407,
-      "height": 131,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 407,
-      "originalHeight": 131
-    },
-    "green-button-407x131": {
-      "x": 0,
-      "y": 993,
-      "width": 407,
-      "height": 131,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 407,
-      "originalHeight": 131
-    },
-    "green-button-87x87-pressed": {
-      "x": 422,
-      "y": 840,
-      "width": 87,
-      "height": 87,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 87,
-      "originalHeight": 87
-    },
-    "green-button-87x87": {
-      "x": 511,
-      "y": 840,
-      "width": 87,
-      "height": 87,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 87,
-      "originalHeight": 87
-    },
-    "green-language-mark": {
-      "x": 1687,
-      "y": 757,
-      "width": 29,
-      "height": 26,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 29,
-      "originalHeight": 26
-    },
-    "limited-offer-avatar": {
-      "x": 1752,
-      "y": 686,
-      "width": 57,
-      "height": 58,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 57,
-      "originalHeight": 58
-    },
-    "limited-offer-header": {
-      "x": 1033,
-      "y": 0,
-      "width": 780,
-      "height": 156,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 780,
-      "originalHeight": 156
-    },
-    "out-of-move-ad-counter-bg": {
-      "x": 1629,
-      "y": 757,
-      "width": 56,
-      "height": 32,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 56,
-      "originalHeight": 32
-    },
-    "out-of-move-ad-icon": {
-      "x": 1771,
-      "y": 515,
-      "width": 41,
-      "height": 42,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 41,
-      "originalHeight": 42
-    },
-    "out-of-move-band": {
-      "x": 409,
-      "y": 993,
-      "width": 374,
-      "height": 107,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 374,
-      "originalHeight": 107
-    },
-    "out-of-move-offer-bg": {
-      "x": 0,
-      "y": 0,
-      "width": 662,
-      "height": 419,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 662,
-      "originalHeight": 419
-    },
-    "popup-check-box": {
-      "x": 1733,
-      "y": 237,
-      "width": 53,
-      "height": 53,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 53,
-      "originalHeight": 53
-    },
-    "red-button-260x85-pressed": {
-      "x": 1512,
-      "y": 312,
-      "width": 260,
-      "height": 85,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 260,
-      "originalHeight": 85
-    },
-    "red-button-260x85": {
-      "x": 1442,
-      "y": 805,
-      "width": 260,
-      "height": 85,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 260,
-      "originalHeight": 85
-    },
-    "setup-header-line": {
-      "x": 1512,
-      "y": 296,
-      "width": 287,
-      "height": 11,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 287,
-      "originalHeight": 11
+      "filename": "green-button-171x69",
+      "frame": {
+        "x": 266,
+        "y": 94,
+        "w": 171,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 171,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 171,
+        "h": 69
+      }
     },
     "setup-home-icon": {
-      "x": 1571,
-      "y": 938,
-      "width": 43,
-      "height": 40,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 43,
-      "originalHeight": 40
-    },
-    "setup-lang-icon": {
-      "x": 1525,
-      "y": 938,
-      "width": 44,
-      "height": 44,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 44,
-      "originalHeight": 44
-    },
-    "setup-music-icon-off": {
-      "x": 1771,
-      "y": 466,
-      "width": 40,
-      "height": 47,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 40,
-      "originalHeight": 47
-    },
-    "setup-music-icon-on": {
-      "x": 1776,
-      "y": 805,
-      "width": 36,
-      "height": 44,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 36,
-      "originalHeight": 44
+      "filename": "setup-home-icon",
+      "frame": {
+        "x": 447,
+        "y": 94,
+        "w": 43,
+        "h": 40
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 43,
+        "h": 40
+      },
+      "sourceSize": {
+        "w": 43,
+        "h": 40
+      }
     },
     "setup-restart-icon": {
-      "x": 1774,
-      "y": 312,
-      "width": 39,
-      "height": 45,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 39,
-      "originalHeight": 45
+      "filename": "setup-restart-icon",
+      "frame": {
+        "x": 500,
+        "y": 94,
+        "w": 39,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 39,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 39,
+        "h": 45
+      }
     },
     "setup-sound-icon-off": {
-      "x": 1616,
-      "y": 938,
-      "width": 48,
-      "height": 35,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 48,
-      "originalHeight": 35
+      "filename": "setup-sound-icon-off",
+      "frame": {
+        "x": 549,
+        "y": 94,
+        "w": 48,
+        "h": 35
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 35
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 35
+      }
     },
     "setup-sound-icon-on": {
-      "x": 1579,
-      "y": 757,
-      "width": 48,
-      "height": 42,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 48,
-      "originalHeight": 42
-    },
-    "shop-ad-button-icon-gray": {
-      "x": 1732,
-      "y": 399,
-      "width": 50,
-      "height": 49,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 50,
-      "originalHeight": 49
-    },
-    "shop-ad-button-icon": {
-      "x": 1473,
-      "y": 938,
-      "width": 50,
-      "height": 49,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 50,
-      "originalHeight": 49
-    },
-    "shop-ad-img": {
-      "x": 664,
-      "y": 674,
-      "width": 258,
-      "height": 173,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 258,
-      "originalHeight": 173
-    },
-    "shop-badge-bg": {
-      "x": 1639,
-      "y": 466,
-      "width": 130,
-      "height": 136,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 130,
-      "originalHeight": 136
-    },
-    "shop-bunch-coin-0": {
-      "x": 1512,
-      "y": 158,
-      "width": 219,
-      "height": 136,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 219,
-      "originalHeight": 136
-    },
-    "shop-bunch-coin-1": {
-      "x": 422,
-      "y": 421,
-      "width": 230,
-      "height": 173,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 230,
-      "originalHeight": 173
-    },
-    "shop-bunch-coin-2": {
-      "x": 664,
-      "y": 501,
-      "width": 279,
-      "height": 171,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 279,
-      "originalHeight": 171
-    },
-    "shop-close-button-red-pressed": {
-      "x": 422,
-      "y": 596,
-      "width": 120,
-      "height": 120,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 120,
-      "originalHeight": 120
-    },
-    "shop-close-button-red": {
-      "x": 422,
-      "y": 718,
-      "width": 120,
-      "height": 120,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 120,
-      "originalHeight": 120
-    },
-    "shop-free-offer-img": {
-      "x": 1356,
-      "y": 466,
-      "width": 281,
-      "height": 207,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 281,
-      "originalHeight": 207
-    },
-    "shop-popup-header-orange": {
-      "x": 1033,
-      "y": 686,
-      "width": 544,
-      "height": 117,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 544,
-      "originalHeight": 117
-    },
-    "shop-price-coin": {
-      "x": 1784,
-      "y": 399,
-      "width": 27,
-      "height": 29,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 27,
-      "originalHeight": 29
-    },
-    "shop-product-band": {
-      "x": 785,
-      "y": 993,
-      "width": 374,
-      "height": 107,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 374,
-      "originalHeight": 107
-    },
-    "shop-product-bg-367x499": {
-      "x": 664,
-      "y": 0,
-      "width": 367,
-      "height": 499,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 367,
-      "originalHeight": 499
-    },
-    "shop-vertical-divider": {
-      "x": 409,
-      "y": 1102,
-      "width": 800,
-      "height": 9,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 800,
-      "originalHeight": 9
+      "filename": "setup-sound-icon-on",
+      "frame": {
+        "x": 0,
+        "y": 181,
+        "w": 48,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 48,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 48,
+        "h": 42
+      }
     },
     "solt-popup-bg": {
-      "x": 0,
-      "y": 421,
-      "width": 420,
-      "height": 570,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 420,
-      "originalHeight": 570
+      "filename": "solt-popup-bg",
+      "frame": {
+        "x": 58,
+        "y": 181,
+        "w": 420,
+        "h": 570
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 420,
+        "h": 570
+      },
+      "sourceSize": {
+        "w": 420,
+        "h": 570
+      }
     },
-    "solt-popup-wrapper": {
-      "x": 1033,
-      "y": 466,
-      "width": 321,
-      "height": 218,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 321,
-      "originalHeight": 218
+    "green-button-407x131-pressed": {
+      "filename": "green-button-407x131-pressed",
+      "frame": {
+        "x": 0,
+        "y": 761,
+        "w": 257,
+        "h": 83
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 83
+      },
+      "sourceSize": {
+        "w": 257,
+        "h": 83
+      }
     },
-    "wheel-popup-load-icon": {
-      "x": 1774,
-      "y": 359,
-      "width": 35,
-      "height": 35,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 35,
-      "originalHeight": 35
+    "green-button-407x131": {
+      "filename": "green-button-407x131",
+      "frame": {
+        "x": 267,
+        "y": 761,
+        "w": 257,
+        "h": 83
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 257,
+        "h": 83
+      },
+      "sourceSize": {
+        "w": 257,
+        "h": 83
+      }
     },
-    "win-progress-bg": {
-      "x": 1442,
-      "y": 892,
-      "width": 363,
-      "height": 42,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 363,
-      "originalHeight": 42
+    "setup-music-icon-off": {
+      "filename": "setup-music-icon-off",
+      "frame": {
+        "x": 534,
+        "y": 761,
+        "w": 40,
+        "h": 47
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 40,
+        "h": 47
+      },
+      "sourceSize": {
+        "w": 40,
+        "h": 47
+      }
     },
-    "win-progress-line": {
-      "x": 1788,
-      "y": 237,
-      "width": 11,
-      "height": 39,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 11,
-      "originalHeight": 39
-    },
-    "win-progress-value": {
-      "x": 664,
-      "y": 935,
-      "width": 353,
-      "height": 32,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 353,
-      "originalHeight": 32
-    },
-    "yellow-button-257x84-pressed": {
-      "x": 259,
-      "y": 1126,
-      "width": 257,
-      "height": 84,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 257,
-      "originalHeight": 84
-    },
-    "yellow-button-257x84": {
-      "x": 518,
-      "y": 1126,
-      "width": 257,
-      "height": 84,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 257,
-      "originalHeight": 84
-    },
-    "yellow-button-477x152-pressed": {
-      "x": 1033,
-      "y": 158,
-      "width": 477,
-      "height": 152,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 477,
-      "originalHeight": 152
-    },
-    "yellow-button-477x152": {
-      "x": 1033,
-      "y": 312,
-      "width": 477,
-      "height": 152,
-      "offsetX": 0,
-      "offsetY": 0,
-      "originalWidth": 477,
-      "originalHeight": 152
+    "setup-music-icon-on": {
+      "filename": "setup-music-icon-on",
+      "frame": {
+        "x": 0,
+        "y": 854,
+        "w": 36,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 36,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 36,
+        "h": 44
+      }
     }
   },
   "meta": {
-    "format": 0,
-    "image": "popup-sprite.webp",
-    "scale": 1,
-    "size": { "w": 1813, "h": 1210 }
+    "app": "{http://spritepacker.app/}",
+    "version": "SpritePacker v.1.0.0",
+    "image": "popup-sprite.png",
+    "size": {
+      "w": 618,
+      "h": 898
+    },
+    "scale": 1
   }
 }
