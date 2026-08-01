@@ -17,15 +17,16 @@ class ContainerTopUI extends GameContainer {
 
   initContainer() {
     this.initSettingsButton();
+    this.initBalanceUI();
     this.initLevelUI();
-    this.add([this.buttonSettings, this.containerLevelUI]);
+    this.add([this.buttonSettings, this.buttonCoins, this.containerLevelUI]);
   }
 
   initSettingsButton() {
     this.buttonSettings = new GameButton(
       this.scene,
       0,
-      50,
+      0,
       "settings_btn",
       () => {
         this.scene.setSettingsVisibility(true);
@@ -34,13 +35,11 @@ class ContainerTopUI extends GameContainer {
     );
   }
 
-  initLevelUI() {
-    this.containerLevelUI = this.scene.add.container(0, 65);
-
+  initBalanceUI() {
     this.buttonCoins = new GameButton(
       this.scene,
       0,
-      -23,
+      0,
       "game-hud-header-label-wrap",
       () => this.scene.setShopVisibility(true),
       this,
@@ -52,31 +51,43 @@ class ContainerTopUI extends GameContainer {
       Coins,
       38,
       "#2a2a5f",
-      25,
-      -4,
+      -20,
+      2,
       false,
       0.62,
     );
     this.iconCoins = this.buttonCoins.addIcon(
       "game-hud-coin-icon",
       0.5,
-      -54,
-      -3,
+      54,
+      0,
       "game-hud-sprite",
     );
     this.buttonCoins.addIcon(
       "game-hud-coin-button",
-      0.62,
-      72,
-      -2,
+      0.4,
+      66,
+      10,
       "game-hud-sprite",
     );
+    this.buttonCoins.addIcon(
+      "game-scene-header-coins-plus",
+      0.4,
+      66,
+      10,
+      "buttons-sprite",
+    );
+  }
 
-    this.windowLevelNumber = new GameImage(this.scene, 0, 24, "lvl_bar");
+  initLevelUI() {
+    this.containerLevelUI = this.scene.add.container(0, 0);
+
+    // Adjusted local Y positions to 0 and -2 since it's now visually higher
+    this.windowLevelNumber = new GameImage(this.scene, 0, 0, "lvl_bar");
     this.textLevelNumber = new GameText(
       this.scene,
       0,
-      22,
+      -2,
       "LEVEL 1",
       190,
       26,
@@ -84,11 +95,7 @@ class ContainerTopUI extends GameContainer {
       false,
     );
 
-    this.containerLevelUI.add([
-      this.buttonCoins,
-      this.windowLevelNumber,
-      this.textLevelNumber,
-    ]);
+    this.containerLevelUI.add([this.windowLevelNumber, this.textLevelNumber]);
   }
 
   updateLevelNumber() {
@@ -120,17 +127,19 @@ class ContainerTopUI extends GameContainer {
   resize(dimensions) {
     const scale = Math.min(dimensions.width / ContainerTopUI.BASE_WIDTH, 1);
     const offset = ContainerTopUI.BUTTON_OFFSET * scale;
-    const levelOffset = ContainerTopUI.LEVEL_UI_OFFSET * scale;
 
-    // Settings button
+    // Settings button on the LEFT
     this.buttonSettings.setBaseScale(scale);
-    this.buttonSettings.setPosition(dimensions.width / 2 - offset, offset);
+    this.buttonSettings.setPosition(-dimensions.width / 2 + offset, offset);
 
-    // Level UI container
+    // Balance (Coins) on the RIGHT
+    this.buttonCoins.setBaseScale(scale);
+    this.buttonCoins.setPosition(dimensions.width / 2 - offset - 50, offset);
+
+    // Level UI in the CENTER, moved up in place of the old balance
     this.containerLevelUI.setScale(scale);
-    this.containerLevelUI.setPosition(0, levelOffset);
+    this.containerLevelUI.setPosition(0, offset);
   }
-
 }
 
 src.register("features.hud.ContainerTopUI", ContainerTopUI);

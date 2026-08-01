@@ -1,1 +1,64 @@
-{"frames":{"game-scene-header-coins-button-pressed":{"x":0,"y":196,"width":37,"height":38,"offsetX":0,"offsetY":0,"originalWidth":37,"originalHeight":38},"game-scene-header-coins-button":{"x":39,"y":196,"width":37,"height":38,"offsetX":0,"offsetY":0,"originalWidth":37,"originalHeight":38},"game-scene-header-coins-plus":{"x":78,"y":196,"width":27,"height":29,"offsetX":0,"offsetY":0,"originalWidth":27,"originalHeight":29},"green-button-257x84-pressed":{"x":236,"y":0,"width":257,"height":84,"offsetX":0,"offsetY":0,"originalWidth":257,"originalHeight":84},"green-button-257x84":{"x":236,"y":86,"width":257,"height":84,"offsetX":0,"offsetY":0,"originalWidth":257,"originalHeight":84},"home-hud-play-button-pressed":{"x":0,"y":0,"width":234,"height":96,"offsetX":0,"offsetY":0,"originalWidth":234,"originalHeight":96},"home-hud-play-button":{"x":0,"y":98,"width":234,"height":96,"offsetX":0,"offsetY":0,"originalWidth":234,"originalHeight":96}},"meta":{"format":0,"image":"buttons-sprite.webp","scale":1,"size":{"w":493,"h":234}}}
+{
+  "frames": {
+    "game-scene-header-coins-button-pressed": {
+      "frame": { "x": 0, "y": 196, "w": 37, "h": 38 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 37, "h": 38 },
+      "sourceSize": { "w": 37, "h": 38 }
+    },
+    "game-scene-header-coins-button": {
+      "frame": { "x": 39, "y": 196, "w": 37, "h": 38 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 37, "h": 38 },
+      "sourceSize": { "w": 37, "h": 38 }
+    },
+    "game-scene-header-coins-plus": {
+      "frame": { "x": 78, "y": 196, "w": 27, "h": 29 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 27, "h": 29 },
+      "sourceSize": { "w": 27, "h": 29 }
+    },
+    "green-button-257x84-pressed": {
+      "frame": { "x": 236, "y": 0, "w": 257, "h": 84 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 257, "h": 84 },
+      "sourceSize": { "w": 257, "h": 84 }
+    },
+    "green-button-257x84": {
+      "frame": { "x": 236, "y": 86, "w": 257, "h": 84 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 257, "h": 84 },
+      "sourceSize": { "w": 257, "h": 84 }
+    },
+    "home-hud-play-button-pressed": {
+      "frame": { "x": 0, "y": 0, "w": 234, "h": 96 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 234, "h": 96 },
+      "sourceSize": { "w": 234, "h": 96 }
+    },
+    "home-hud-play-button": {
+      "frame": { "x": 0, "y": 98, "w": 234, "h": 96 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 234, "h": 96 },
+      "sourceSize": { "w": 234, "h": 96 }
+    }
+  },
+  "meta": {
+    "app": "https://www.codeandweb.com/texturepacker",
+    "version": "1.0",
+    "image": "buttons-sprite.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 493,
+      "h": 234
+    },
+    "scale": "1"
+  }
+}

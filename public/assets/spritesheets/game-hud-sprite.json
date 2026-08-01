@@ -1,1 +1,239 @@
-{"frames":{"booster-back-icon-disabled":{"x":82,"y":609,"width":84,"height":73,"offsetX":0,"offsetY":0,"originalWidth":84,"originalHeight":73},"booster-back-icon":{"x":168,"y":609,"width":84,"height":73,"offsetX":0,"offsetY":0,"originalWidth":84,"originalHeight":73},"booster-lamp-icon-disabled":{"x":772,"y":0,"width":59,"height":84,"offsetX":0,"offsetY":0,"originalWidth":59,"originalHeight":84},"booster-lamp-icon":{"x":772,"y":86,"width":59,"height":84,"offsetX":0,"offsetY":0,"originalWidth":59,"originalHeight":84},"booster-wand-icon-disabled":{"x":97,"y":513,"width":87,"height":85,"offsetX":0,"offsetY":0,"originalWidth":87,"originalHeight":85},"booster-wand-icon":{"x":186,"y":513,"width":87,"height":85,"offsetX":0,"offsetY":0,"originalWidth":87,"originalHeight":85},"bottom-slot-bg":{"x":156,"y":91,"width":152,"height":208,"offsetX":0,"offsetY":0,"originalWidth":152,"originalHeight":208},"card-cover":{"x":310,"y":91,"width":152,"height":208,"offsetX":0,"offsetY":0,"originalWidth":152,"originalHeight":208},"card-stack-arrow":{"x":772,"y":448,"width":45,"height":49,"offsetX":0,"offsetY":0,"originalWidth":45,"originalHeight":49},"card-stack-bg":{"x":464,"y":0,"width":152,"height":208,"offsetX":0,"offsetY":0,"originalWidth":152,"originalHeight":208},"game-hud-booster-ad-bg":{"x":772,"y":172,"width":56,"height":56,"offsetX":0,"offsetY":0,"originalWidth":56,"originalHeight":56},"game-hud-booster-ad-icon":{"x":772,"y":230,"width":56,"height":56,"offsetX":0,"offsetY":0,"originalWidth":56,"originalHeight":56},"game-hud-booster-amount-bg":{"x":772,"y":288,"width":56,"height":56,"offsetX":0,"offsetY":0,"originalWidth":56,"originalHeight":56},"game-hud-booster-button-pressed":{"x":618,"y":210,"width":141,"height":148,"offsetX":0,"offsetY":0,"originalWidth":141,"originalHeight":148},"game-hud-booster-button":{"x":618,"y":360,"width":141,"height":148,"offsetX":0,"offsetY":0,"originalWidth":141,"originalHeight":148},"game-hud-booster-offer-bg":{"x":483,"y":513,"width":74,"height":33,"offsetX":0,"offsetY":0,"originalWidth":74,"originalHeight":33},"game-hud-coin-button-pressed":{"x":772,"y":346,"width":47,"height":49,"offsetX":0,"offsetY":0,"originalWidth":47,"originalHeight":49},"game-hud-coin-button":{"x":772,"y":397,"width":47,"height":49,"offsetX":0,"offsetY":0,"originalWidth":47,"originalHeight":49},"game-hud-coin-icon-80x87":{"x":0,"y":609,"width":80,"height":87,"offsetX":0,"offsetY":0,"originalWidth":80,"originalHeight":87},"game-hud-coin-icon":{"x":254,"y":609,"width":61,"height":67,"offsetX":0,"offsetY":0,"originalWidth":61,"originalHeight":67},"game-hud-header-label-wrap":{"x":275,"y":513,"width":144,"height":45,"offsetX":0,"offsetY":0,"originalWidth":144,"originalHeight":45},"game-hud-setup-button":{"x":421,"y":513,"width":60,"height":45,"offsetX":0,"offsetY":0,"originalWidth":60,"originalHeight":45},"move-counter-bg":{"x":0,"y":91,"width":154,"height":210,"offsetX":0,"offsetY":0,"originalWidth":154,"originalHeight":210},"payment-notify-icon":{"x":0,"y":513,"width":95,"height":94,"offsetX":0,"offsetY":0,"originalWidth":95,"originalHeight":94},"stack-card-counter-bg":{"x":772,"y":499,"width":29,"height":27,"offsetX":0,"offsetY":0,"originalWidth":29,"originalHeight":27},"theme-card-bg-under-open":{"x":0,"y":303,"width":152,"height":208,"offsetX":0,"offsetY":0,"originalWidth":152,"originalHeight":208},"theme-card-bg":{"x":154,"y":303,"width":152,"height":208,"offsetX":0,"offsetY":0,"originalWidth":152,"originalHeight":208},"theme-label-bg":{"x":464,"y":210,"width":120,"height":84,"offsetX":0,"offsetY":0,"originalWidth":120,"originalHeight":84},"top-slot-bg":{"x":308,"y":303,"width":152,"height":208,"offsetX":0,"offsetY":0,"originalWidth":152,"originalHeight":208},"tutorial-message-bg":{"x":0,"y":0,"width":462,"height":89,"offsetX":0,"offsetY":0,"originalWidth":462,"originalHeight":89},"usual-card-bg-under-open":{"x":462,"y":303,"width":152,"height":208,"offsetX":0,"offsetY":0,"originalWidth":152,"originalHeight":208},"usual-card-bg":{"x":618,"y":0,"width":152,"height":208,"offsetX":0,"offsetY":0,"originalWidth":152,"originalHeight":208}},"meta":{"format":0,"image":"game-hud-sprite.webp","scale":1,"size":{"w":831,"h":696}}}
+{
+  "frames": {
+    "booster-back-icon-disabled": {
+      "frame": { "x": 82, "y": 609, "w": 84, "h": 73 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 84, "h": 73 },
+      "sourceSize": { "w": 84, "h": 73 }
+    },
+    "booster-back-icon": {
+      "frame": { "x": 168, "y": 609, "w": 84, "h": 73 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 84, "h": 73 },
+      "sourceSize": { "w": 84, "h": 73 }
+    },
+    "booster-lamp-icon-disabled": {
+      "frame": { "x": 772, "y": 0, "w": 59, "h": 84 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 59, "h": 84 },
+      "sourceSize": { "w": 59, "h": 84 }
+    },
+    "booster-lamp-icon": {
+      "frame": { "x": 772, "y": 86, "w": 59, "h": 84 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 59, "h": 84 },
+      "sourceSize": { "w": 59, "h": 84 }
+    },
+    "booster-wand-icon-disabled": {
+      "frame": { "x": 97, "y": 513, "w": 87, "h": 85 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 87, "h": 85 },
+      "sourceSize": { "w": 87, "h": 85 }
+    },
+    "booster-wand-icon": {
+      "frame": { "x": 186, "y": 513, "w": 87, "h": 85 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 87, "h": 85 },
+      "sourceSize": { "w": 87, "h": 85 }
+    },
+    "bottom-slot-bg": {
+      "frame": { "x": 156, "y": 91, "w": 152, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 152, "h": 208 },
+      "sourceSize": { "w": 152, "h": 208 }
+    },
+    "card-cover": {
+      "frame": { "x": 310, "y": 91, "w": 152, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 152, "h": 208 },
+      "sourceSize": { "w": 152, "h": 208 }
+    },
+    "card-stack-arrow": {
+      "frame": { "x": 772, "y": 448, "w": 45, "h": 49 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 45, "h": 49 },
+      "sourceSize": { "w": 45, "h": 49 }
+    },
+    "card-stack-bg": {
+      "frame": { "x": 464, "y": 0, "w": 152, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 152, "h": 208 },
+      "sourceSize": { "w": 152, "h": 208 }
+    },
+    "game-hud-booster-ad-bg": {
+      "frame": { "x": 772, "y": 172, "w": 56, "h": 56 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 56, "h": 56 },
+      "sourceSize": { "w": 56, "h": 56 }
+    },
+    "game-hud-booster-ad-icon": {
+      "frame": { "x": 772, "y": 230, "w": 56, "h": 56 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 56, "h": 56 },
+      "sourceSize": { "w": 56, "h": 56 }
+    },
+    "game-hud-booster-amount-bg": {
+      "frame": { "x": 772, "y": 288, "w": 56, "h": 56 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 56, "h": 56 },
+      "sourceSize": { "w": 56, "h": 56 }
+    },
+    "game-hud-booster-button-pressed": {
+      "frame": { "x": 618, "y": 210, "w": 141, "h": 148 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 141, "h": 148 },
+      "sourceSize": { "w": 141, "h": 148 }
+    },
+    "game-hud-booster-button": {
+      "frame": { "x": 618, "y": 360, "w": 141, "h": 148 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 141, "h": 148 },
+      "sourceSize": { "w": 141, "h": 148 }
+    },
+    "game-hud-booster-offer-bg": {
+      "frame": { "x": 483, "y": 513, "w": 74, "h": 33 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 74, "h": 33 },
+      "sourceSize": { "w": 74, "h": 33 }
+    },
+    "game-hud-coin-button-pressed": {
+      "frame": { "x": 772, "y": 346, "w": 47, "h": 49 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 47, "h": 49 },
+      "sourceSize": { "w": 47, "h": 49 }
+    },
+    "game-hud-coin-button": {
+      "frame": { "x": 772, "y": 397, "w": 47, "h": 49 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 47, "h": 49 },
+      "sourceSize": { "w": 47, "h": 49 }
+    },
+    "game-hud-coin-icon-80x87": {
+      "frame": { "x": 0, "y": 609, "w": 80, "h": 87 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 80, "h": 87 },
+      "sourceSize": { "w": 80, "h": 87 }
+    },
+    "game-hud-coin-icon": {
+      "frame": { "x": 254, "y": 609, "w": 61, "h": 67 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 61, "h": 67 },
+      "sourceSize": { "w": 61, "h": 67 }
+    },
+    "game-hud-header-label-wrap": {
+      "frame": { "x": 275, "y": 513, "w": 144, "h": 45 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 144, "h": 45 },
+      "sourceSize": { "w": 144, "h": 45 }
+    },
+    "game-hud-setup-button": {
+      "frame": { "x": 421, "y": 513, "w": 60, "h": 45 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 60, "h": 45 },
+      "sourceSize": { "w": 60, "h": 45 }
+    },
+    "move-counter-bg": {
+      "frame": { "x": 0, "y": 91, "w": 154, "h": 210 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 154, "h": 210 },
+      "sourceSize": { "w": 154, "h": 210 }
+    },
+    "payment-notify-icon": {
+      "frame": { "x": 0, "y": 513, "w": 95, "h": 94 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 95, "h": 94 },
+      "sourceSize": { "w": 95, "h": 94 }
+    },
+    "stack-card-counter-bg": {
+      "frame": { "x": 772, "y": 499, "w": 29, "h": 27 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 29, "h": 27 },
+      "sourceSize": { "w": 29, "h": 27 }
+    },
+    "theme-card-bg-under-open": {
+      "frame": { "x": 0, "y": 303, "w": 152, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 152, "h": 208 },
+      "sourceSize": { "w": 152, "h": 208 }
+    },
+    "theme-card-bg": {
+      "frame": { "x": 154, "y": 303, "w": 152, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 152, "h": 208 },
+      "sourceSize": { "w": 152, "h": 208 }
+    },
+    "theme-label-bg": {
+      "frame": { "x": 464, "y": 210, "w": 120, "h": 84 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 120, "h": 84 },
+      "sourceSize": { "w": 120, "h": 84 }
+    },
+    "top-slot-bg": {
+      "frame": { "x": 308, "y": 303, "w": 152, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 152, "h": 208 },
+      "sourceSize": { "w": 152, "h": 208 }
+    },
+    "tutorial-message-bg": {
+      "frame": { "x": 0, "y": 0, "w": 462, "h": 89 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 462, "h": 89 },
+      "sourceSize": { "w": 462, "h": 89 }
+    },
+    "usual-card-bg-under-open": {
+      "frame": { "x": 462, "y": 303, "w": 152, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 152, "h": 208 },
+      "sourceSize": { "w": 152, "h": 208 }
+    },
+    "usual-card-bg": {
+      "frame": { "x": 618, "y": 0, "w": 152, "h": 208 },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 152, "h": 208 },
+      "sourceSize": { "w": 152, "h": 208 }
+    }
+  },
+  "meta": {
+    "app": "https://www.codeandweb.com/texturepacker",
+    "version": "1.0",
+    "image": "game-hud-sprite.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 831,
+      "h": 696
+    },
+    "scale": "1"
+  }
+}

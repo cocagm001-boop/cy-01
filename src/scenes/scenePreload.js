@@ -177,15 +177,15 @@ class ScenePreload extends Phaser.Scene {
     );
     this.load.atlas(
       "popup-sprite",
-      "assets/spritesheets/popup-sprite.webp",
+      "assets/spritesheets/popup-sprite.png",
       "assets/spritesheets/popup-sprite.json",
     );
-    this.loadCompactAtlas(
+    this.load.atlas(
       "game-hud-sprite",
       "assets/spritesheets/game-hud-sprite.webp",
       "assets/spritesheets/game-hud-sprite.json",
     );
-    this.loadCompactAtlas(
+    this.load.atlas(
       "buttons-sprite",
       "assets/spritesheets/buttons-sprite.webp",
       "assets/spritesheets/buttons-sprite.json",
@@ -239,9 +239,8 @@ class ScenePreload extends Phaser.Scene {
     this.load.on(
       "complete",
       () => {
-        this.addCompactAtlasFrames("popup-sprite");
-        this.addCompactAtlasFrames("game-hud-sprite");
-        this.addCompactAtlasFrames("buttons-sprite");
+        // this.addCompactAtlasFrames("popup-sprite");
+        // this.addCompactAtlasFrames("game-hud-sprite");
         languages = new Languages(this.game);
         loadLanguageSettings();
         GameData.Load();
