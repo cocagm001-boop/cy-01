@@ -13,6 +13,15 @@ const BIG_STAR_EXPLODE_COUNT = 1;
 const TUTORIAL_HAND_SCALE = 0.6;
 const TUTORIAL_FRAME_RATE = 2;
 const COUNTER_TEXT_X = -250;
+const CONVEYOR_ARROW_ATLAS = "popup-sprite";
+const CONVEYOR_ARROW_FRAME = "path_arrow";
+const CONVEYOR_ARROW_SPACING = 150;
+const CONVEYOR_ARROW_SPEED = 95;
+const CONVEYOR_ARROW_FADE_DISTANCE = 70;
+const CONVEYOR_ARROW_SCALE = 0.72;
+const CONVEYOR_ARROW_ROTATION_OFFSET = Math.PI / 2;
+const CONVEYOR_CORNER_RADIUS = 75;
+const CONVEYOR_CORNER_STEPS = 15;
 
 class ContainerGame extends Phaser.GameObjects.Container {
   /**
@@ -42,6 +51,11 @@ class ContainerGame extends Phaser.GameObjects.Container {
     this.isPickAnyActive = false;
     this.slotCount = 0;
     this.slots = [];
+    this.conveyorArrows = [];
+    this.conveyorArrowSegments = [];
+    this.conveyorArrowDistance = 0;
+    this.conveyorArrowPathLength = 0;
+    this.conveyorArrowSpacing = CONVEYOR_ARROW_SPACING;
 
     // Particle effects
     this._setupParticles(scene);
@@ -279,6 +293,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
 
     this.activeBalls = [];
     if (this.containerGrid) this.containerGrid.destroy();
+    this.destroyConveyorArrows();
 
     // Setup new level
     this.slotCount = levelData.queue.temporary_containers || 5;
@@ -309,6 +324,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
     this.add(this.containerGrid);
 
     this.setupCoordinates(levelData);
+    this.createConveyorArrows();
     this.drawSlotVisuals();
     this.updateCounterText();
     this.refillColumns();
@@ -353,6 +369,248 @@ class ContainerGame extends Phaser.GameObjects.Container {
       false,
     );
     this.add(this.counterText);
+  }
+
+  // ------------------------------------------------------------
+  // Conveyor path arrows
+  // ------------------------------------------------------------
+  createConveyorArrows() {
+    this.destroyConveyorArrows();
+
+    if (!this.scene || !this.path?.length) return;
+
+    // 1. Generate a smooth path with rounded corners
+    const smoothPath = this.getRoundedPath(this.path, CONVEYOR_CORNER_RADIUS);
+
+    // 2. Feed the new smoothed path into the segment builder
+    this.conveyorArrowSegments = this.buildConveyorArrowSegments(smoothPath);
+    this.conveyorArrowPathLength = this.conveyorArrowSegments.reduce(
+      (sum, segment) => sum + segment.length,
+      0,
+    );
+
+    if (this.conveyorArrowPathLength <= 0) return;
+
+    const arrowCount = Math.max(
+      4,
+      Math.floor(this.conveyorArrowPathLength / CONVEYOR_ARROW_SPACING),
+    );
+    this.conveyorArrowSpacing = this.conveyorArrowPathLength / arrowCount;
+    this.conveyorArrowDistance = 0;
+
+    this.conveyorArrowContainer = new Phaser.GameObjects.Container(
+      this.scene,
+      0,
+      0,
+    );
+    this.conveyorArrowContainer.exclusive = false;
+    this.add(this.conveyorArrowContainer);
+
+    for (let i = 0; i < arrowCount; i++) {
+      const arrow = new Phaser.GameObjects.Image(
+        this.scene,
+        0,
+        0,
+        CONVEYOR_ARROW_ATLAS,
+        CONVEYOR_ARROW_FRAME,
+      )
+        .setScale(CONVEYOR_ARROW_SCALE)
+        .setAlpha(0)
+        .setVisible(false);
+      arrow.baseDistance = i * this.conveyorArrowSpacing;
+      this.conveyorArrowContainer.add(arrow);
+      this.conveyorArrows.push(arrow);
+    }
+
+    this.updateConveyorArrows(0);
+  }
+
+  // ------------------------------------------------------------
+  // Path Smoothing Helper
+  // ------------------------------------------------------------
+  getRoundedPath(points, radius) {
+    if (!points || points.length < 3) return points;
+
+    const result = [];
+    result.push(points[0]);
+
+    for (let i = 1; i < points.length - 1; i++) {
+      const prev = points[i - 1];
+      const curr = points[i];
+      const next = points[i + 1];
+
+      // Vectors from current point to previous and next points
+      const dx1 = prev.x - curr.x;
+      const dy1 = prev.y - curr.y;
+      const len1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
+
+      const dx2 = next.x - curr.x;
+      const dy2 = next.y - curr.y;
+      const len2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+
+      // Failsafe for overlapping points
+      if (len1 === 0 || len2 === 0) {
+        result.push(curr);
+        continue;
+      }
+
+      const nx1 = dx1 / len1;
+      const ny1 = dy1 / len1;
+      const nx2 = dx2 / len2;
+      const ny2 = dy2 / len2;
+
+      // Ensure the radius doesn't exceed half the length of the shortest segment
+      const actualRadius = Math.min(radius, len1 / 2, len2 / 2);
+
+      // Calculate control points for the curve
+      const startCurve = {
+        x: curr.x + nx1 * actualRadius,
+        y: curr.y + ny1 * actualRadius,
+      };
+      const endCurve = {
+        x: curr.x + nx2 * actualRadius,
+        y: curr.y + ny2 * actualRadius,
+      };
+
+      // Quadratic Bezier interpolation for a smooth rounded corner
+      for (let j = 0; j <= CONVEYOR_CORNER_STEPS; j++) {
+        const t = j / CONVEYOR_CORNER_STEPS;
+        const u = 1 - t;
+
+        const x =
+          u * u * startCurve.x + 2 * u * t * curr.x + t * t * endCurve.x;
+        const y =
+          u * u * startCurve.y + 2 * u * t * curr.y + t * t * endCurve.y;
+
+        result.push({ x, y });
+      }
+    }
+
+    result.push(points[points.length - 1]);
+    return result;
+  }
+
+  buildConveyorArrowSegments(path) {
+    if (!path || path.length < 2) return [];
+
+    const segments = [];
+    for (let i = 0; i < path.length - 1; i++) {
+      const start = path[i];
+      const end = path[i + 1];
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const length = Math.sqrt(dx * dx + dy * dy);
+
+      if (length <= 0) continue;
+
+      segments.push({
+        start,
+        end,
+        length,
+        rotation: Math.atan2(dy, dx) + CONVEYOR_ARROW_ROTATION_OFFSET,
+      });
+    }
+
+    return segments;
+  }
+
+  updateConveyorArrows(delta) {
+    if (
+      !this.conveyorArrowContainer?.scene ||
+      !this.conveyorArrows.length ||
+      this.conveyorArrowPathLength <= 0
+    ) {
+      return;
+    }
+
+    this.conveyorArrowDistance =
+      (this.conveyorArrowDistance + (CONVEYOR_ARROW_SPEED * delta) / 1000) %
+      this.conveyorArrowPathLength;
+
+    this.conveyorArrows.forEach((arrow) => {
+      if (!arrow?.scene) return;
+
+      const distance =
+        (this.conveyorArrowDistance + arrow.baseDistance) %
+        this.conveyorArrowPathLength;
+      const pathData = this.getConveyorArrowPathPoint(distance);
+
+      if (!pathData) {
+        arrow.setVisible(false);
+        return;
+      }
+
+      const alpha = Phaser.Math.Clamp(
+        Math.min(
+          distance / CONVEYOR_ARROW_FADE_DISTANCE,
+          (this.conveyorArrowPathLength - distance) /
+            CONVEYOR_ARROW_FADE_DISTANCE,
+        ),
+        0,
+        0.2,
+      );
+
+      arrow
+        .setPosition(pathData.x, pathData.y)
+        .setRotation(pathData.rotation)
+        .setAlpha(alpha)
+        .setVisible(alpha > 0);
+    });
+  }
+
+  getConveyorArrowPathPoint(distance) {
+    let remainingDistance = distance;
+
+    for (let i = 0; i < this.conveyorArrowSegments.length; i++) {
+      const segment = this.conveyorArrowSegments[i];
+      const isLastSegment = i === this.conveyorArrowSegments.length - 1;
+      if (remainingDistance <= segment.length || isLastSegment) {
+        const progress = Phaser.Math.Clamp(
+          remainingDistance / segment.length,
+          0,
+          1,
+        );
+
+        return {
+          x: Phaser.Math.Linear(segment.start.x, segment.end.x, progress),
+          y: Phaser.Math.Linear(segment.start.y, segment.end.y, progress),
+          rotation: segment.rotation,
+        };
+      }
+
+      remainingDistance -= segment.length;
+    }
+
+    return null;
+  }
+
+  destroyConveyorArrows() {
+    const arrowContainer = this.conveyorArrowContainer;
+    const arrows = this.conveyorArrows;
+
+    this.conveyorArrowContainer = null;
+    this.conveyorArrows = [];
+
+    arrows.forEach((arrow) => {
+      if (!arrow?.scene) return;
+
+      this.scene?.tweens?.killTweensOf(arrow);
+      arrow.destroy();
+    });
+
+    if (arrowContainer?.scene) {
+      if (arrowContainer.parentContainer) {
+        arrowContainer.parentContainer.remove(arrowContainer, false);
+      }
+
+      arrowContainer.removeAll(false);
+      arrowContainer.destroy(false);
+    }
+
+    this.conveyorArrowSegments = [];
+    this.conveyorArrowDistance = 0;
+    this.conveyorArrowPathLength = 0;
+    this.conveyorArrowSpacing = CONVEYOR_ARROW_SPACING;
   }
 
   drawSlotVisuals() {
@@ -644,12 +902,20 @@ class ContainerGame extends Phaser.GameObjects.Container {
   // ------------------------------------------------------------
   update(time, delta) {
     if (this.scene.gamePaused) return;
+    this.updateConveyorArrows(delta);
+
     for (let i = this.activeBalls.length - 1; i >= 0; i--) {
       const ball = this.activeBalls[i];
       if (ball?.active && ball.isMoving) {
         ball.update(delta);
       }
     }
+  }
+
+  destroy(fromScene) {
+    this.scene?.events?.off("update", this.update, this);
+    this.destroyConveyorArrows();
+    super.destroy(fromScene);
   }
 }
 
