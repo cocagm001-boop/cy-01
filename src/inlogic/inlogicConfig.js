@@ -46,11 +46,11 @@ const rewAdsConfig = {
   cooldown: 0,
 };
 
-const adsenseConfig = {
-  channelId: null,
-  placeholderAds: false,
-  automaticListeners: true,
-};
+// const adsenseConfig = {
+//   channelId: null,
+//   placeholderAds: false,
+//   automaticListeners: true,
+// };
 
 const eventsConfig = {
   customId: null,
@@ -135,7 +135,7 @@ src.register("inlogic.config", {
   adsConfig,
   gameConfig,
   rewAdsConfig,
-  adsenseConfig,
+  // adsenseConfig,
   eventsConfig,
   getUrlParams,
   urlParams,
@@ -147,7 +147,7 @@ src.expose({
   adsConfig,
   gameConfig,
   rewAdsConfig,
-  adsenseConfig,
+  // adsenseConfig,
   eventsConfig,
   getUrlParams,
   urlParams,
@@ -159,7 +159,7 @@ export {
   adsConfig,
   gameConfig,
   rewAdsConfig,
-  adsenseConfig,
+  // adsenseConfig,
   eventsConfig,
   getUrlParams,
   urlParams,

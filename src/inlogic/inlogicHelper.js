@@ -115,21 +115,10 @@ class InlogicHelper {
     this.onGameInitializedListeners.forEach((listener) =>
       listener.call(window),
     );
-
-    if (this.isFirstStart()) {
-      inlHelper.eventsManager.trackEvent(
-        inlHelper.eventsManager.events.FIRST_LOADING_STARTED,
-      );
-    }
   }
 
   onGameLoaded() {
     inlogicLog("Game loaded!");
-    if (this.isFirstStart()) {
-      inlHelper.eventsManager.trackEvent(
-        inlHelper.eventsManager.events.FIRST_LOADING_COMPLETED,
-      );
-    }
     this.onGameLoadedListeners.forEach((listener) => listener.call(window));
   }
 

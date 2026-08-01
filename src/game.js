@@ -82,20 +82,10 @@ window.addEventListener("contextmenu", (a) => {
 window.onscroll = () => {
   window.scrollTo(0, 0);
 };
-const getGameUrlParameterByName = (a, b = window.location.href) => {
-  a = a.replace(/[\[\]]/g, "\\$&");
-  return (a = new RegExp("[?&]" + a + "(=([^&#]*)|&|#|$)").exec(b))
-    ? a[2]
-      ? decodeURIComponent(a[2].replace(/\+/g, " "))
-      : ""
-    : null;
-};
-const gameDistributionID = "85f93a07837245258c0b08d0003e169e";
-adsenseConfig.channelId = "9680668604";
+
 adsConfig.firstAdDelay = 3e4;
 adsConfig.cooldownTimer = 9e4;
 adsConfig.test = !1;
-adsenseConfig.placeholderAds = !1;
 rewAdsConfig.test = inlHelper.rewardAds.test = !1;
 inlHelper.ads.setTriggerPointsEnabled(!0);
 inlHelper.ads.setEnabled(!0);
@@ -108,16 +98,11 @@ inlHelper.game.onGameLoadedListeners.push(() =>
 );
 inlHelper.game.onEnteredGameListeners.push(() => {});
 inlHelper.rewardAds.setActive(!0);
-eventsConfig.local = document.referrer.includes("www.game-club24.com");
-inlHelper.adsense.enable();
-inlHelper.eventsManager.enable();
 
 src.register("game.bootstrap", { config, phaserInit });
 src.expose({
   config,
   phaserInit,
-  getGameUrlParameterByName,
-  gameDistributionID,
 });
 src.exposeAccessors({
   RUNNING_ON_IOS: {
@@ -136,11 +121,4 @@ src.exposeAccessors({
   },
 });
 
-export {
-  RUNNING_ON_IOS,
-  game,
-  config,
-  phaserInit,
-  getGameUrlParameterByName,
-  gameDistributionID,
-};
+export { RUNNING_ON_IOS, game, config, phaserInit };

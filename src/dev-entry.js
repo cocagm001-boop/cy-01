@@ -9,7 +9,7 @@ const loadGame = async () => {
   await import("./inlogic/inlogicHelper.js");
   await import("./inlogic/inlRewardAds.js");
   await import("./inlogic/inlUtilities.js");
-  await import("./inlogic/inlAdsense.js");
+  // await import("./inlogic/inlAdsense.js");
   await import("./inlogic/inlEvents.js");
   await import("./inlogic/inlogicRuntime.js");
   await import("./shared/domHelpers.js");
