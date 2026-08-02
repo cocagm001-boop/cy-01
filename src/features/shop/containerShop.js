@@ -81,17 +81,8 @@ class ContainerShop extends GameContainer {
       false,
     );
 
-    this.offerAd = this.createOffer({
-      x: -96,
-      y: 35,
-      image: "shop-ad-img",
-      amount: "+50",
-      buttonText: "WATCH",
-      buttonIcon: "shop-ad-button-icon",
-    });
-
     this.offerFree = this.createOffer({
-      x: 96,
+      x: 0,
       y: 35,
       image: "shop-free-offer-img",
       amount: "+25",
@@ -107,7 +98,6 @@ class ContainerShop extends GameContainer {
       this.balanceWrap,
       this.balanceIcon,
       this.balanceText,
-      this.offerAd,
       this.offerFree,
     ]);
   }

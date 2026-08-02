@@ -90,6 +90,7 @@ class ContainerPowerUps extends Phaser.GameObjects.Container {
         playSound(this.scene, "incorrect_button");
         // The price text is the second text (index 1)
         BlinkRedTween(this.scene, button.texts[1], 250);
+        this.scene.setShopVisibility(true);
       }
     };
 

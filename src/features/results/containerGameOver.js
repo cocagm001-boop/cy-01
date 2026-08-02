@@ -7,18 +7,8 @@ const POSITIONS = {
   TITLE_Y: -320,
   LEVEL_Y: -270,
   COIN_Y: -55,
-  REWARD_CONTAINER_Y: 132,
   CLAIM_BUTTON_Y: 320,
-  NO_THANKS_Y: 460,
 };
-
-const REWARD_TEXTS = [
-  { label: "x2", x: -144, strokeColor: "#be0600" },
-  { label: "x3", x: -72, strokeColor: "#bf4000" },
-  { label: "x5", x: 0, strokeColor: "#397300" },
-  { label: "x3", x: 72, strokeColor: "#bf4000" },
-  { label: "x2", x: 144, strokeColor: "#be0600" },
-];
 
 const COLORS = {
   WON: {
@@ -50,10 +40,7 @@ class ContainerGameOver extends GameContainer {
     this.createTitleTexts();
     this.createLevelText();
     this.createCoinDisplay();
-    this.createRewardBar();
     this.createClaimButton();
-    this.createNoThanksText();
-    this.createConfettiParticles();
     this.createCoinShineParticles();
 
     // Add all children to the container
@@ -64,9 +51,7 @@ class ContainerGameOver extends GameContainer {
       this.coinShine,
       this.coinIcon,
       this.textCoins,
-      this.rewardContainer,
       this.buttonClaim,
-      this.textNoThanks,
     ]);
 
     this.startCoinShineTweens();
@@ -131,51 +116,6 @@ class ContainerGameOver extends GameContainer {
     ).setStroke("#2f47d4", 8);
   }
 
-  createRewardBar() {
-    this.rewardContainer = this.scene.add.container(
-      0,
-      POSITIONS.REWARD_CONTAINER_Y,
-    );
-    this.rewardBar = new GameImage(this.scene, 0, 0, "reward_bar", 0.85);
-    this.rewardPointer = new GameImage(
-      this.scene,
-      -170,
-      38,
-      "reward_bar1",
-      0.85,
-    );
-
-    // Create reward multiplier texts
-    this.rewardTexts = REWARD_TEXTS.map(({ label, x, strokeColor }) =>
-      new GameText(
-        this.scene,
-        x,
-        -4,
-        label,
-        50,
-        30,
-        "#fdfdfd",
-        false,
-      ).setStroke(strokeColor, 5),
-    );
-
-    // Add all elements to the reward container
-    this.rewardContainer.add([
-      this.rewardBar,
-      ...this.rewardTexts,
-      this.rewardPointer,
-    ]);
-
-    // Tween for the pointer
-    this.rewardTween = this.scene.tweens.add({
-      targets: this.rewardPointer,
-      x: 170,
-      yoyo: true,
-      repeat: -1,
-      duration: 500,
-    });
-  }
-
   createClaimButton() {
     this.buttonClaim = new GameButton(
       this.scene,
@@ -188,53 +128,7 @@ class ContainerGameOver extends GameContainer {
     this.buttonClaim.addText("CLAIM", 36, "#fdfdfd");
     this.buttonClaim.texts[0].setStroke("#23750b", 6);
 
-    if (inlHelper.rewardAds.active) {
-      this.buttonClaim.addIcon("ad_icon", 1, 120, -55);
-    }
-
     ButtonShakeTween(this.scene, this.buttonClaim, -6, 250, 1250, -1);
-  }
-
-  createNoThanksText() {
-    this.textNoThanks = new GameText(
-      this.scene,
-      0,
-      POSITIONS.NO_THANKS_Y,
-      "NO_THANKS",
-      250,
-      26,
-      "#fdfdfd",
-    );
-    this.textNoThanks
-      .on("pointerup", () => {
-        playSound(this.scene, "incorrect_button");
-        this.clickedNoThanks();
-      })
-      .setInteractive();
-  }
-
-  createConfettiParticles() {
-    this.confettiParticles = this.scene.add.particles("spritesheet");
-
-    const confettiConfig = (angleMin, angleMax, rotate) => ({
-      frame: ["blue", "green", "red", "yellow"],
-      lifespan: { min: 1000, max: 1500 },
-      angle: { min: angleMin, max: angleMax },
-      speed: { min: 3600, max: 4000 },
-      gravityY: 6000,
-      maxVelocityX: { min: 100, max: 300 },
-      scale: { start: 1, end: 0.6 },
-      rotate: { start: 0, end: rotate },
-      frequency: -1,
-      on: false,
-    });
-
-    this.confettiEmitterL = this.confettiParticles.createEmitter(
-      confettiConfig(-70, -30, 720),
-    );
-    this.confettiEmitterR = this.confettiParticles.createEmitter(
-      confettiConfig(-150, -110, -720),
-    );
   }
 
   createCoinShineParticles() {
@@ -291,76 +185,13 @@ class ContainerGameOver extends GameContainer {
     this.rewardCoins = coins;
 
     this.buttonClaim.unlock();
-    this.textNoThanks.setInteractive();
-
-    const showReward = inlHelper.rewardAds.active && won;
-    this.buttonClaim.icons[0]?.setVisible(showReward);
-    this.textNoThanks.setVisible(showReward);
-    this.rewardContainer.setVisible(showReward);
-    this.rewardTween.play();
   }
 
   // ---- Reward handling ----
 
-  increaseRewards() {
-    const { width, height } = this.scene.cameras.main;
-    this.confettiEmitterL.emitParticleAt(50, height, 20);
-    this.confettiEmitterR.emitParticleAt(width - 50, height, 20);
-
-    const distance = Math.abs(this.rewardPointer.x);
-    let multiplier = 1;
-    if (distance < 36) multiplier = 5;
-    else if (distance < 107) multiplier = 3;
-    else multiplier = 2;
-
-    this.rewardCoins *= multiplier;
-
-    HighlightTween(
-      this.scene,
-      this.rewardPointer,
-      500,
-      1.25,
-      0,
-      () => {
-        this.textCoins.setText(this.rewardCoins);
-        playSound(this.scene, "reward");
-        HighlightTween(this.scene, this.textCoins, 500, 1.25);
-      },
-      this,
-    );
-
-    this.scene.time.delayedCall(1400, () => this.getRewards());
-  }
-
   clickedClaim() {
     this.buttonClaim.lock();
-    this.textNoThanks.disableInteractive();
-
-    if (this.textNoThanks.visible) {
-      // Ad is available – show rewarded ad
-      this.rewardTween.stop();
-      this.textNoThanks.setVisible(false);
-      this.buttonClaim.icons[0]?.setVisible(false);
-
-      inlHelper.rewardAds.showRewardedAd(
-        this.increaseRewards,
-        () => this.buttonClaim.unlock(),
-        this,
-      );
-    } else {
-      // Claim directly (no ad)
-      this.getRewards();
-      if (this.rewardCoins === LOST_GAME_COINS) {
-        inlHelper.ads.triggerAdPoint({ adType: AD_TYPES.GAME_OVER });
-      }
-    }
-  }
-
-  clickedNoThanks() {
-    this.buttonClaim.lock();
-    this.textNoThanks.disableInteractive();
     this.getRewards();
-    inlHelper.ads.triggerAdPoint({ adType: AD_TYPES.GAME_OVER });
   }
 
   getRewards() {

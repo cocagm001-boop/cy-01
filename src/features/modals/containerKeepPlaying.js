@@ -12,7 +12,6 @@ const PLAY_ON_BUTTON_Y = 320;
 const SHINE_ROTATION_DURATION = 15000;
 const SHINE_PULSE_DURATION = 2500;
 const ALPHA_TWEEN_DURATION = 250;
-const DEFAULT_FONT_SIZE = 36;
 const HOLD_FONT_SIZE = 24;
 const COINS_FONT_SIZE = 38;
 
@@ -34,13 +33,8 @@ class ContainerKeepPlaying extends GameContainer {
     this.createTextKeepPlaying();
     this.createTextHold();
 
-    // Conditional button creation based on ad availability
-    if (inlHelper.rewardAds.active) {
-      this.createPlayOnAdButton();
-    } else {
-      this.createPlayOnCoinsButton();
-      this.createCoinsUI();
-    }
+    this.createPlayOnCoinsButton();
+    this.createCoinsUI();
 
     this.createCoinShine();
     this.createTextNoThanks();
@@ -103,20 +97,6 @@ class ContainerKeepPlaying extends GameContainer {
       HOLD_FONT_SIZE,
       "#fdfdfd",
     );
-  }
-
-  createPlayOnAdButton() {
-    this.buttonPlayOn = new GameButton(
-      this.scene,
-      0,
-      PLAY_ON_BUTTON_Y,
-      "green_btn",
-      () => this.clickedPlayOnAD(),
-      this,
-    );
-    this.buttonPlayOn.addText("PLAY_ON", DEFAULT_FONT_SIZE, "#fdfdfd");
-    this.buttonPlayOn.texts[0].setStroke("#23750b", 6);
-    this.buttonPlayOn.addIcon("ad_icon", 1, 120, -55);
   }
 
   createPlayOnCoinsButton() {
@@ -227,16 +207,6 @@ class ContainerKeepPlaying extends GameContainer {
       this.scene.containerGameOver.updateGameOver(false);
       this.scene.setGameOverVisibility(true);
     });
-  }
-
-  clickedPlayOnAD() {
-    this.textNoThanks.disableInteractive();
-    this.buttonPlayOn.lock();
-    inlHelper.rewardAds.showRewardedAd(
-      () => this.scene.revive(),
-      () => this.clickedNoThanks(),
-      this,
-    );
   }
 
   clickedPlayOnCoins() {

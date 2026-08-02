@@ -17,7 +17,8 @@ const CONVEYOR_ARROW_ATLAS = "popup-sprite";
 const CONVEYOR_ARROW_FRAME = "path_arrow";
 const CONVEYOR_ARROW_SPACING = 150;
 const CONVEYOR_ARROW_SPEED = 95;
-const CONVEYOR_ARROW_FADE_DISTANCE = 70;
+const CONVEYOR_ARROW_FADE_DISTANCE = 38;
+const CONVEYOR_ARROW_MAX_ALPHA = 0.2;
 const CONVEYOR_ARROW_SCALE = 0.72;
 const CONVEYOR_ARROW_ROTATION_OFFSET = Math.PI / 2;
 const CONVEYOR_CORNER_RADIUS = 75;
@@ -222,7 +223,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
   }
 
   // ------------------------------------------------------------
-  // Revive mechanic (after ad or continue)
+  // Revive mechanic
   // ------------------------------------------------------------
   reviveGameplay() {
     // Return balls from slots back to columns
@@ -540,15 +541,15 @@ class ContainerGame extends Phaser.GameObjects.Container {
         return;
       }
 
-      const alpha = Phaser.Math.Clamp(
-        Math.min(
-          distance / CONVEYOR_ARROW_FADE_DISTANCE,
-          (this.conveyorArrowPathLength - distance) /
-            CONVEYOR_ARROW_FADE_DISTANCE,
-        ),
+      const fadeProgress = Phaser.Math.Clamp(
+        Math.min(distance, this.conveyorArrowPathLength - distance) /
+          CONVEYOR_ARROW_FADE_DISTANCE,
         0,
-        0.2,
+        1,
       );
+      const easedFade =
+        fadeProgress * fadeProgress * (3 - 2 * fadeProgress);
+      const alpha = easedFade * CONVEYOR_ARROW_MAX_ALPHA;
 
       arrow
         .setPosition(pathData.x, pathData.y)

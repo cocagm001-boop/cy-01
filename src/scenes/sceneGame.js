@@ -7,6 +7,10 @@ const COIN_START_SCALE = 0.5;
 const POWER_UP_COUNT = 3;
 const PICK_ANY_Y_OFFSET = -356; // vertical offset from center
 const TAB_Y_OFFSET = -350;
+const LEVEL_START_ENTER_DURATION = 450;
+const LEVEL_START_HOLD_DURATION = 1000;
+const LEVEL_START_EXIT_DURATION = 650;
+const LEVEL_START_OFFSCREEN_PADDING = 120;
 
 // Global mutable variable (exported)
 let GAME_COLUMN_OFFSET = DEFAULT_COLUMN_OFFSET;
@@ -110,7 +114,9 @@ class SceneGame extends Phaser.Scene {
         text: "#fdfdfd",
       },
       false,
-    ).setAlpha(0);
+    )
+      .setAlpha(0)
+      .setVisible(false);
 
     this.rewardNewCoins = -1;
     this.rewardPowerUp = -1;
@@ -227,7 +233,7 @@ class SceneGame extends Phaser.Scene {
     this.containerTopUI.updateLevelNumber();
     this.updatePowerups();
 
-    if (!inlHelper.rewardAds.active && this.containerKeepPlaying.buttonPlayOn) {
+    if (this.containerKeepPlaying.buttonPlayOn) {
       this.containerKeepPlaying.buttonPlayOn.texts[0].setText(
         `${STR("PLAY_ON")} ${REVIVE_PRICE}`,
       );
@@ -432,32 +438,90 @@ class SceneGame extends Phaser.Scene {
     this.textLevelStart.setText(`${STR("LEVEL")}${CurrentLevel}`);
     this.tweenDarkOverlay(true);
 
-    AlphaTween(
-      this,
-      this.textLevelStart,
-      1,
-      250,
-      () => {
-        this.time.delayedCall(500, () => {
-          this.tweenDarkOverlay(false);
-          AlphaTween(
-            this,
-            this.textLevelStart,
-            0,
-            250,
-            () => {
-              if (this.rewardNewCoins !== -1 || this.rewardPowerUp !== -1) {
-                this.rewardSequence(this.rewardNewCoins, this.rewardPowerUp);
-              } else {
-                this.onGameStart();
-              }
-            },
-            this,
-          );
-        });
+    this.playLevelStartLabelAnimation(() => {
+      if (this.rewardNewCoins !== -1 || this.rewardPowerUp !== -1) {
+        this.rewardSequence(this.rewardNewCoins, this.rewardPowerUp);
+      } else {
+        this.onGameStart();
+      }
+    });
+  }
+
+  playLevelStartLabelAnimation(onComplete) {
+    if (this.levelStartTween) {
+      this.levelStartTween.stop();
+      this.levelStartTween = null;
+    }
+
+    const centerX = this.cameras.main.centerX;
+    const centerY = this.cameras.main.centerY;
+    const startY = this.scale.height + LEVEL_START_OFFSCREEN_PADDING;
+    const target = this.getLevelStartTargetPosition();
+
+    this.textLevelStart
+      .setPosition(centerX, startY)
+      .setScale(1)
+      .setAlpha(0)
+      .setVisible(true);
+
+    this.levelStartTween = this.tweens.createTimeline({
+      onComplete: () => {
+        this.textLevelStart.setVisible(false);
+        this.levelStartTween = null;
+        onComplete?.call(this);
       },
-      this,
+    });
+
+    this.levelStartTween.add({
+      targets: this.textLevelStart,
+      y: centerY,
+      alpha: 1,
+      duration: LEVEL_START_ENTER_DURATION,
+      ease: "Cubic.easeOut",
+    });
+
+    this.levelStartTween.add({
+      targets: this.textLevelStart,
+      x: centerX,
+      y: centerY,
+      alpha: 1,
+      duration: LEVEL_START_HOLD_DURATION,
+      ease: "Linear",
+    });
+
+    this.levelStartTween.add({
+      targets: this.textLevelStart,
+      x: target.x,
+      y: target.y,
+      scale: target.scale,
+      alpha: 0,
+      duration: LEVEL_START_EXIT_DURATION,
+      ease: "Cubic.easeInOut",
+      onStart: () => this.tweenDarkOverlay(false),
+    });
+
+    this.levelStartTween.play();
+  }
+
+  getLevelStartTargetPosition() {
+    const targetText = this.containerTopUI?.textLevelNumber;
+    if (!targetText?.scene) {
+      return {
+        x: this.cameras.main.centerX,
+        y: ContainerTopUI.BUTTON_OFFSET,
+        scale: 0.45,
+      };
+    }
+
+    const matrix = targetText.getWorldTransformMatrix();
+    const targetWorldScale = Math.sqrt(
+      matrix.a * matrix.a + matrix.b * matrix.b,
     );
+    return {
+      x: matrix.tx,
+      y: matrix.ty,
+      scale: Math.max(0.4, targetWorldScale * 0.5),
+    };
   }
 
   onGameStart() {
@@ -571,7 +635,9 @@ class SceneGame extends Phaser.Scene {
     this.containerKeepPlaying.setPosition(centerX, centerY);
     this.containerKeepPlaying.resize(gameSize);
 
-    this.textLevelStart.setPosition(centerX, centerY);
+    if (!this.levelStartTween) {
+      this.textLevelStart.setPosition(centerX, centerY);
+    }
     this.textPickAny.setPosition(centerX, centerY + PICK_ANY_Y_OFFSET);
     this.tabPickAny.setPosition(centerX, centerY + TAB_Y_OFFSET);
   }

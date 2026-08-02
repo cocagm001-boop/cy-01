@@ -79,21 +79,7 @@ window.onscroll = () => {
   window.scrollTo(0, 0);
 };
 
-adsConfig.firstAdDelay = 3e4;
-adsConfig.cooldownTimer = 9e4;
-adsConfig.test = !1;
-rewAdsConfig.test = inlHelper.rewardAds.test = !1;
-inlHelper.ads.setTriggerPointsEnabled(!0);
-inlHelper.ads.setEnabled(!0);
-inlHelper.rewardAds.setActive(!1);
-inlHelper.game.onSplashLoadedListeners.push(() =>
-  inlHelper.ads.triggerAdPoint(AD_TYPES.PREROLL),
-);
-inlHelper.game.onGameLoadedListeners.push(() =>
-  inlHelper.ads.triggerAdPoint(AD_TYPES.GAME_LOADED),
-);
 inlHelper.game.onEnteredGameListeners.push(() => {});
-inlHelper.rewardAds.setActive(!0);
 
 src.register("game.bootstrap", { config, phaserInit });
 src.expose({

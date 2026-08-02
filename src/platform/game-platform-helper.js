@@ -39,46 +39,10 @@ class InlogicHelper {
     this.scoreUpdatedListeners = [];
 
     this.firstStart = false;
-    this.onGameInitializedListeners.push(this._checkFirstStart.bind(this));
-  }
-
-  _checkFirstStart() {
-    if (gameConfig.title === "GAME_TITLE") {
-      alert("Game title not set, cant determine first start");
-      return;
-    }
-
-    if (localStorage == null) {
-      inlogicError("Local storage is null, isFirstStart check failed");
-      return;
-    }
-
-    let retentionData = {};
-    let hasSaveData = false;
-    try {
-      const stored = localStorage.getItem("inl_retention");
-      retentionData = stored ? JSON.parse(stored) : {};
-      if (gameConfig && gameConfig.saveKey) {
-        hasSaveData = !!localStorage.getItem(gameConfig.saveKey);
-      }
-    } catch (e) {
-      retentionData = {};
-    }
-
-    const gameTitle = gameConfig.title;
-    const alreadyRecorded = !!retentionData[gameTitle];
-
-    if (alreadyRecorded || hasSaveData) {
-      this.firstStart = false;
-    } else {
-      retentionData[gameTitle] = { firstStart: Date.now() };
-      localStorage.setItem("inl_retention", JSON.stringify(retentionData));
-      this.firstStart = true;
-    }
   }
 
   isFirstStart() {
-    return this.firstStart;
+    return false;
   }
 
   onGameOver(type) {
@@ -168,14 +132,6 @@ class InlogicHelper {
 
   setTitleName(title) {
     if (!title) return;
-
-    // Append ad status to title on test domain
-    if (
-      window.location.href.startsWith("https://www.inlogic.sk/html5/test/") &&
-      !title.includes("AD")
-    ) {
-      title += adsConfig.enabled ? " (ADS)" : " (NO_ADS)";
-    }
     document.title = title;
   }
 }

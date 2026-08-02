@@ -4,14 +4,9 @@ globalThis.Phaser = Phaser;
 
 const loadGame = async () => {
   await import("./core/src.js");
-  await import("./inlogic/inlogicConfig.js");
-  await import("./inlogic/adHelper.js");
-  await import("./inlogic/inlogicHelper.js");
-  await import("./inlogic/inlRewardAds.js");
-  await import("./inlogic/inlUtilities.js");
-  // await import("./inlogic/inlAdsense.js");
-  await import("./inlogic/inlEvents.js");
-  await import("./inlogic/inlogicRuntime.js");
+  await import("./platform/platform-config.js");
+  await import("./platform/game-platform-helper.js");
+  await import("./platform/platform-services.js");
   await import("./shared/domHelpers.js");
   await import("./shared/audioManager.js");
   await import("./shared/tweenHelpers.js");
