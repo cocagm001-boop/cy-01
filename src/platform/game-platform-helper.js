@@ -12,7 +12,7 @@ const LANGUAGE_MAP = {
   fra: "fr",
 };
 
-class InlogicHelper {
+class Helper {
   constructor(config) {
     this.config = config;
     this.currentScore = 0;
@@ -50,7 +50,7 @@ class InlogicHelper {
       alert("NO GAMEOVER TYPE SET !");
       return;
     }
-    inlogicLog("On Game Over", type);
+    log("On Game Over", type);
     this.onGameOverListeners.forEach((listener) => listener.call(window, type));
   }
 
@@ -61,33 +61,31 @@ class InlogicHelper {
   }
 
   onGameStart(isRestart) {
-    inlogicLog(
-      isRestart ? "New game. Restart: YES!" : "New game. Restart: NO!",
-    );
+    log(isRestart ? "New game. Restart: YES!" : "New game. Restart: NO!");
     this.onGameStartListeners.forEach((listener) =>
       listener.call(window, isRestart),
     );
   }
 
   onSplashLoaded() {
-    inlogicLog("Splash loaded!");
+    log("Splash loaded!");
     this.onSplashLoadedListeners.forEach((listener) => listener.call(window));
   }
 
   onGameInitialized() {
-    inlogicLog("Game initialized!");
+    log("Game initialized!");
     this.onGameInitializedListeners.forEach((listener) =>
       listener.call(window),
     );
   }
 
   onGameLoaded() {
-    inlogicLog("Game loaded!");
+    log("Game loaded!");
     this.onGameLoadedListeners.forEach((listener) => listener.call(window));
   }
 
   onEnteredGame() {
-    inlogicLog("On entered game");
+    log("On entered game");
     this.onEnteredGameListeners.forEach((listener) => listener.call(window));
   }
 
@@ -136,17 +134,17 @@ class InlogicHelper {
   }
 }
 
-src.register("inlogic.gameOverTypes", {
+src.register("gameOverTypes", {
   GAMEOVER_BY_WIN,
   GAMEOVER_BY_LOSE,
   GAMEOVER_BY_USER,
 });
-src.register("inlogic.InlogicHelper", InlogicHelper);
+src.register("Helper", Helper);
 src.expose({
   GAMEOVER_BY_WIN,
   GAMEOVER_BY_LOSE,
   GAMEOVER_BY_USER,
-  InlogicHelper,
+  Helper,
 });
 
-export { GAMEOVER_BY_WIN, GAMEOVER_BY_LOSE, GAMEOVER_BY_USER, InlogicHelper };
+export { GAMEOVER_BY_WIN, GAMEOVER_BY_LOSE, GAMEOVER_BY_USER, Helper };

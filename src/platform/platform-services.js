@@ -1,18 +1,18 @@
-const inlHelper = globalThis.inlHelper || (globalThis.inlHelper = {});
-inlHelper.VERSION ??= "1.0.0";
+const helper = globalThis.helper || (globalThis.helper = {});
+helper.VERSION ??= "1.0.0";
 
-const inlogicLog = (...args) => {};
-const inlogicError = (...args) => {
+const log = (...args) => {};
+const error = (...args) => {
   console.error(">PLATFORM ERROR<", ...args);
 };
 
-inlHelper.game = new InlogicHelper(gameConfig);
+helper.game = new Helper(gameConfig);
 
 src.register("platform.services", {
-  inlHelper,
+  helper,
 });
-src.register("platform.helpers", { inlogicLog, inlogicError });
-src.register("inlogic.inlHelper", inlHelper);
-src.expose({ inlHelper, inlogicLog, inlogicError });
+src.register("platform.helpers", { log, error });
+src.register("helper", helper);
+src.expose({ helper, log, error });
 
-export { inlHelper, inlogicLog, inlogicError };
+export { helper, log, error };

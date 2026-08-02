@@ -41,16 +41,16 @@ class SceneGame extends Phaser.Scene {
   // External API bridges
   // --------------------------------------------------------------------------
   _setupExternalCallbacks() {
-    inlHelper.game.pauseGame = this.onGamePauseAD.bind(this);
-    inlHelper.game.resumeGame = this.onGameResumeAD.bind(this);
-    inlHelper.game.setInput = (enable) => {
+    helper.game.pauseGame = this.onGamePauseAD.bind(this);
+    helper.game.resumeGame = this.onGameResumeAD.bind(this);
+    helper.game.setInput = (enable) => {
       game.input.enabled = enable;
     };
-    inlHelper.game.setMute = (mute) => {
+    helper.game.setMute = (mute) => {
       SceneGame.instance.sound.mute = mute;
       if (PLAYING_MUSIC) PLAYING_MUSIC.setMute(mute);
     };
-    inlHelper.game.isTutorialDone = () => {
+    helper.game.isTutorialDone = () => {
       return CurrentLevel > TUTORIAL_LEVEL_GAMEPLAY;
     };
   }
@@ -310,7 +310,7 @@ class SceneGame extends Phaser.Scene {
     this.containerTopUI.updateCoins();
     this.containerKeepPlaying.updateCoins();
     this.updatePowerups();
-    inlHelper.game.setScore(Coins);
+    helper.game.setScore(Coins);
   }
 
   updatePowerups() {
@@ -535,8 +535,8 @@ class SceneGame extends Phaser.Scene {
       this.containerGame.tutorialStep(1);
     }
 
-    inlHelper.game.setLevel(CurrentLevel);
-    inlHelper.game.onGameStart(false);
+    helper.game.setLevel(CurrentLevel);
+    helper.game.onGameStart(false);
   }
 
   gameOver(isWin) {
@@ -544,7 +544,7 @@ class SceneGame extends Phaser.Scene {
     this.containerGame.pauseYarnSounds();
     this.containerGame.hideYarnStrings();
 
-    inlHelper.game.onGameOver(isWin ? GAMEOVER_BY_WIN : GAMEOVER_BY_LOSE);
+    helper.game.onGameOver(isWin ? GAMEOVER_BY_WIN : GAMEOVER_BY_LOSE);
     this.scrollGameToGrid();
     this.tweenDarkOverlay(true);
 

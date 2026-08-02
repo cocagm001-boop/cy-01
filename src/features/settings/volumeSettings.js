@@ -14,8 +14,8 @@ export const setSoundVolume = (targetVolume) => {
   SceneGame.instance?.containerSettings?.updateAudioButtons();
 };
 
-inlHelper.game.setSoundVolume = setSoundVolume;
-inlHelper.game.setMusicVolume = setMusicVolume;
+helper.game.setSoundVolume = setSoundVolume;
+helper.game.setMusicVolume = setMusicVolume;
 
 src.register("features.settings.volumeSettings", {
   setMusicVolume,

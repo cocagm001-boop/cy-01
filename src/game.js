@@ -66,11 +66,11 @@ const phaserInit = () => {
   a();
   document.documentElement.style.overflow = "hidden";
   document.body.scroll = "no";
-  inlHelper.game.onGameInitialized();
+  helper.game.onGameInitialized();
 };
-inlHelper.game.gameInit = phaserInit;
+helper.game.gameInit = phaserInit;
 window.addEventListener("load", () => {
-  !1 === gameConfig.removeGameInit && inlHelper.game.gameInit();
+  !1 === gameConfig.removeGameInit && helper.game.gameInit();
 });
 window.addEventListener("contextmenu", (a) => {
   a.preventDefault();
@@ -79,7 +79,7 @@ window.onscroll = () => {
   window.scrollTo(0, 0);
 };
 
-inlHelper.game.onEnteredGameListeners.push(() => {});
+helper.game.onEnteredGameListeners.push(() => {});
 
 src.register("game.bootstrap", { config, phaserInit });
 src.expose({

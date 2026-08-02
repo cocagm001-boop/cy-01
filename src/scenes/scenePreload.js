@@ -10,7 +10,7 @@ class ScenePreload extends Phaser.Scene {
   preload() {
     this.cameras.main.setBackgroundColor("#3063C7");
 
-    if (gameConfig.inlLogoAllowed) {
+    if (gameConfig.logoAllowed) {
       this.load.once("complete", () => this.startSplashLoading());
       this.load.start();
     } else {
@@ -47,7 +47,7 @@ class ScenePreload extends Phaser.Scene {
 
     const onSplashAssetsReady = () => {
       this.addCompactAtlasFrames("preloader-sprite");
-      inlHelper.game.onSplashLoaded();
+      helper.game.onSplashLoaded();
       this.showSplash();
       this.loadAllAssets();
     };
@@ -116,7 +116,7 @@ class ScenePreload extends Phaser.Scene {
   }
 
   getSplashLogoFrame() {
-    const forcedLanguage = inlHelper?.game?.getForcedLanguage?.();
+    const forcedLanguage = helper?.game?.getForcedLanguage?.();
     const urlLanguage = getUrlParameterByName("lang");
     const browserLanguage = navigator.userLanguage || navigator.language || "";
     const language = forcedLanguage || urlLanguage || browserLanguage;
@@ -299,7 +299,7 @@ class ScenePreload extends Phaser.Scene {
         loadLanguageSettings();
         GameData.Load();
         this._createTapToPlayUI();
-        inlHelper.game.onGameLoaded();
+        helper.game.onGameLoaded();
       },
       this,
     );
@@ -417,7 +417,7 @@ class ScenePreload extends Phaser.Scene {
     if (new window.AudioContext().state === "running") {
       playSound(this, "loading_entry");
     }
-    inlHelper.game.onEnteredGame();
+    helper.game.onEnteredGame();
     this.scene.start("SceneGame");
   }
 

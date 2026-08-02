@@ -147,7 +147,7 @@ const normalizeLanguage = (language) => {
  * Detects and applies the user's preferred language.
  *
  * Priority:
- * 1. Forced language from inlHelper
+ * 1. Forced language from helper
  * 2. URL parameter
  * 3. Browser language
  * 4. English fallback
@@ -189,9 +189,9 @@ const loadLanguageSettings = () => {
     console.warn(`Unsupported URL language: "${urlLang}".`);
   }
 
-  // Override using the forced language from inlHelper.
-  if (typeof inlHelper !== "undefined" && inlHelper.game) {
-    const forcedLanguage = inlHelper.game.getForcedLanguage();
+  // Override using the forced language from helper.
+  if (typeof helper !== "undefined" && helper.game) {
+    const forcedLanguage = helper.game.getForcedLanguage();
     const normalizedForcedLanguage = normalizeLanguage(forcedLanguage);
 
     if (normalizedForcedLanguage) {
