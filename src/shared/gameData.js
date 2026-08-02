@@ -51,7 +51,7 @@ const GameData = {
   /** Debug flag (hardcoded false) */
   BuildDebug: false,
   /** Copyright string */
-  Copyright: "Inlogic Games 2026",
+  Copyright: "Cocagames",
 
   /**
    * Resets all game state variables to default values.

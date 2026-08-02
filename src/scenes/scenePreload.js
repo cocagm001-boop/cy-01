@@ -282,12 +282,6 @@ class ScenePreload extends Phaser.Scene {
     // Music has only one format
     this.load.audio("music", "assets/audio/music.mp3");
 
-    this.load.bitmapFont(
-      "gameFontBitmap",
-      "assets/gameFont.png",
-      "assets/gameFont.xml",
-    );
-
     // Loading progress events
     this.load.on(
       "progress",
