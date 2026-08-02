@@ -62,6 +62,48 @@
         "w": 50,
         "h": 50
       }
+    },
+    "text_logo_en": {
+      "filename": "text_logo_en",
+      "frame": {
+        "x": 119,
+        "y": 1090,
+        "w": 410,
+        "h": 213
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 410,
+        "h": 213
+      },
+      "sourceSize": {
+        "w": 410,
+        "h": 213
+      }
+    },
+    "text_logo_ru": {
+      "filename": "text_logo_ru",
+      "frame": {
+        "x": 539,
+        "y": 1090,
+        "w": 410,
+        "h": 213
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 410,
+        "h": 213
+      },
+      "sourceSize": {
+        "w": 410,
+        "h": 213
+      }
     }
   },
   "meta": {
@@ -70,7 +112,7 @@
     "image": "home_atlas.png",
     "size": {
       "w": 1920,
-      "h": 1140
+      "h": 1303
     },
     "scale": 1
   }

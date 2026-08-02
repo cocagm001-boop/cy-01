@@ -65,8 +65,15 @@ class ContainerSettings extends GameContainer {
       onClick: () => this.toggleSound(),
     });
 
-    this.buttonHome = this.createPopupButton({
+    this.buttonRestart = this.createPopupButton({
       y: buttonY(2),
+      title: "RESTART",
+      icon: "setup-restart-icon",
+      onClick: () => this.scene.restartLevel(),
+    });
+
+    this.buttonHome = this.createPopupButton({
+      y: buttonY(3),
       title: "HOME",
       icon: "setup-home-icon",
       background: "blue-button-257x84",
@@ -78,13 +85,6 @@ class ContainerSettings extends GameContainer {
       textWidth: 125,
 
       onClick: () => this.scene.goHome(),
-    });
-
-    this.buttonRestart = this.createPopupButton({
-      y: buttonY(3),
-      title: "RESTART",
-      icon: "setup-restart-icon",
-      onClick: () => this.scene.restartLevel(),
     });
 
     this.add([

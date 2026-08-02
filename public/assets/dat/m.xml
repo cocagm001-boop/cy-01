@@ -2,15 +2,15 @@
 <stringresources>
     <strings>
 
-        <string id="TAP_TO_PLAY">
-            <en>Tap to Start</en>
-            <es>Toca para comenzar</es>
-            <de>Tippe, zum Starten</de>
-            <it>Tocca per iniziare</it>
-            <fr>Touchez pour commencer</fr>
-            <ru>Нажмите, чтобы начать</ru>
-            <pt>Toque para Iniciar</pt>
-        </string>
+<string id="TAP_TO_PLAY">
+    <en>PLAY</en>
+    <es>JUGAR</es>
+    <de>SPIELEN</de>
+    <it>GIOCA</it>
+    <fr>JOUER</fr>
+    <ru>ИГРАТЬ</ru>
+    <pt>JOGAR</pt>
+</string>
 
         <string id="SETTINGS">
             <en>Settings</en>

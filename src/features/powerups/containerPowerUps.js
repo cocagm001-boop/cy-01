@@ -46,7 +46,14 @@ class ContainerPowerUps extends Phaser.GameObjects.Container {
     this.scene = scene;
 
     // Background
-    this.background = new GameImage(this.scene, 0, 0, "bar").setOrigin(0.5, 1);
+    this.background = new GameImage(
+      this.scene,
+      0,
+      0,
+      "bottom_bar",
+      1,
+      "game-hud-sprite",
+    ).setOrigin(0.5, 1);
 
     // Create buttons
     this.powerUp1 = this._createPowerUpButton(powerUpConfigs[0]);
@@ -90,15 +97,20 @@ class ContainerPowerUps extends Phaser.GameObjects.Container {
       this.scene,
       x,
       -75,
-      "booster_btn",
+      "game-hud-booster-button",
       callback,
       this,
       "",
+      1,
+      {
+        textureKey: "game-hud-sprite",
+        pressedFrame: "game-hud-booster-button-pressed",
+      },
     );
 
     // Icons (order matches original indices)
     // 0 – main booster icon
-    button.addIcon(iconKey, 1, iconOffX, iconOffY);
+    button.addIcon(iconKey, 1, iconOffX, iconOffY, "game-hud-sprite");
     // 1 – number_boost (shows count)
     button.addIcon("number_boost", 0.65, 35, 30);
     // 2 – booster_btn_coins (coin icon for price)

@@ -67,7 +67,63 @@ class ScenePreload extends Phaser.Scene {
     this.imgBackground = this.add.sprite(0, 0, "home_atlas", "home_background");
 
     this.createAnimatedGrid();
+    this.createSplashLogo();
     this.layoutSplash(this.cameras.main.width, this.cameras.main.height);
+  }
+
+  // --------------------------------------------------------------------------
+  // Display localized logo over the splash background
+  // --------------------------------------------------------------------------
+  createSplashLogo() {
+    this.logoContainer = this.add.container(0, 0).setDepth(2);
+
+    this.preloadLogo = this.add
+      .image(0, 0, "home_atlas", this.getSplashLogoFrame())
+      .setOrigin(0.5);
+
+    this.logoContainer.add(this.preloadLogo);
+
+    // Floating
+    this.tweens.add({
+      targets: this.preloadLogo,
+      y: -12,
+      duration: 1800,
+      ease: "Sine.easeInOut",
+      yoyo: true,
+      repeat: -1,
+    });
+
+    // Breathing + squash/stretch
+    this.tweens.add({
+      targets: this.preloadLogo,
+      scaleX: 1.04,
+      scaleY: 0.97,
+      duration: 900,
+      ease: "Sine.easeInOut",
+      yoyo: true,
+      repeat: -1,
+    });
+
+    // Tiny rotation
+    this.tweens.add({
+      targets: this.preloadLogo,
+      angle: 1.5,
+      duration: 2200,
+      ease: "Sine.easeInOut",
+      yoyo: true,
+      repeat: -1,
+    });
+  }
+
+  getSplashLogoFrame() {
+    const forcedLanguage = inlHelper?.game?.getForcedLanguage?.();
+    const urlLanguage = getUrlParameterByName("lang");
+    const browserLanguage = navigator.userLanguage || navigator.language || "";
+    const language = forcedLanguage || urlLanguage || browserLanguage;
+
+    return language.toLowerCase().startsWith("ru")
+      ? "text_logo_ru"
+      : "text_logo_en";
   }
 
   // --------------------------------------------------------------------------
@@ -135,6 +191,12 @@ class ScenePreload extends Phaser.Scene {
         ),
       );
     }
+
+    if (this.logoContainer && this.preloadLogo) {
+      const logoY = Math.max(86, Math.min(height * 0.18, 140));
+
+      this.logoContainer.setPosition(width / 2, logoY);
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -182,7 +244,7 @@ class ScenePreload extends Phaser.Scene {
     );
     this.load.atlas(
       "game-hud-sprite",
-      "assets/spritesheets/game-hud-sprite.webp",
+      "assets/spritesheets/game-hud-sprite.png",
       "assets/spritesheets/game-hud-sprite.json",
     );
     this.load.atlas(
@@ -239,8 +301,6 @@ class ScenePreload extends Phaser.Scene {
     this.load.on(
       "complete",
       () => {
-        // this.addCompactAtlasFrames("popup-sprite");
-        // this.addCompactAtlasFrames("game-hud-sprite");
         languages = new Languages(this.game);
         loadLanguageSettings();
         GameData.Load();
@@ -337,40 +397,34 @@ class ScenePreload extends Phaser.Scene {
       if (this.barFill) this.barFill.setVisible(false);
       if (this.barDivider) this.barDivider.setVisible(false);
 
-      // Tap-to-play text
-      this.tapText = this.make
-        .text({
-          x: 0,
-          y: 0,
-          text: STR("TAP_TO_PLAY"),
-          style: { font: "50px baloo_cyrillic", fill: "#ffffff" },
-        })
-        .setOrigin(0.5)
-        .setDepth(1);
-      updateTextToWidth(this.tapText, 400, 60);
-
-      // Decorative window behind the text
-      this.imgTapWindow = this.add.image(0, 0, "tap_window");
-
-      // Invisible screen-sized button to start the game
-      this.startButton = this.add.rectangle(
+      this.imgTapWindow = new GameButton(
+        this,
         0,
         0,
-        2 * MAX_WIDTH,
-        2 * MAX_HEIGHT,
+        "home-hud-play-button",
+        () => {
+          this.navigateToGameplay();
+        },
+        this,
+        "navigation_up",
+        1.1,
+        {
+          textureKey: "buttons-sprite",
+          pressedFrame: "home-hud-play-button-pressed",
+        },
       );
-      this.startButton
-        .on("pointerdown", () => {
-          if (new window.AudioContext().state === "running") {
-            playSound(this, "loading_entry");
-          }
-          inlHelper.game.onEnteredGame();
-          this.scene.start("SceneGame");
-        })
-        .setInteractive();
+      this.imgTapWindow.addText("TAP_TO_PLAY", 52, "#fdfdfd", 0, 2);
 
       this.layoutUI(this.cameras.main.width, this.cameras.main.height);
     });
+  }
+
+  navigateToGameplay() {
+    if (new window.AudioContext().state === "running") {
+      playSound(this, "loading_entry");
+    }
+    inlHelper.game.onEnteredGame();
+    this.scene.start("SceneGame");
   }
 
   // --------------------------------------------------------------------------
@@ -390,31 +444,29 @@ class ScenePreload extends Phaser.Scene {
     }
 
     // Tap-to-play elements
-    if (this.tapText) {
-      scaleFactor = Math.min(width / 800, 1);
-      this.tapText.setPosition(width / 2, anchorY).setScale(scaleFactor);
-      if (this.imgTapWindow) {
-        this.imgTapWindow.setPosition(width / 2, anchorY).setScale(scaleFactor);
-      }
-    }
+    // if (this.tapText) {
 
-    // Invisible start button covers the whole screen
-    if (this.startButton) {
-      this.startButton.setPosition(width / 2, height / 2);
+    // this.tapText.setPosition(width / 2, anchorY).setScale(scaleFactor);
+    if (this.imgTapWindow) {
+      scaleFactor = Math.min(width / 800, 1);
+      this.imgTapWindow.setPosition(width / 2, anchorY).setScale(scaleFactor);
     }
+    // }
   }
 
   // --------------------------------------------------------------------------
   // Calculate the Y anchor used for UI elements at the bottom
   // --------------------------------------------------------------------------
   getCenterAnchorY(height) {
-    return height / 2 + Math.min(130, 0.12 * height);
+    return height / 2 + Math.min(330, 0.32 * height);
   }
 
   // --------------------------------------------------------------------------
   // Scene lifecycle
   // --------------------------------------------------------------------------
   create() {
+    this.ACTIVE_GAME_TEXTS = [];
+
     this.scale.on("resize", this.resize, this);
     this.events.once("shutdown", () => {
       this.scale.off("resize", this.resize, this);
@@ -425,9 +477,6 @@ class ScenePreload extends Phaser.Scene {
   resize(gameSize) {
     const { width, height } = gameSize;
     this.cameras.resize(width, height);
-
-    // Reposition logo if still visible
-    this.logo?.setPosition(width / 2, height / 2);
 
     this.layoutSplash(width, height);
     this.layoutUI(width, height);

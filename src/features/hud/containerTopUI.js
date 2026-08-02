@@ -50,7 +50,7 @@ class ContainerTopUI extends GameContainer {
     this.textCoins = this.buttonCoins.addText(
       Coins,
       38,
-      "#2a2a5f",
+      "#dddddd",
       -20,
       2,
       false,
