@@ -1,0 +1,182 @@
+{
+  "TAP_TO_PLAY": {
+    "en": "PLAY",
+    "es": "JUGAR",
+    "de": "SPIELEN",
+    "it": "GIOCA",
+    "fr": "JOUER",
+    "ru": "ИГРАТЬ",
+    "pt": "JOGAR"
+  },
+  "SETTINGS": {
+    "en": "Settings",
+    "es": "AJUSTES",
+    "de": "EINSTELLUNGEN",
+    "it": "IMPOSTAZIONI",
+    "fr": "PARAMÈTRES",
+    "ru": "НАСТРОЙКИ",
+    "pt": "CONFIGURAÇÕES"
+  },
+  "LANGUAGE": {
+    "en": "ENGLISH",
+    "es": "Español",
+    "de": "Deutsch",
+    "it": "Italiano",
+    "fr": "Français",
+    "ru": "Русский",
+    "pt": "Português"
+  },
+  "LEVEL": {
+    "en": "LEVEL ",
+    "es": "NIVEL ",
+    "de": "LEVEL ",
+    "it": "LIVELLO ",
+    "fr": "NIVEAU ",
+    "ru": "УРОВЕНЬ ",
+    "pt": "NÍVEL "
+  },
+  "WATCH": {
+    "en": "Watch AD",
+    "es": "Ver anuncio",
+    "de": "Anzeige ansehen",
+    "it": "Guarda l'annuncio",
+    "fr": "Regarder la publicité",
+    "ru": "Смотреть рекламу",
+    "pt": "Ver anúncio"
+  },
+  "YOU_WON": {
+    "en": "You Won!",
+    "es": "¡Ganaste!",
+    "de": "Du hast gewonnen!",
+    "it": "Hai vinto!",
+    "fr": "Tu as gagné !",
+    "ru": "Ты выиграл!",
+    "pt": "Você ganhou!"
+  },
+  "YOU_LOST": {
+    "en": "YOU FAILED!",
+    "es": "¡Has fallado!",
+    "de": "Gescheitert!",
+    "it": "Hai fallito!",
+    "fr": "Vous avez échoué !",
+    "ru": "Вы проиграли!",
+    "pt": "Você falhou!"
+  },
+  "WELL_DONE": {
+    "en": "WELL DONE!",
+    "es": "¡Bien hecho!",
+    "de": "Gut gemacht!",
+    "it": "Ben fatto!",
+    "fr": "Bien joué !",
+    "ru": "Отлично!",
+    "pt": "Muito bem!"
+  },
+  "OUT_OF_SPACE": {
+    "en": "OUT OF SPACE!",
+    "es": "¡Sin espacio!",
+    "de": "Kein Platz mehr!",
+    "it": "Spazio esaurito!",
+    "fr": "Plus de place !",
+    "ru": "Нет места!",
+    "pt": "Sem espaço!"
+  },
+  "KEEP_PLAYING": {
+    "en": "KEEP PLAYING?",
+    "es": "¿Seguir jugando?",
+    "de": "Weiterspielen?",
+    "it": "Continuare a giocare?",
+    "fr": "Continuer à jouer ?",
+    "ru": "Продолжить игру?",
+    "pt": "Continuar jogando?"
+  },
+  "PLAY_ON": {
+    "en": "PLAY ON",
+    "es": "Seguir jugando",
+    "de": "Weiterspielen",
+    "it": "Continua",
+    "fr": "Continuer",
+    "ru": "Продолжить",
+    "pt": "Continuar"
+  },
+  "HOLD": {
+    "en": "HOLD TO SEE THE BOARD",
+    "es": "Mantén pulsado para ver el tablero",
+    "de": "Halten, um das Spielfeld zu sehen",
+    "it": "Tieni premuto per vedere il tabellone",
+    "fr": "Maintenez pour voir le plateau",
+    "ru": "Удерживайте, чтобы увидеть поле",
+    "pt": "Segure para ver o tabuleiro"
+  },
+  "CLAIM": {
+    "en": "CLAIM",
+    "es": "Reclamar",
+    "de": "Abholen",
+    "it": "Riscatta",
+    "fr": "Réclamer",
+    "ru": "Забрать",
+    "pt": "Resgatar"
+  },
+  "NO_THANKS": {
+    "en": "No Thanks",
+    "es": "¡No, gracias!",
+    "de": "Nein, danke!",
+    "it": "No, grazie!",
+    "fr": "Non merci !",
+    "ru": "Нет, спасибо!",
+    "pt": "Não, obrigado!"
+  },
+  "PICK_ANY": {
+    "en": "Pick any yarn loop to play!",
+    "es": "¡Elige cualquier bucle de hilo para jugar!",
+    "de": "Wähle eine beliebige Garnschlaufe, um zu spielen!",
+    "it": "Scegli un qualsiasi anello di filo per giocare!",
+    "fr": "Choisis n’importe quelle boucle de fil pour jouer !",
+    "ru": "Выбери любую петлю пряжи, чтобы играть!",
+    "pt": "Escolha qualquer laço de fio para jogar!"
+  },
+  "MUSIC": {
+    "en": "Music",
+    "es": "Música",
+    "de": "Musik",
+    "it": "Musica",
+    "fr": "Musique",
+    "ru": "Музыка",
+    "pt": "Música"
+  },
+  "SOUND": {
+    "en": "Sound",
+    "es": "Sonido",
+    "de": "Ton",
+    "it": "Audio",
+    "fr": "Son",
+    "ru": "Звук",
+    "pt": "Som"
+  },
+  "HOME": {
+    "en": "Home",
+    "es": "Inicio",
+    "de": "Start",
+    "it": "Home",
+    "fr": "Accueil",
+    "ru": "Домой",
+    "pt": "Início"
+  },
+  "RESTART": {
+    "en": "Restart",
+    "es": "Reiniciar",
+    "de": "Neustart",
+    "it": "Riavvia",
+    "fr": "Rejouer",
+    "ru": "Заново",
+    "pt": "Reiniciar"
+  },
+  "SHOP": {
+    "en": "Shop",
+    "es": "Tienda",
+    "de": "Shop",
+    "it": "Negozio",
+    "fr": "Boutique",
+    "ru": "Магазин",
+    "pt": "Loja"
+  }
+}

@@ -231,7 +231,8 @@ class ScenePreload extends Phaser.Scene {
     this.layoutUI(this.cameras.main.width, this.cameras.main.height);
 
     // Queue all game assets
-    this.load.xml("lang_strings", "assets/dat/m.xml");
+    // this.load.xml("lang_strings", "assets/dat/m.xml");
+    this.load.json("lang_strings", "assets/dat/locale.json");
     this.load.atlas(
       "spritesheet",
       "assets/spritesheets/spritesheet.webp",

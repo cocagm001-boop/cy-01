@@ -1,87 +1,99 @@
-/**
- * Languages Module
- * Handles multilingual text loading and translation via an XML file.
- * Uses a singleton pattern (Languages.instance) for the active language.
- * Provides functions to retrieve translated strings (Str and STR).
- * Determines initial language from browser settings, URL parameters, or forced language.
- *
- * @module shared/Languages
- */
-
-// --- Imports / Dependencies ---
-// Assumes globals: inlHelper, getUrlParameterByName, LOG, LANGUAGES (defined below)
-
 // --- External global state ---
-let langFromURL = false; // Whether language was forced via URL or inlHelper
-let languages = null; // Backing variable for accessor (may be used elsewhere)
+let langFromURL = false;
+let languages = null;
 
 // --- Constants ---
-/** Supported language codes (ISO 639-1) */
+
+/** Supported language codes using ISO 639-1 codes. */
 const LANGUAGES = ["it", "en", "de", "ru", "fr", "es", "pt"];
 
 /**
- * Languages class – Singleton
- * Loads XML language strings from Phaser cache and stores them in a lookup table.
+ * Languages class – Singleton.
+ * Loads JSON language strings from the Phaser cache and stores them
+ * in a translation lookup table.
  */
 class Languages {
   /**
-   * @param {Phaser.Scene} scene - The scene that loads the XML (must have cache with 'lang_strings').
+   * @param {Phaser.Scene} scene
+   * The scene whose JSON cache contains the "lang_strings" resource.
    */
   constructor(scene) {
-    // Singleton enforcement
     if (Languages.instance) {
       return Languages.instance;
     }
 
     Languages.instance = this;
-    this.language = "en"; // Default language
-    this.gameTextsLists = []; // Lookup: key -> { languageCode: string }
 
-    // Parse the XML from cache
-    const xml = scene.cache.xml.get("lang_strings");
-    const stringNodes = xml.getElementsByTagName("string");
+    this.language = "en";
+    this.gameTextsLists = {};
 
-    for (let i = 0; i < stringNodes.length; i++) {
-      const node = stringNodes.item(i);
-      const key = node.getAttribute("id");
+    const json = scene.cache.json.get("lang_strings");
 
-      // Initialize the entry for this key if not exists
-      if (!this.gameTextsLists[key]) {
-        this.gameTextsLists[key] = {};
+    if (!json || typeof json !== "object" || Array.isArray(json)) {
+      console.error(
+        'Languages: JSON resource "lang_strings" is missing or invalid.',
+      );
+
+      return;
+    }
+
+    for (const [key, translations] of Object.entries(json)) {
+      if (
+        !translations ||
+        typeof translations !== "object" ||
+        Array.isArray(translations)
+      ) {
+        console.warn(`Languages: Invalid translation entry for "${key}".`);
+        continue;
       }
 
-      // For each supported language, extract text content if present
+      this.gameTextsLists[key] = {};
+
       for (const lang of LANGUAGES) {
-        const langNodes = node.getElementsByTagName(lang);
-        if (langNodes.length > 0) {
-          // Replace escaped newline sequences with actual newlines
-          const text = langNodes[0].textContent.replace(/\\n/g, "\n");
-          this.gameTextsLists[key][lang] = text;
+        const value = translations[lang];
+
+        if (typeof value === "string") {
+          // Convert escaped newline sequences into actual newlines.
+          this.gameTextsLists[key][lang] = value.replace(/\\n/g, "\n");
         }
       }
     }
   }
 }
 
-// Initialize the singleton instance as null (will be set by constructor)
 Languages.instance = null;
 
 // --- Translation Functions ---
 
 /**
- * Retrieves a translated string for the current language.
- * If the key is not found, logs a warning and returns "NAN".
+ * Retrieves a translated string for the active language.
  *
- * @param {string} key - The string identifier (ID attribute in XML).
- * @returns {string} The translated text, with preserved case.
+ * Falls back to English when the current language translation is missing.
+ * Returns "NAN" when neither translation exists.
+ *
+ * @param {string} key - Translation identifier.
+ * @returns {string} Translated text with its original letter casing.
  */
 const Str = (key) => {
   const instance = Languages.instance;
-  const entry = instance?.gameTextsLists?.[key];
-  const translation = entry?.[instance.language];
+
+  if (!instance) {
+    console.warn(`STR(${key}) FAILED: Languages has not been initialized.`);
+    return "NAN";
+  }
+
+  const entry = instance.gameTextsLists?.[key];
+
+  if (!entry) {
+    console.warn(`STR(${key}) MISSING!`);
+    return "NAN";
+  }
+
+  const translation = entry[instance.language] ?? entry.en;
 
   if (translation === undefined) {
-    console.warn(`STR(${key}) MISSING!`);
+    console.warn(`STR(${key}) MISSING FOR "${instance.language}" AND ENGLISH!`);
+
     return "NAN";
   }
 
@@ -90,63 +102,132 @@ const Str = (key) => {
 
 /**
  * Retrieves a translated string and converts it to uppercase.
- * @param {string} key - The string identifier.
- * @returns {string} The translated text in uppercase.
+ *
+ * @param {string} key - Translation identifier.
+ * @returns {string} Uppercase translated text.
  */
 const STR = (key) => Str(key).toUpperCase();
 
 /**
- * Detects the user's preferred language and sets the active language accordingly.
- * Priority: forced language (inlHelper) > URL parameter > browser language.
- * Updates the global `Language` (numeric index) and `langFromURL` flag.
+ * Checks whether a value is a supported language code.
+ *
+ * @param {unknown} language - Value to validate.
+ * @returns {boolean}
+ */
+const isSupportedLanguage = (language) =>
+  typeof language === "string" && LANGUAGES.includes(language.toLowerCase());
+
+/**
+ * Normalizes a language code.
+ *
+ * Examples:
+ * - "en-US" becomes "en"
+ * - "pt-BR" becomes "pt"
+ * - "br" becomes "pt"
+ *
+ * @param {unknown} language - Language value to normalize.
+ * @returns {string|null}
+ */
+const normalizeLanguage = (language) => {
+  if (typeof language !== "string") {
+    return null;
+  }
+
+  const normalized = language.trim().toLowerCase().replace("_", "-");
+  const baseLanguage = normalized.split("-")[0];
+
+  if (baseLanguage === "br") {
+    return "pt";
+  }
+
+  return isSupportedLanguage(baseLanguage) ? baseLanguage : null;
+};
+
+/**
+ * Detects and applies the user's preferred language.
+ *
+ * Priority:
+ * 1. Forced language from inlHelper
+ * 2. URL parameter
+ * 3. Browser language
+ * 4. English fallback
  */
 const loadLanguageSettings = () => {
-  // Default to English
-  Languages.instance.language = "en";
+  const instance = Languages.instance;
 
-  // Try to detect from browser
-  const browserLang = navigator.userLanguage || navigator.language;
-  for (const lang of LANGUAGES) {
-    if (
-      browserLang.startsWith(lang) ||
-      (lang === "pt" && browserLang.startsWith("br"))
-    ) {
-      Languages.instance.language = lang;
-      break;
-    }
+  if (!instance) {
+    console.warn(
+      "loadLanguageSettings failed: Languages has not been initialized.",
+    );
+
+    return;
   }
 
-  // Override via URL parameter
+  langFromURL = false;
+  instance.language = "en";
+
+  const browserLang =
+    navigator.userLanguage ||
+    navigator.language ||
+    navigator.languages?.[0] ||
+    "en";
+
+  const detectedLanguage = normalizeLanguage(browserLang);
+
+  if (detectedLanguage) {
+    instance.language = detectedLanguage;
+  }
+
+  // Override using the URL language parameter.
   const urlLang = getUrlParameterByName("lang");
-  if (urlLang !== null) {
+  const normalizedUrlLang = normalizeLanguage(urlLang);
+
+  if (normalizedUrlLang) {
     langFromURL = true;
-    Languages.instance.language = urlLang;
+    instance.language = normalizedUrlLang;
+  } else if (urlLang !== null) {
+    console.warn(`Unsupported URL language: "${urlLang}".`);
   }
 
-  // Override via forced language from inlHelper (if available)
+  // Override using the forced language from inlHelper.
   if (typeof inlHelper !== "undefined" && inlHelper.game) {
-    const forced = inlHelper.game.getForcedLanguage();
-    if (forced !== null) {
+    const forcedLanguage = inlHelper.game.getForcedLanguage();
+    const normalizedForcedLanguage = normalizeLanguage(forcedLanguage);
+
+    if (normalizedForcedLanguage) {
       langFromURL = true;
-      Languages.instance.language = forced;
+      instance.language = normalizedForcedLanguage;
+    } else if (forcedLanguage !== null) {
+      console.warn(`Unsupported forced language: "${forcedLanguage}".`);
     }
   }
 
-  // Update the global Language numeric index (1-based)
-  Language = LANGUAGES.indexOf(Languages.instance.language) + 1;
+  // Preserve the existing 1-based numeric language index.
+  Language = LANGUAGES.indexOf(instance.language) + 1;
 
-  // Logging
   LOG(`systemLanguage = ${browserLang}`);
-  LOG(`Languages.instance.language = ${Languages.instance.language}`);
+  LOG(`Languages.instance.language = ${instance.language}`);
 };
 
 // --- Registration with global `src` ---
+
 src.register("shared.Languages", Languages);
-src.register("shared.languageHelpers", { Str, STR, loadLanguageSettings });
 
-src.expose({ Languages, LANGUAGES, Str, STR, loadLanguageSettings });
+src.register("shared.languageHelpers", {
+  Str,
+  STR,
+  loadLanguageSettings,
+});
 
-// Expose accessors for global state (langFromURL, languages)
+src.expose({
+  Languages,
+  LANGUAGES,
+  Str,
+  STR,
+  loadLanguageSettings,
+});
+
+// Expose accessors for global state.
 src.exposeAccessors({
   languages: {
     configurable: true,
@@ -155,6 +236,7 @@ src.exposeAccessors({
       languages = value;
     },
   },
+
   langFromURL: {
     configurable: true,
     get: () => langFromURL,
@@ -164,7 +246,8 @@ src.exposeAccessors({
   },
 });
 
-// ES Module Exports
+// --- ES Module Exports ---
+
 export {
   languages,
   langFromURL,
