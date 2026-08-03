@@ -12,7 +12,7 @@
 // --- Constants & Initial State ---
 
 gameConfig.version = "1.0.0";
-gameConfig.title = "Yarn Art Loop";
+gameConfig.title = "Crazy Yarn";
 gameConfig.saveKey = "inl-yarn-art-loop";
 
 // Default values for all game state variables

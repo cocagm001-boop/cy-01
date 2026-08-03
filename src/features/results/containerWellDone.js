@@ -62,7 +62,13 @@ class ContainerWellDone extends GameContainer {
   }
 
   createBarBackground() {
-    this.barBg = new GameImage(this.scene, 0, POSITIONS.BAR_Y, BAR_KEYS.BG);
+    this.barBg = new GameImage(
+      this.scene,
+      0,
+      POSITIONS.BAR_Y,
+      BAR_KEYS.BG,
+      "game-hud-sprite",
+    );
   }
 
   createBarForeground() {

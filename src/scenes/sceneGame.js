@@ -622,7 +622,7 @@ class SceneGame extends Phaser.Scene {
     this.containerSettings.setPosition(centerX, centerY);
     this.containerSettings.defaultY = centerY;
 
-    this.containerShop.setBaseScale(Math.min(gameSize.width / 550, 1));
+    this.containerShop.resize(gameSize);
     this.containerShop.setPosition(centerX, centerY);
     this.containerShop.defaultY = centerY;
 

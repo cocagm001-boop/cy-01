@@ -41,6 +41,9 @@ class GameButton extends Phaser.GameObjects.Container {
     this.textureKey = options.textureKey || "spritesheet";
     this.defaultFrame = texture;
     this.pressedFrame = options.pressedFrame || null;
+    this.scaleTweenDuration = options.scaleTweenDuration || 100;
+    this.pointerDownTweenDuration = options.pointerDownTweenDuration || 80;
+    this.pointerUpTweenDuration = options.pointerUpTweenDuration || 150;
 
     // Build the button visuals and interactivity
     this.drawButton(x, y, texture, this.textureKey);
@@ -75,7 +78,7 @@ class GameButton extends Phaser.GameObjects.Container {
     const animateScale = (
       targetScale,
       ease = "Quad.easeOut",
-      duration = 100,
+      duration = this.scaleTweenDuration,
     ) => {
       if (this.scaleTween) {
         this.scaleTween.stop();
@@ -102,7 +105,11 @@ class GameButton extends Phaser.GameObjects.Container {
         if (this.playSound) {
           playSound(this.scene, this.playSound);
         }
-        animateScale(0.9 * this.baseScale, "Quad.easeOut", 80);
+        animateScale(
+          0.9 * this.baseScale,
+          "Quad.easeOut",
+          this.pointerDownTweenDuration,
+        );
       }
     });
 
@@ -111,7 +118,11 @@ class GameButton extends Phaser.GameObjects.Container {
     this.background.on("pointerup", () => {
       if (!this.locked && this.pointerDown) {
         this.resetFrame();
-        animateScale(this.baseScale, "Back.easeOut", 150);
+        animateScale(
+          this.baseScale,
+          "Back.easeOut",
+          this.pointerUpTweenDuration,
+        );
         callback.call(context);
       }
       this.pointerDown = false;
