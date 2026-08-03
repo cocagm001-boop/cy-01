@@ -53,7 +53,7 @@ class ContainerShop extends GameContainer {
       46,
       "#ffffff",
       true,
-    );
+    ).setStroke("#b85f00", 10);
 
     this.titleBackground = new GameImage(
       this.scene,
@@ -241,7 +241,6 @@ class ContainerShop extends GameContainer {
     )
       .setOrigin(0.5)
       .setStroke("#0a35b7", 3);
-    // .setShadow(1, 3, "#8f2518", 3);
 
     offer.add([rewardRibbon, coinIcon, rewardText]);
   }

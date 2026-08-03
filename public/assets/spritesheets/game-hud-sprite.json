@@ -444,7 +444,7 @@
     "button-close-normal": {
       "filename": "button-close-normal",
       "frame": {
-        "x": 289,
+        "x": 0,
         "y": 710,
         "w": 70,
         "h": 73
@@ -465,7 +465,7 @@
     "button-close-pressed": {
       "filename": "button-close-pressed",
       "frame": {
-        "x": 369,
+        "x": 80,
         "y": 710,
         "w": 70,
         "h": 73
@@ -486,7 +486,7 @@
     "shine_effect": {
       "filename": "shine_effect",
       "frame": {
-        "x": 449,
+        "x": 160,
         "y": 710,
         "w": 92,
         "h": 93
@@ -507,7 +507,7 @@
     "clock-icon": {
       "filename": "clock-icon",
       "frame": {
-        "x": 551,
+        "x": 262,
         "y": 710,
         "w": 22,
         "h": 22
@@ -528,7 +528,7 @@
     "shop-bunch-coin-2": {
       "filename": "shop-bunch-coin-2",
       "frame": {
-        "x": 0,
+        "x": 294,
         "y": 710,
         "w": 279,
         "h": 171
@@ -566,6 +566,48 @@
         "w": 22,
         "h": 22
       }
+    },
+    "round-blue-button": {
+      "filename": "round-blue-button",
+      "frame": {
+        "x": 32,
+        "y": 891,
+        "w": 69,
+        "h": 69
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 69,
+        "h": 69
+      },
+      "sourceSize": {
+        "w": 69,
+        "h": 69
+      }
+    },
+    "settings-icon": {
+      "filename": "settings-icon",
+      "frame": {
+        "x": 111,
+        "y": 891,
+        "w": 44,
+        "h": 44
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 44,
+        "h": 44
+      },
+      "sourceSize": {
+        "w": 44,
+        "h": 44
+      }
     }
   },
   "meta": {
@@ -573,8 +615,8 @@
     "version": "SpritePacker v.1.0.0",
     "image": "game-hud-sprite.png",
     "size": {
-      "w": 600,
-      "h": 913
+      "w": 605,
+      "h": 960
     },
     "scale": 1
   }

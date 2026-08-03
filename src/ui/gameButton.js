@@ -198,7 +198,13 @@ class GameButton extends Phaser.GameObjects.Container {
    * @param {string} [textureKey='spritesheet'] - The atlas texture key.
    * @returns {GameImage} The created image object.
    */
-  addIcon(texture, scale = 1, offsetX = 0, offsetY = 0, textureKey = "spritesheet") {
+  addIcon(
+    texture,
+    scale = 1,
+    offsetX = 0,
+    offsetY = 0,
+    textureKey = "spritesheet",
+  ) {
     const icon = new GameImage(
       this.scene,
       offsetX,

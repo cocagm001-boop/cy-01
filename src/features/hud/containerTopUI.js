@@ -27,12 +27,17 @@ class ContainerTopUI extends GameContainer {
       this.scene,
       0,
       0,
-      "settings_btn",
+      "round-blue-button",
       () => {
         this.scene.setSettingsVisibility(true);
       },
       this,
+      "navigation_up",
+      1.03,
+      { textureKey: "game-hud-sprite" },
     );
+    this.buttonSettings.addIcon("settings-icon", 1, 0, 0, "game-hud-sprite");
+    this.buttonSettings.setScale(0.5);
   }
 
   initBalanceUI() {
