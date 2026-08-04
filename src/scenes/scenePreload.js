@@ -409,10 +409,11 @@ class ScenePreload extends Phaser.Scene {
         1.1,
         {
           textureKey: "buttons-sprite",
-          pressedFrame: "home-hud-play-button-pressed",
         },
       );
-      this.imgTapWindow.addText("TAP_TO_PLAY", 52, "#fdfdfd", 0, 2);
+      this.imgTapWindow
+        .addText("TAP_TO_PLAY", 52, "#fdfdfd", 0, 2)
+        .setStroke("#12801d", 8);
 
       this.layoutUI(this.cameras.main.width, this.cameras.main.height);
       this.showHomeMenuAd();

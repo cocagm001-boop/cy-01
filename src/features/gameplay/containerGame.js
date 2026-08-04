@@ -626,7 +626,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
           "policko",
           0.9,
           "game-hud-sprite",
-        ), //.setScale(0.95),
+        ),
     );
     this.add(this.slotImages);
   }
