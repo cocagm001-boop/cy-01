@@ -23,7 +23,7 @@ const powerUpConfigs = [
     iconOffY: -4,
     price: POWERUP_PRICE_2,
     action: (scene) => scene.containerGame.powerupShuffleQueues(),
-    lockLevel: 6, // unlocked from level 6
+    lockLevel: 5, // unlocked from level 5
     hasLock: true,
   },
   {
@@ -34,7 +34,7 @@ const powerUpConfigs = [
     iconOffY: -6,
     price: POWERUP_PRICE_3,
     action: (scene) => scene.containerGame.powerupPickAny(),
-    lockLevel: 11, // unlocked from level 11
+    lockLevel: 10, // unlocked from level 10
     hasLock: true,
   },
 ];

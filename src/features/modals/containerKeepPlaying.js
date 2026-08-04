@@ -1,12 +1,16 @@
+import RexNinePatch from "phaser3-rex-plugins/plugins/ninepatch.js";
+
 // Constants used throughout the class
 const REVIVE_PRICE = 25;
-const COIN_BAR_Y_OFFSET = 65;
 const MESSAGE_TEXT_Y = 0;
 const KEEP_PLAYING_Y = -320;
 const NO_THANKS_Y = 460;
 const PLAY_ON_BUTTON_Y = 320;
 const PLAY_ON_BUTTON_OFFSET_X = 122;
 const PLAY_ON_BUTTON_SCALE = 0.72;
+const PLAY_ON_AD_BONUS_Y = 392;
+const PLAY_ON_AD_BONUS_WIDTH = 132;
+const PLAY_ON_AD_BONUS_HEIGHT = 34;
 const SHINE_ROTATION_DURATION = 15000;
 const SHINE_PULSE_DURATION = 2500;
 const MESSAGE_FONT_SIZE = 27;
@@ -32,6 +36,7 @@ class ContainerKeepPlaying extends GameContainer {
 
     this.createPlayOnCoinsButton();
     this.createPlayOnWithAdButton();
+    this.createPlayOnWithAdBonus();
     this.createCoinsUI();
 
     this.createCoinShine();
@@ -44,6 +49,7 @@ class ContainerKeepPlaying extends GameContainer {
       this.coinShine,
       this.buttonPlayOn,
       this.buttonPlayOnWithAd,
+      this.playOnWithAdBonus,
       this.textNoThanks,
     ]);
   }
@@ -123,13 +129,55 @@ class ContainerKeepPlaying extends GameContainer {
     this.buttonPlayOnWithAd.addIcon("ad_icon", 0.5, -86);
   }
 
+  createPlayOnWithAdBonus() {
+    this.playOnWithAdBonus = this.scene.add.container(
+      PLAY_ON_BUTTON_OFFSET_X,
+      PLAY_ON_AD_BONUS_Y,
+    );
+
+    const background = new RexNinePatch(this.scene, {
+      x: 0,
+      y: 0,
+      width: PLAY_ON_AD_BONUS_WIDTH,
+      height: PLAY_ON_AD_BONUS_HEIGHT,
+      key: "game-hud-sprite",
+      baseFrame: "game-hud-header-label-wrap",
+      columns: [50, undefined, 50],
+      rows: [20, undefined, 20],
+      preserveRatio: true,
+      stretchMode: "scale",
+    });
+
+    const coinIcon = new GameImage(
+      this.scene,
+      -42,
+      0,
+      "game-hud-coin-icon",
+      0.34,
+      "game-hud-sprite",
+    );
+    const bonusText = new GameText(
+      this.scene,
+      18,
+      0,
+      "+80 BONUS",
+      88,
+      17,
+      "#b37d00",
+      false,
+    ).setOrigin(0.5);
+
+    this.playOnWithAdBonus.add([background, coinIcon, bonusText]);
+  }
+
   createCoinsUI() {
     this.balanceUI = new ContainerBalanceUI(
       this.scene,
       0,
-      -DEFAULT_HEIGHT / 2 + COIN_BAR_Y_OFFSET,
-      () => this.scene.setShopVisibility(true),
+      0,
+      () => {},
     );
+    this.balanceUI.buttonCoins.background.disableInteractive();
     this.buttonCoins = this.balanceUI.buttonCoins;
     this.textCoins = this.balanceUI.textCoins;
     this.iconCoins = this.balanceUI.iconCoins;
@@ -232,10 +280,11 @@ class ContainerKeepPlaying extends GameContainer {
   resize({ width, height }) {
     const scale = Math.min(width / 550, 1);
     if (this.balanceUI) {
+      const offset = ContainerTopUI.BUTTON_OFFSET * scale;
       this.balanceUI.setBaseScale(scale);
       this.balanceUI.setPosition(
-        0,
-        -height / 2 + COIN_BAR_Y_OFFSET * scale,
+        width / 2 - offset - 50,
+        -height / 2 + offset,
       );
     }
   }

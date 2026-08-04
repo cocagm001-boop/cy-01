@@ -28,6 +28,8 @@ const SHOP_ACTION_BUTTON_TWEEN_DURATION = 160;
 const SHOP_ACTION_BUTTON_DOWN_DURATION = 120;
 const SHOP_ACTION_BUTTON_UP_DURATION = 220;
 const SHOP_SHINE_ROTATION_DURATION = 15000;
+const DAILY_REWARD_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const DAILY_REWARD_COINS = 100;
 const WATCH_REWARD_COINS = 100;
 
 class ContainerShop extends GameContainer {
@@ -40,6 +42,8 @@ class ContainerShop extends GameContainer {
     this.offers = [];
     this.dailyTimerText = null;
     this.dailyRewardTimerEvent = null;
+    this.dailyRewardButton = null;
+    this.dailyRewardClaimInProgress = false;
     this.watchRewardInProgress = false;
 
     this.initContainer();
@@ -110,6 +114,8 @@ class ContainerShop extends GameContainer {
       () => this.claimDailyReward(),
       { translatable: true },
     );
+    this.dailyRewardButton = actionButton;
+    this.refreshDailyRewardButton();
     offer.add(actionButton);
 
     return offer;
@@ -504,9 +510,25 @@ class ContainerShop extends GameContainer {
   }
 
   claimDailyReward() {
-    playSound(this.scene, "incorrect_button");
+    if (
+      this.dailyRewardClaimInProgress ||
+      !this.isDailyRewardAvailable()
+    ) {
+      playSound(this.scene, "incorrect_button");
+      this.updateDailyRewardTimer();
+      return;
+    }
 
-    // Add your daily reward logic here.
+    this.dailyRewardClaimInProgress = true;
+    DailyRewardNextAt = Date.now() + DAILY_REWARD_COOLDOWN_MS;
+    GameData.Save();
+    this.updateDailyRewardTimer();
+    playSound(this.scene, "reward");
+
+    this.scene.rewardCoins(DAILY_REWARD_COINS, () => {
+      this.dailyRewardClaimInProgress = false;
+      this.updateDailyRewardTimer();
+    });
   }
 
   watchRewardedAd() {
@@ -554,15 +576,11 @@ class ContainerShop extends GameContainer {
     }
 
     this.dailyTimerText.setNewText(this.getDailyRewardTimerText());
+    this.refreshDailyRewardButton();
   }
 
   getDailyRewardTimerText() {
-    const now = new Date();
-    const nextReset = new Date(now);
-
-    nextReset.setHours(24, 0, 0, 0);
-
-    const remainingMs = Math.max(0, nextReset.getTime() - now.getTime());
+    const remainingMs = this.getDailyRewardRemainingMs();
 
     const totalSeconds = Math.floor(remainingMs / 1000);
     const hours = Math.floor(totalSeconds / 3600);
@@ -574,6 +592,27 @@ class ContainerShop extends GameContainer {
       this.formatTimerPart(minutes),
       this.formatTimerPart(seconds),
     ].join(":");
+  }
+
+  getDailyRewardRemainingMs() {
+    return Math.max(0, DailyRewardNextAt - Date.now());
+  }
+
+  isDailyRewardAvailable() {
+    return this.getDailyRewardRemainingMs() <= 0;
+  }
+
+  refreshDailyRewardButton() {
+    if (!this.dailyRewardButton) {
+      return;
+    }
+
+    if (this.isDailyRewardAvailable() && !this.dailyRewardClaimInProgress) {
+      this.dailyRewardButton.unlock(true);
+      return;
+    }
+
+    this.dailyRewardButton.lock(true);
   }
 
   formatTimerPart(value) {

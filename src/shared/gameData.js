@@ -23,6 +23,7 @@ const DEFAULT_STATE = {
   language: 0, // 0 = not set, 1..N = language index from LANGUAGES
   currentLevel: 1,
   coins: 0,
+  dailyRewardNextAt: 0,
   changedLanguage: false,
   powerUps: [0, 0, 0],
 };
@@ -34,6 +35,7 @@ let MusicVolume = DEFAULT_STATE.musicVolume;
 let Language = DEFAULT_STATE.language;
 let CurrentLevel = DEFAULT_STATE.currentLevel;
 let Coins = DEFAULT_STATE.coins;
+let DailyRewardNextAt = DEFAULT_STATE.dailyRewardNextAt;
 let ChangedLanguage = DEFAULT_STATE.changedLanguage;
 let PowerUps = [...DEFAULT_STATE.powerUps];
 
@@ -63,6 +65,7 @@ const GameData = {
     MusicVolume = DEFAULT_STATE.musicVolume;
     CurrentLevel = DEFAULT_STATE.currentLevel;
     Coins = DEFAULT_STATE.coins;
+    DailyRewardNextAt = DEFAULT_STATE.dailyRewardNextAt;
     ChangedLanguage = DEFAULT_STATE.changedLanguage;
 
     // If no language was forced via URL, set default language (2)
@@ -101,6 +104,7 @@ const GameData = {
       MusicVolume = savedData.MusicVolume;
       CurrentLevel = savedData.CurrentLevel;
       Coins = savedData.Coins;
+      DailyRewardNextAt = Number(savedData.DailyRewardNextAt) || 0;
       PowerUps = savedData.PowerUps;
       ChangedLanguage = savedData.ChangedLanguage;
 
@@ -132,6 +136,7 @@ const GameData = {
       Language,
       CurrentLevel,
       Coins,
+      DailyRewardNextAt,
       PowerUps,
     };
 
@@ -194,6 +199,13 @@ const gameState = {
   },
   set Coins(value) {
     Coins = value;
+  },
+
+  get DailyRewardNextAt() {
+    return DailyRewardNextAt;
+  },
+  set DailyRewardNextAt(value) {
+    DailyRewardNextAt = value;
   },
 
   get ChangedLanguage() {
@@ -262,6 +274,13 @@ src.exposeAccessors({
       Coins = value;
     },
   },
+  DailyRewardNextAt: {
+    configurable: true,
+    get: () => DailyRewardNextAt,
+    set: (value) => {
+      DailyRewardNextAt = value;
+    },
+  },
   ChangedLanguage: {
     configurable: true,
     get: () => ChangedLanguage,
@@ -287,6 +306,7 @@ export {
   Language,
   CurrentLevel,
   Coins,
+  DailyRewardNextAt,
   ChangedLanguage,
   PowerUps,
   gameState,
