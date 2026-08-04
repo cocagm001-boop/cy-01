@@ -108,7 +108,7 @@ class SceneGame extends Phaser.Scene {
     this.containerTopUI = new ContainerTopUI(this);
 
     this.darkOverlay = this.add
-      .rectangle(0, 0, MAX_WIDTH, MAX_HEIGHT, "0x00000C", 0.9)
+      .rectangle(0, 0, MAX_WIDTH, MAX_HEIGHT, "0x03000C", 0.9)
       .setInteractive()
       .setOrigin(0)
       .setAlpha(0);

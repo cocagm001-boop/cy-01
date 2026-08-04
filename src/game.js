@@ -13,7 +13,7 @@ const config = {
   },
   fps: { target: 60, forceSetTimeOut: !1, smoothStep: !1 },
   id: "gameCanvas",
-  backgroundColor: "#515099",
+  backgroundColor: "#465DA8",
   scene: [ScenePreload, SceneGame],
 };
 const phaserInit = () => {

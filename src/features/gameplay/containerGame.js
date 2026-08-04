@@ -547,8 +547,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
         0,
         1,
       );
-      const easedFade =
-        fadeProgress * fadeProgress * (3 - 2 * fadeProgress);
+      const easedFade = fadeProgress * fadeProgress * (3 - 2 * fadeProgress);
       const alpha = easedFade * CONVEYOR_ARROW_MAX_ALPHA;
 
       arrow
@@ -618,8 +617,16 @@ class ContainerGame extends Phaser.GameObjects.Container {
     if (this.slotImages?.length) {
       this.slotImages.forEach((img) => img.destroy());
     }
-    this.slotImages = this.slotPositions.map((pos) =>
-      new GameImage(this.scene, pos.x, pos.y + 15, "policko").setScale(0.95),
+    this.slotImages = this.slotPositions.map(
+      (pos) =>
+        new GameImage(
+          this.scene,
+          pos.x,
+          pos.y + 15,
+          "policko",
+          0.9,
+          "game-hud-sprite",
+        ), //.setScale(0.95),
     );
     this.add(this.slotImages);
   }

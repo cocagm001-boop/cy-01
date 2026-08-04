@@ -608,6 +608,27 @@
         "w": 44,
         "h": 44
       }
+    },
+    "policko": {
+      "filename": "policko",
+      "frame": {
+        "x": 165,
+        "y": 891,
+        "w": 87,
+        "h": 87
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 87,
+        "h": 87
+      },
+      "sourceSize": {
+        "w": 87,
+        "h": 87
+      }
     }
   },
   "meta": {
@@ -615,8 +636,8 @@
     "version": "SpritePacker v.1.0.0",
     "image": "game-hud-sprite.png",
     "size": {
-      "w": 605,
-      "h": 960
+      "w": 612,
+      "h": 978
     },
     "scale": 1
   }
