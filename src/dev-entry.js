@@ -18,6 +18,7 @@ const loadGame = async () => {
   await import("./ui/decoratedGameText.js");
   await import("./ui/gameButton.js");
   await import("./ui/gameContainer.js");
+  await import("./features/hud/containerBalanceUI.js");
   await import("./features/gameplay/yarnBall.js");
   await import("./features/gameplay/containerGrid.js");
   await import("./features/gameplay/containerGame.js");

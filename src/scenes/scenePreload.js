@@ -252,7 +252,8 @@ class ScenePreload extends Phaser.Scene {
       "assets/spritesheets/buttons-sprite.webp",
       "assets/spritesheets/buttons-sprite.json",
     );
-    this.load.json("levels", "assets/levels/levels.json");
+    // this.load.json("levels", "assets/levels/levels.json");
+    this.load.json("levels", "assets/levels/levels_200_medium.json");
     this.load.json("yarn-palette", "assets/levels/yarn-palette.json");
 
     // Sound effects and music

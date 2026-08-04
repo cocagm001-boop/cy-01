@@ -18,7 +18,7 @@ const powerUpConfigs = [
   {
     index: 1,
     x: 0,
-    iconKey: "booster_2",
+    iconKey: "booster_3",
     iconOffX: 0,
     iconOffY: -4,
     price: POWERUP_PRICE_2,
@@ -29,7 +29,7 @@ const powerUpConfigs = [
   {
     index: 2,
     x: 120,
-    iconKey: "booster_3",
+    iconKey: "booster_2",
     iconOffX: 0,
     iconOffY: -6,
     price: POWERUP_PRICE_3,

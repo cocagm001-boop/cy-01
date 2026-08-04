@@ -98,15 +98,6 @@
     "ru": "Продолжить",
     "pt": "Continuar"
   },
-  "HOLD": {
-    "en": "HOLD TO SEE THE BOARD",
-    "es": "Mantén pulsado para ver el tablero",
-    "de": "Halten, um das Spielfeld zu sehen",
-    "it": "Tieni premuto per vedere il tabellone",
-    "fr": "Maintenez pour voir le plateau",
-    "ru": "Удерживайте, чтобы увидеть поле",
-    "pt": "Segure para ver o tabuleiro"
-  },
   "CLAIM": {
     "en": "CLAIM",
     "es": "Reclamar",

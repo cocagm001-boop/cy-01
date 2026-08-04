@@ -5,7 +5,7 @@ const gameConfig = {
   removeGameInit: false,
   inlLogoAllowed: true,
   cheatVersion: false,
-  debugVersion: false,
+  debugVersion: true,
 };
 
 const getUrlParams = () => {

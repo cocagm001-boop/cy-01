@@ -28,6 +28,7 @@ const SHOP_ACTION_BUTTON_TWEEN_DURATION = 160;
 const SHOP_ACTION_BUTTON_DOWN_DURATION = 120;
 const SHOP_ACTION_BUTTON_UP_DURATION = 220;
 const SHOP_SHINE_ROTATION_DURATION = 15000;
+const WATCH_REWARD_COINS = 100;
 
 class ContainerShop extends GameContainer {
   constructor(scene, x = 0, y = 0) {
@@ -39,6 +40,7 @@ class ContainerShop extends GameContainer {
     this.offers = [];
     this.dailyTimerText = null;
     this.dailyRewardTimerEvent = null;
+    this.watchRewardInProgress = false;
 
     this.initContainer();
   }
@@ -128,6 +130,7 @@ class ContainerShop extends GameContainer {
         textWidthRatio: 0.68,
       },
     );
+    this.watchRewardButton = actionButton;
     offer.add(actionButton);
 
     return offer;
@@ -507,9 +510,18 @@ class ContainerShop extends GameContainer {
   }
 
   watchRewardedAd() {
-    playSound(this.scene, "incorrect_button");
+    if (this.watchRewardInProgress) {
+      return;
+    }
 
-    // Add your rewarded ad logic here.
+    this.watchRewardInProgress = true;
+    this.watchRewardButton?.lock();
+    playSound(this.scene, "reward");
+
+    this.scene.rewardCoins(WATCH_REWARD_COINS, () => {
+      this.watchRewardInProgress = false;
+      this.watchRewardButton?.unlock();
+    });
   }
 
   purchaseCoins() {

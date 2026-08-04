@@ -25,6 +25,7 @@ class SceneGame extends Phaser.Scene {
     this.PAUSED = false;
     this._setupExternalCallbacks();
     this._setupFocusHandlers();
+    this._setupDebugLevelControls();
     this.ACTIVE_GAME_TEXTS = [];
     this.gamePaused = false;
     this._createAnimations();
@@ -61,6 +62,25 @@ class SceneGame extends Phaser.Scene {
     events.addListener(Phaser.Core.Events.VISIBLE, this.onGameResume, this);
     events.addListener(Phaser.Core.Events.HIDDEN, this.onGamePause, this);
     events.addListener(Phaser.Core.Events.BLUR, this.onGamePause, this);
+  }
+
+  _setupDebugLevelControls() {
+    if (!gameConfig.debugVersion || !this.input?.keyboard) return;
+
+    this.debugLevelKeyHandler = (event) => {
+      if (event.repeat) return;
+
+      const key = event.code || event.key;
+      if (key === "ArrowLeft" || key === "Left") {
+        event.preventDefault();
+        this.switchDebugLevel(-1);
+      } else if (key === "ArrowRight" || key === "Right") {
+        event.preventDefault();
+        this.switchDebugLevel(1);
+      }
+    };
+
+    this.input.keyboard.on("keydown", this.debugLevelKeyHandler, this);
   }
 
   // --------------------------------------------------------------------------
@@ -234,7 +254,7 @@ class SceneGame extends Phaser.Scene {
     this.updatePowerups();
 
     if (this.containerKeepPlaying.buttonPlayOn) {
-      this.containerKeepPlaying.buttonPlayOn.texts[0].setText(
+      this.containerKeepPlaying.buttonPlayOn.texts[0].setNewText(
         `${STR("PLAY_ON")} ${REVIVE_PRICE}`,
       );
     }
@@ -326,8 +346,22 @@ class SceneGame extends Phaser.Scene {
     }
   }
 
-  _animateCoinReward(targetCoins) {
+  rewardCoins(amount, onComplete) {
+    if (amount <= 0) {
+      onComplete?.call(this);
+      return;
+    }
+
+    this._animateCoinReward(Coins + amount, onComplete);
+  }
+
+  _animateCoinReward(targetCoins, onComplete = () => this.onGameStart()) {
     const coinDifference = targetCoins - Coins;
+    if (coinDifference <= 0) {
+      onComplete?.call(this);
+      return;
+    }
+
     const stepCount = Math.min(
       Math.ceil(coinDifference / COIN_ANIM_STEP_DIVISOR),
       MAX_COINS,
@@ -357,7 +391,7 @@ class SceneGame extends Phaser.Scene {
           if (i === stepCount - 1) {
             Coins = targetCoins;
             GameData.Save();
-            this.onGameStart();
+            onComplete?.call(this);
           } else {
             Coins += coinIncrement;
           }
@@ -397,6 +431,18 @@ class SceneGame extends Phaser.Scene {
   // --------------------------------------------------------------------------
   // Game lifecycle
   // --------------------------------------------------------------------------
+  switchDebugLevel(direction) {
+    if (!gameConfig.debugVersion) return;
+
+    const nextLevel = Math.max(1, CurrentLevel + direction);
+    if (nextLevel === CurrentLevel) return;
+
+    CurrentLevel = nextLevel;
+    this.containerGame?.pauseYarnSounds();
+    stopMusic();
+    this.scene.restart();
+  }
+
   revive() {
     this.revived++;
     this.gamePaused = false;
@@ -580,6 +626,7 @@ class SceneGame extends Phaser.Scene {
             this.containerKeepPlaying.showContainer();
             this.containerKeepPlaying.textNoThanks.setInteractive();
             this.containerKeepPlaying.buttonPlayOn.unlock();
+            this.containerKeepPlaying.buttonPlayOnWithAd.unlock();
           } else {
             this.containerGameOver.updateGameOver(false);
             this.setGameOverVisibility(true);
@@ -702,6 +749,10 @@ class SceneGame extends Phaser.Scene {
     events.off(Phaser.Core.Events.VISIBLE, this.onGameResume, this);
     events.off(Phaser.Core.Events.HIDDEN, this.onGamePause, this);
     events.off(Phaser.Core.Events.BLUR, this.onGamePause, this);
+    if (this.debugLevelKeyHandler && this.input?.keyboard) {
+      this.input.keyboard.off("keydown", this.debugLevelKeyHandler, this);
+      this.debugLevelKeyHandler = null;
+    }
     this.scale.off("resize", this.resize, this);
   }
 }

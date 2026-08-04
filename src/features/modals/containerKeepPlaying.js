@@ -1,19 +1,17 @@
 // Constants used throughout the class
 const REVIVE_PRICE = 25;
 const COIN_BAR_Y_OFFSET = 65;
-const COIN_TEXT_OFFSET_X = 25;
-const COIN_TEXT_OFFSET_Y = -27;
-const COIN_ICON_OFFSET_X = -53;
-const COIN_ICON_OFFSET_Y = -26;
-const HOLD_TEXT_Y = 0;
+const MESSAGE_TEXT_Y = 0;
 const KEEP_PLAYING_Y = -320;
 const NO_THANKS_Y = 460;
 const PLAY_ON_BUTTON_Y = 320;
+const PLAY_ON_BUTTON_OFFSET_X = 122;
+const PLAY_ON_BUTTON_SCALE = 0.72;
 const SHINE_ROTATION_DURATION = 15000;
 const SHINE_PULSE_DURATION = 2500;
-const ALPHA_TWEEN_DURATION = 250;
-const HOLD_FONT_SIZE = 24;
-const COINS_FONT_SIZE = 38;
+const MESSAGE_FONT_SIZE = 27;
+const PROGRESS_MESSAGE =
+  "Don't lose your progress!\nKeep going and finish the level!";
 
 class ContainerKeepPlaying extends GameContainer {
   /**
@@ -29,11 +27,11 @@ class ContainerKeepPlaying extends GameContainer {
   }
 
   initContainer() {
-    this.createHoldOverlay();
     this.createTextKeepPlaying();
-    this.createTextHold();
+    this.createTextProgressMessage();
 
     this.createPlayOnCoinsButton();
+    this.createPlayOnWithAdButton();
     this.createCoinsUI();
 
     this.createCoinShine();
@@ -41,11 +39,11 @@ class ContainerKeepPlaying extends GameContainer {
 
     // Add all children to the container
     this.add([
-      this.holdOverlay,
       this.textKeepPlaying,
-      this.textHold,
+      this.textProgressMessage,
       this.coinShine,
       this.buttonPlayOn,
+      this.buttonPlayOnWithAd,
       this.textNoThanks,
     ]);
   }
@@ -53,23 +51,6 @@ class ContainerKeepPlaying extends GameContainer {
   // --------------------------------------------------------------------
   // UI Element Creators
   // --------------------------------------------------------------------
-
-  createHoldOverlay() {
-    this.holdOverlay = this.scene.add
-      .rectangle(0, 0, MAX_WIDTH, MAX_HEIGHT, 0x000000, 0)
-      .setInteractive({ useHandCursor: true })
-      .setOrigin(0.5);
-
-    this.holdOverlay.on("pointerdown", () => {
-      this.scene.tweenDarkOverlay(false);
-      AlphaTween(this.scene, this, 1e-4, ALPHA_TWEEN_DURATION);
-    });
-
-    this.holdOverlay.on("pointerup", () => {
-      this.scene.tweenDarkOverlay(true);
-      AlphaTween(this.scene, this, 1, ALPHA_TWEEN_DURATION);
-    });
-  }
 
   createTextKeepPlaying() {
     this.textKeepPlaying = new DecoratedGameText(
@@ -87,72 +68,79 @@ class ContainerKeepPlaying extends GameContainer {
     );
   }
 
-  createTextHold() {
-    this.textHold = new GameText(
+  createTextProgressMessage() {
+    this.textProgressMessage = new GameText(
       this.scene,
       0,
-      HOLD_TEXT_Y,
-      "HOLD",
-      400,
-      HOLD_FONT_SIZE,
+      MESSAGE_TEXT_Y,
+      PROGRESS_MESSAGE,
+      470,
+      MESSAGE_FONT_SIZE,
       "#fdfdfd",
+      false,
     );
+    this.textProgressMessage.setLineSpacing(-4);
   }
 
   createPlayOnCoinsButton() {
     this.buttonPlayOn = new GameButton(
       this.scene,
-      0,
+      -PLAY_ON_BUTTON_OFFSET_X,
       PLAY_ON_BUTTON_Y,
       "green_btn",
       () => this.clickedPlayOnCoins(),
       this,
       "",
     );
+    this.buttonPlayOn.setBaseScale(PLAY_ON_BUTTON_SCALE);
     const buttonText = STR("PLAY_ON") + " " + REVIVE_PRICE;
-    this.buttonPlayOn.addText(buttonText, 30, "#fdfdfd", -24, 0, true, 0.5);
+    this.buttonPlayOn.addText(buttonText, 30, "#fdfdfd", -24, 0, true, 0.56);
     this.buttonPlayOn.texts[0].setStroke("#23750b", 6);
     this.buttonPlayOn.addIcon("coin", 0.5, 92);
   }
 
+  createPlayOnWithAdButton() {
+    this.buttonPlayOnWithAd = new GameButton(
+      this.scene,
+      PLAY_ON_BUTTON_OFFSET_X,
+      PLAY_ON_BUTTON_Y,
+      "green_btn",
+      () => this.clickedPlayOnWithAd(),
+      this,
+      "",
+    );
+    this.buttonPlayOnWithAd.setBaseScale(PLAY_ON_BUTTON_SCALE);
+    this.buttonPlayOnWithAd.addText(
+      "PLAY_ON",
+      30,
+      "#fdfdfd",
+      20,
+      0,
+      true,
+      0.55,
+    );
+    this.buttonPlayOnWithAd.texts[0].setStroke("#23750b", 6);
+    this.buttonPlayOnWithAd.addIcon("ad_icon", 0.5, -86);
+  }
+
   createCoinsUI() {
-    this.containerLevelUI = this.scene.add.container(
+    this.balanceUI = new ContainerBalanceUI(
+      this.scene,
       0,
       -DEFAULT_HEIGHT / 2 + COIN_BAR_Y_OFFSET,
+      () => this.scene.setShopVisibility(true),
     );
-
-    this.windowCoins = new GameImage(this.scene, 0, -23, "coins_bar");
-    this.textCoins = new GameText(
-      this.scene,
-      COIN_TEXT_OFFSET_X,
-      COIN_TEXT_OFFSET_Y,
-      Coins,
-      110,
-      COINS_FONT_SIZE,
-      "#2a2a5f",
-      false,
-    );
-    this.iconCoins = new GameImage(
-      this.scene,
-      COIN_ICON_OFFSET_X,
-      COIN_ICON_OFFSET_Y,
-      "coin",
-      0.5,
-    );
-
-    this.containerLevelUI.add([
-      this.windowCoins,
-      this.textCoins,
-      this.iconCoins,
-    ]);
-    this.add(this.containerLevelUI);
+    this.buttonCoins = this.balanceUI.buttonCoins;
+    this.textCoins = this.balanceUI.textCoins;
+    this.iconCoins = this.balanceUI.iconCoins;
+    this.add(this.balanceUI);
   }
 
   createCoinShine() {
     this.coinShine = new GameImage(
       this.scene,
       0,
-      this.buttonPlayOn.y,
+      PLAY_ON_BUTTON_Y,
       "shine",
       1,
     );
@@ -202,6 +190,7 @@ class ContainerKeepPlaying extends GameContainer {
   clickedNoThanks() {
     this.textNoThanks.disableInteractive();
     this.buttonPlayOn.lock();
+    this.buttonPlayOnWithAd.lock();
     this.hideContainer(() => {
       this.scene.tweenDarkOverlay(true);
       this.scene.containerGameOver.updateGameOver(false);
@@ -213,6 +202,7 @@ class ContainerKeepPlaying extends GameContainer {
     if (Coins >= REVIVE_PRICE) {
       this.textNoThanks.disableInteractive();
       this.buttonPlayOn.lock();
+      this.buttonPlayOnWithAd.lock();
       Coins -= REVIVE_PRICE;
       this.scene.updateCoins();
       this.scene.revive();
@@ -223,21 +213,27 @@ class ContainerKeepPlaying extends GameContainer {
     }
   }
 
+  clickedPlayOnWithAd() {
+    this.textNoThanks.disableInteractive();
+    this.buttonPlayOn.lock();
+    this.buttonPlayOnWithAd.lock();
+    this.scene.revive();
+    playSound(this.scene, "reward");
+  }
+
   // --------------------------------------------------------------------
   // Public Methods
   // --------------------------------------------------------------------
 
   updateCoins() {
-    if (this.textCoins) {
-      this.textCoins.setText(Coins);
-    }
+    this.balanceUI?.updateCoins();
   }
 
   resize({ width, height }) {
     const scale = Math.min(width / 550, 1);
-    if (this.containerLevelUI) {
-      this.containerLevelUI.setScale(scale);
-      this.containerLevelUI.setPosition(
+    if (this.balanceUI) {
+      this.balanceUI.setBaseScale(scale);
+      this.balanceUI.setPosition(
         0,
         -height / 2 + COIN_BAR_Y_OFFSET * scale,
       );

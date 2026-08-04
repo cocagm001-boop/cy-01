@@ -101,6 +101,8 @@ class ContainerWellDone extends GameContainer {
       iconX,
       POSITIONS.BAR_Y,
       BAR_KEYS.ICON_BASE + "1",
+      1,
+      "game-hud-sprite",
     );
   }
 
