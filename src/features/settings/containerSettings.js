@@ -3,8 +3,9 @@ const POPUP_ATLAS = "popup-sprite";
 const BUTTON_TEXT_COLOR = "#ffffff";
 const BUTTON_FONT_SIZE = 34;
 
-const BUTTON_START_Y = -120;
+const BUTTON_START_Y = -90;
 const BUTTON_VERTICAL_SPACING = 100;
+const BUTTON_HORIZONTAL_SPACING = 170; // Spacing for horizontal square buttons
 
 class ContainerSettings extends GameContainer {
   constructor(scene, x = 0, y = 0) {
@@ -51,39 +52,43 @@ class ContainerSettings extends GameContainer {
 
     const buttonY = (index) => BUTTON_START_Y + index * BUTTON_VERTICAL_SPACING;
 
+    // Music and Sound placed horizontally on row 0, without titles (icon-only square buttons)
     this.buttonMusic = this.createPopupButton({
+      x: -BUTTON_HORIZONTAL_SPACING / 2,
       y: buttonY(0),
-      title: "MUSIC",
       icon: this.getMusicIcon(),
+      iconX: 0,
       onClick: () => this.toggleMusic(),
+      background: "green-square-button-normal",
+      pressed: "green-square-button-pressed",
     });
 
     this.buttonSound = this.createPopupButton({
-      y: buttonY(1),
-      title: "SOUND",
+      x: BUTTON_HORIZONTAL_SPACING / 2,
+      y: buttonY(0),
       icon: this.getSoundIcon(),
+      iconX: 0,
       onClick: () => this.toggleSound(),
+      background: "green-square-button-normal",
+      pressed: "green-square-button-pressed",
     });
 
+    // Shifted down to row 1 and 2 respectively
     this.buttonRestart = this.createPopupButton({
-      y: buttonY(2),
+      y: buttonY(1),
       title: "RESTART",
       icon: "setup-restart-icon",
       onClick: () => this.scene.restartLevel(),
     });
 
     this.buttonHome = this.createPopupButton({
-      y: buttonY(3),
+      y: buttonY(2),
       title: "HOME",
       icon: "setup-home-icon",
       background: "blue-button-257x84",
       pressed: "blue-button-257x84-pressed",
-
-      // Layout adapted for the narrower button.
-      // iconX: -62,
       textX: 30,
       textWidth: 125,
-
       onClick: () => this.scene.goHome(),
     });
 
@@ -130,17 +135,20 @@ class ContainerSettings extends GameContainer {
 
     button.addIcon(icon, iconScale, iconX, iconY, POPUP_ATLAS);
 
-    button
-      .addText(
-        title,
-        BUTTON_FONT_SIZE,
-        BUTTON_TEXT_COLOR,
-        textX,
-        textY,
-        true,
-        textWidth / button.background.width,
-      )
-      .setShadow(2, 3, "#366529", 2);
+    // Only add text if a title is provided
+    if (title) {
+      button
+        .addText(
+          title,
+          BUTTON_FONT_SIZE,
+          BUTTON_TEXT_COLOR,
+          textX,
+          textY,
+          true,
+          textWidth / button.background.width,
+        )
+        .setShadow(2, 3, "#366529", 2);
+    }
 
     return button;
   }
@@ -163,7 +171,6 @@ class ContainerSettings extends GameContainer {
 
   updateAudioButtons() {
     this.buttonMusic.icons[0].setTexture(POPUP_ATLAS, this.getMusicIcon());
-
     this.buttonSound.icons[0].setTexture(POPUP_ATLAS, this.getSoundIcon());
   }
 

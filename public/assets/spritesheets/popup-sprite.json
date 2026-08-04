@@ -381,7 +381,7 @@
     "ribbon-blue-shop-item-bg": {
       "filename": "ribbon-blue-shop-item-bg",
       "frame": {
-        "x": 572,
+        "x": 190,
         "y": 898,
         "w": 212,
         "h": 100
@@ -402,7 +402,7 @@
     "shop-item-container": {
       "filename": "shop-item-container",
       "frame": {
-        "x": 190,
+        "x": 412,
         "y": 898,
         "w": 372,
         "h": 302
@@ -440,6 +440,48 @@
         "w": 464,
         "h": 100
       }
+    },
+    "green-square-button-normal": {
+      "filename": "green-square-button-normal",
+      "frame": {
+        "x": 474,
+        "y": 1210,
+        "w": 78,
+        "h": 83
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 78,
+        "h": 83
+      },
+      "sourceSize": {
+        "w": 78,
+        "h": 83
+      }
+    },
+    "green-square-button-pressed": {
+      "filename": "green-square-button-pressed",
+      "frame": {
+        "x": 562,
+        "y": 1210,
+        "w": 78,
+        "h": 83
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 78,
+        "h": 83
+      },
+      "sourceSize": {
+        "w": 78,
+        "h": 83
+      }
     }
   },
   "meta": {
@@ -447,7 +489,7 @@
     "version": "SpritePacker v.1.0.0",
     "image": "popup-sprite.png",
     "size": {
-      "w": 798,
+      "w": 806,
       "h": 1310
     },
     "scale": 1
