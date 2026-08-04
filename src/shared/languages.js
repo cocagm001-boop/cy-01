@@ -1,3 +1,5 @@
+import { PlatformService } from "../sdk/PlatformService.js";
+
 // --- External global state ---
 let langFromURL = false;
 let languages = null;
@@ -152,7 +154,7 @@ const normalizeLanguage = (language) => {
  * 3. Browser language
  * 4. English fallback
  */
-const loadLanguageSettings = () => {
+const loadLanguageSettings = async () => {
   const instance = Languages.instance;
 
   if (!instance) {
@@ -166,7 +168,15 @@ const loadLanguageSettings = () => {
   langFromURL = false;
   instance.language = "en";
 
+  let sdkLang = null;
+  try {
+    sdkLang = await PlatformService.getLanguage();
+  } catch (error) {
+    console.warn("Could not read platform language", error);
+  }
+
   const browserLang =
+    sdkLang ||
     navigator.userLanguage ||
     navigator.language ||
     navigator.languages?.[0] ||

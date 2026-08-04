@@ -153,6 +153,7 @@ class ContainerShop extends GameContainer {
       () => this.purchaseCoins(),
       { fontSize: 25 },
     );
+    this.purchaseButton = actionButton;
     offer.add(actionButton);
 
     return offer;
@@ -538,18 +539,50 @@ class ContainerShop extends GameContainer {
 
     this.watchRewardInProgress = true;
     this.watchRewardButton?.lock();
-    playSound(this.scene, "reward");
+    let rewardGranted = false;
 
-    this.scene.rewardCoins(WATCH_REWARD_COINS, () => {
-      this.watchRewardInProgress = false;
-      this.watchRewardButton?.unlock();
+    PlatformGame.showRewardedAd({
+      placement: "shop_coins",
+      onRewarded: () => {
+        rewardGranted = true;
+        playSound(this.scene, "reward");
+        this.scene.rewardCoins(WATCH_REWARD_COINS, () => {
+          this.watchRewardInProgress = false;
+          this.watchRewardButton?.unlock();
+        });
+      },
+      onClosed: () => {
+        if (this.watchRewardInProgress && !rewardGranted) {
+          this.watchRewardInProgress = false;
+          this.watchRewardButton?.unlock();
+        }
+      },
+      onFailed: () => {
+        this.watchRewardInProgress = false;
+        this.watchRewardButton?.unlock();
+        playSound(this.scene, "incorrect_button");
+      },
     });
   }
 
-  purchaseCoins() {
-    playSound(this.scene, "incorrect_button");
+  async purchaseCoins() {
+    if (this.purchaseInProgress) {
+      return;
+    }
 
-    // Add your in-app purchase logic here.
+    this.purchaseInProgress = true;
+    this.purchaseButton?.lock();
+
+    try {
+      await PlatformGame.purchaseCoins500("shop");
+      this.updateCoins();
+    } catch (error) {
+      console.warn("coins_500 purchase failed", error);
+      playSound(this.scene, "incorrect_button");
+    } finally {
+      this.purchaseInProgress = false;
+      this.purchaseButton?.unlock();
+    }
   }
 
   updateCoins() {

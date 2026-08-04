@@ -69,9 +69,20 @@ const phaserInit = () => {
   helper.game.onGameInitialized();
 };
 helper.game.gameInit = phaserInit;
-window.addEventListener("load", () => {
-  !1 === gameConfig.removeGameInit && helper.game.gameInit();
-});
+
+let gameInitRequested = false;
+const requestGameInit = () => {
+  if (gameInitRequested || gameConfig.removeGameInit !== false) return;
+
+  gameInitRequested = true;
+  helper.game.gameInit();
+};
+
+if (document.readyState === "complete") {
+  requestGameInit();
+} else {
+  window.addEventListener("load", requestGameInit, { once: true });
+}
 window.addEventListener("contextmenu", (a) => {
   a.preventDefault();
 });

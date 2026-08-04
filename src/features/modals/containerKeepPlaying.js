@@ -265,8 +265,29 @@ class ContainerKeepPlaying extends GameContainer {
     this.textNoThanks.disableInteractive();
     this.buttonPlayOn.lock();
     this.buttonPlayOnWithAd.lock();
-    this.scene.revive();
-    playSound(this.scene, "reward");
+
+    let rewarded = false;
+    PlatformGame.showRewardedAd({
+      placement: "revive",
+      onRewarded: () => {
+        rewarded = true;
+        this.scene.revive();
+        playSound(this.scene, "reward");
+      },
+      onClosed: () => {
+        if (!rewarded) {
+          this.textNoThanks.setInteractive({ useHandCursor: true });
+          this.buttonPlayOn.unlock();
+          this.buttonPlayOnWithAd.unlock();
+        }
+      },
+      onFailed: () => {
+        this.textNoThanks.setInteractive({ useHandCursor: true });
+        this.buttonPlayOn.unlock();
+        this.buttonPlayOnWithAd.unlock();
+        playSound(this.scene, "incorrect_button");
+      },
+    });
   }
 
   // --------------------------------------------------------------------

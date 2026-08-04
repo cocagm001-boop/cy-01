@@ -7,12 +7,15 @@ const loadGame = async () => {
   await import("./platform/platform-config.js");
   await import("./platform/game-platform-helper.js");
   await import("./platform/platform-services.js");
+  await import("./sdk/PlatformService.js");
   await import("./shared/domHelpers.js");
   await import("./shared/audioManager.js");
   await import("./shared/tweenHelpers.js");
   await import("./shared/gameData.js");
   await import("./shared/gameSettings.js");
   await import("./shared/languages.js");
+  const { initializeGameSdkIntegration } = await import("./sdk/gameSdkIntegration.js");
+  await initializeGameSdkIntegration();
   await import("./ui/gameImage.js");
   await import("./ui/gameText.js");
   await import("./ui/decoratedGameText.js");
@@ -36,4 +39,6 @@ const loadGame = async () => {
   await import("./game.js");
 };
 
-loadGame();
+loadGame().catch((error) => {
+  console.error("Game bootstrap failed", error);
+});

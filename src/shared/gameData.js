@@ -1,6 +1,8 @@
+import { PlatformService } from "../sdk/PlatformService.js";
+
 /**
  * Game Data Module
- * Manages persistent game state (save/load from localStorage) and runtime global state.
+ * Manages persistent game state (save/load through the active platform SDK) and runtime global state.
  * Relies on external globals: `gameConfig`, `langFromURL`, `LANGUAGES`, `Languages`, `LOG`.
  *
  * @module shared/GameData
@@ -46,7 +48,7 @@ const GameData = {
   BuildTitle: gameConfig.title,
   /** Application version from gameConfig */
   BuildVersion: gameConfig.version,
-  /** Storage key for localStorage */
+  /** Storage key for platform storage */
   ProfileName: gameConfig.saveKey,
   /** Build timestamp string (hardcoded) */
   BuildString: "07.07.2026 15:00",
@@ -78,23 +80,22 @@ const GameData = {
   },
 
   /**
-   * Loads saved game state from localStorage.
+   * Loads saved game state from the active platform SDK.
    * If saved data is missing, outdated, or corrupt, resets to defaults and saves.
    */
-  Load() {
+  async Load() {
     GameData.Reset();
 
     let savedData = null;
     try {
-      const raw = localStorage.getItem(GameData.ProfileName);
-      if (raw) savedData = JSON.parse(raw);
+      savedData = await PlatformService.loadData(GameData.ProfileName);
     } catch (err) {
       LOG(err);
     }
 
     // If no saved data or version mismatch, save defaults
     if (!savedData || savedData.DataVersion !== DataVersion) {
-      GameData.Save();
+      await GameData.Save();
       return;
     }
 
@@ -125,7 +126,7 @@ const GameData = {
   },
 
   /**
-   * Saves the current game state to localStorage.
+   * Saves the current game state through the active platform SDK.
    */
   Save() {
     const data = {
@@ -140,11 +141,9 @@ const GameData = {
       PowerUps,
     };
 
-    try {
-      localStorage.setItem(GameData.ProfileName, JSON.stringify(data));
-    } catch (err) {
+    return PlatformService.saveData(GameData.ProfileName, data).catch((err) => {
       LOG(err);
-    }
+    });
   },
 };
 

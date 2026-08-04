@@ -295,10 +295,11 @@ class ScenePreload extends Phaser.Scene {
 
     this.load.on(
       "complete",
-      () => {
+      async () => {
         languages = new Languages(this.game);
-        loadLanguageSettings();
-        GameData.Load();
+        await loadLanguageSettings();
+        await GameData.Load();
+        await PlatformGame.processPendingPurchases();
         this._createTapToPlayUI();
         helper.game.onGameLoaded();
       },
