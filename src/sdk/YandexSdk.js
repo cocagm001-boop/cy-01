@@ -133,6 +133,14 @@ class YandexSdk {
       : Promise.resolve();
   }
 
+  isInterstitialAvailable() {
+    return true;
+  }
+
+  isRewardAdAvailable() {
+    return true;
+  }
+
   showInterstitial(options = {}) {
     const sdk = window.ysdk;
     if (!sdk?.adv?.showFullscreenAdv) {

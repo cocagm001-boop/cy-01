@@ -184,6 +184,7 @@ class SceneGame extends Phaser.Scene {
       this.tweenDarkOverlay(this.containerShop.visible);
       this.gamePaused = false;
       this.containerSettings.hideContainer();
+      PlatformGame.showInterstitialAd({ placement: "settings_close" });
     }
   }
 
@@ -220,7 +221,6 @@ class SceneGame extends Phaser.Scene {
   setGameOverVisibility(visible) {
     if (visible) {
       this.containerGameOver.showContainer();
-      PlatformGame.showInterstitialAd({ placement: "game_over" });
     } else {
       this.containerGameOver.hideContainer();
     }

@@ -2,6 +2,7 @@ import RexNinePatch from "phaser3-rex-plugins/plugins/ninepatch.js";
 
 // Constants used throughout the class
 const REVIVE_PRICE = 25;
+const PLAY_ON_AD_BONUS_COINS = 80;
 const MESSAGE_TEXT_Y = 0;
 const KEEP_PLAYING_Y = -320;
 const NO_THANKS_Y = 460;
@@ -160,7 +161,7 @@ class ContainerKeepPlaying extends GameContainer {
       this.scene,
       18,
       0,
-      "+80 BONUS",
+      `+${PLAY_ON_AD_BONUS_COINS} BONUS`,
       88,
       17,
       "#b37d00",
@@ -271,23 +272,28 @@ class ContainerKeepPlaying extends GameContainer {
       placement: "revive",
       onRewarded: () => {
         rewarded = true;
-        this.scene.revive();
-        playSound(this.scene, "reward");
       },
       onClosed: () => {
-        if (!rewarded) {
-          this.textNoThanks.setInteractive({ useHandCursor: true });
-          this.buttonPlayOn.unlock();
-          this.buttonPlayOnWithAd.unlock();
+        if (rewarded) {
+          playSound(this.scene, "reward");
+          this.scene.rewardCoins(PLAY_ON_AD_BONUS_COINS, () => {
+            this.scene.revive();
+          });
+        } else {
+          this.restoreActions();
         }
       },
       onFailed: () => {
-        this.textNoThanks.setInteractive({ useHandCursor: true });
-        this.buttonPlayOn.unlock();
-        this.buttonPlayOnWithAd.unlock();
+        this.restoreActions();
         playSound(this.scene, "incorrect_button");
       },
     });
+  }
+
+  restoreActions() {
+    this.textNoThanks.setInteractive({ useHandCursor: true });
+    this.buttonPlayOn.unlock();
+    this.buttonPlayOnWithAd.unlock();
   }
 
   // --------------------------------------------------------------------
@@ -314,6 +320,6 @@ class ContainerKeepPlaying extends GameContainer {
 // Global registration and export (unchanged)
 src.register("features.modals.REVIVE_PRICE", REVIVE_PRICE);
 src.register("features.modals.ContainerKeepPlaying", ContainerKeepPlaying);
-src.expose({ REVIVE_PRICE, ContainerKeepPlaying });
+src.expose({ PLAY_ON_AD_BONUS_COINS, REVIVE_PRICE, ContainerKeepPlaying });
 
-export { REVIVE_PRICE, ContainerKeepPlaying };
+export { PLAY_ON_AD_BONUS_COINS, REVIVE_PRICE, ContainerKeepPlaying };

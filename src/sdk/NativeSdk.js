@@ -30,6 +30,14 @@ class NativeSdk {
     return this.sendCommand("ad.banner.hide", "banner");
   }
 
+  isInterstitialAvailable() {
+    return this.bridge.supports("interstitial");
+  }
+
+  isRewardAdAvailable() {
+    return this.bridge.supports("rewarded");
+  }
+
   showInterstitial(options = {}) {
     this.showFullscreen("ad.interstitial.show", "interstitial", options);
   }

@@ -16,6 +16,14 @@ class BrowserSdk {
     return Promise.resolve();
   }
 
+  isInterstitialAvailable() {
+    return false;
+  }
+
+  isRewardAdAvailable() {
+    return false;
+  }
+
   showInterstitial(options = {}) {
     this.failAd(options, "Interstitial ads are unavailable in browser mode");
   }

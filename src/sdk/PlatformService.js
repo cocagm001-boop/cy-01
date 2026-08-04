@@ -54,6 +54,14 @@ class PlatformService {
     return this.sdk.hideBanner();
   }
 
+  static isInterstitialAvailable() {
+    return this.sdk.isInterstitialAvailable();
+  }
+
+  static isRewardAdAvailable() {
+    return this.sdk.isRewardAdAvailable();
+  }
+
   static showInterstitial(options = {}) {
     this.sdk.showInterstitial(options);
   }

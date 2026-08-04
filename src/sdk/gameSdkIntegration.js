@@ -1,4 +1,5 @@
 import { PlatformService } from "./PlatformService.js";
+import { PlatformError } from "./IPlatformSdk.js";
 
 const COINS_500_PRODUCT_ID = "coins_500";
 const COINS_500_AMOUNT = 500;
@@ -8,6 +9,7 @@ class GameSdkIntegration {
   constructor() {
     this.initialized = false;
     this.adPauseDepth = 0;
+    this.fullscreenAdInProgress = false;
     this.gameplayActive = false;
     this.processingPurchases = false;
   }
@@ -63,28 +65,61 @@ class GameSdkIntegration {
   }
 
   showInterstitialAd(options = {}) {
-    this.showAdWithPause("interstitial", options);
+    return this.showAdWithPause("interstitial", options);
   }
 
   showRewardedAd(options = {}) {
-    this.showAdWithPause("rewarded", options);
+    return this.showAdWithPause("rewarded", options);
+  }
+
+  isInterstitialAvailable() {
+    return PlatformService.isInterstitialAvailable();
+  }
+
+  isRewardAdAvailable() {
+    return PlatformService.isRewardAdAvailable();
   }
 
   showAdWithPause(kind, options = {}) {
+    if (this.fullscreenAdInProgress) {
+      this.deferAdFailure(
+        options,
+        new PlatformError("ad_in_progress", "A fullscreen ad is already in progress"),
+      );
+      return false;
+    }
+
+    const isAvailable =
+      kind === "rewarded"
+        ? this.isRewardAdAvailable()
+        : this.isInterstitialAvailable();
+    if (!isAvailable) {
+      this.deferAdFailure(
+        options,
+        new PlatformError("unsupported", `${kind} ad is unavailable`),
+      );
+      return false;
+    }
+
     let terminal = false;
     let pauseApplied = false;
+    const shouldPauseGame = options.pauseGame !== false;
+
+    this.fullscreenAdInProgress = true;
+
     const pause = () => {
+      if (!shouldPauseGame) return;
       if (pauseApplied) return;
       pauseApplied = true;
       this.adPauseDepth += 1;
       if (this.adPauseDepth === 1) {
         this.safeSetPaused(true, "ad");
       }
-      options.onOpened?.();
     };
     const resume = (callback, value) => {
       if (terminal) return;
       terminal = true;
+      this.fullscreenAdInProgress = false;
       if (pauseApplied) {
         this.adPauseDepth = Math.max(0, this.adPauseDepth - 1);
         if (this.adPauseDepth === 0) {
@@ -94,19 +129,39 @@ class GameSdkIntegration {
       callback?.(value);
     };
 
+    pause();
+
     const wrappedOptions = {
       ...options,
-      onOpened: pause,
+      onOpened: () => {
+        pause();
+        options.onOpened?.();
+      },
       onClosed: () => resume(options.onClosed),
       onFailed: (error) => resume(options.onFailed, error),
       onRewarded: options.onRewarded,
     };
 
-    if (kind === "rewarded") {
-      PlatformService.showRewarded(wrappedOptions);
-    } else {
-      PlatformService.showInterstitial(wrappedOptions);
+    try {
+      if (kind === "rewarded") {
+        PlatformService.showRewarded(wrappedOptions);
+      } else {
+        PlatformService.showInterstitial(wrappedOptions);
+      }
+    } catch (error) {
+      resume(
+        options.onFailed,
+        error instanceof PlatformError
+          ? error
+          : new PlatformError("internal_error", String(error), error),
+      );
     }
+
+    return true;
+  }
+
+  deferAdFailure(options, error) {
+    window.setTimeout(() => options.onFailed?.(error), 0);
   }
 
   safeSetPaused(paused, source) {
@@ -127,7 +182,8 @@ class GameSdkIntegration {
     await PlatformService.purchaseClicked(COINS_500_PRODUCT_ID, source).catch(
       () => undefined,
     );
-    const purchase = await PlatformService.purchaseProduct(COINS_500_PRODUCT_ID);
+    const purchase =
+      await PlatformService.purchaseProduct(COINS_500_PRODUCT_ID);
     await this.applyCoinsPurchase(purchase);
     await PlatformService.finishPurchase(purchase);
     return purchase;
@@ -138,7 +194,8 @@ class GameSdkIntegration {
     this.processingPurchases = true;
 
     try {
-      const purchase = await PlatformService.getPendingPurchase(COINS_500_PRODUCT_ID);
+      const purchase =
+        await PlatformService.getPendingPurchase(COINS_500_PRODUCT_ID);
       if (purchase) {
         await this.applyCoinsPurchase(purchase);
         await PlatformService.finishPurchase(purchase);
@@ -165,7 +222,9 @@ class GameSdkIntegration {
     void PlatformService.submitLeaderboardScore(
       BEST_PLAYERS_LEADERBOARD_ID,
       Math.max(1, CurrentLevel),
-    ).catch((error) => console.warn("Leaderboard score submission failed", error));
+    ).catch((error) =>
+      console.warn("Leaderboard score submission failed", error),
+    );
   }
 }
 

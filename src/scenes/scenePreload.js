@@ -2,6 +2,8 @@ class ScenePreload extends Phaser.Scene {
   constructor() {
     super({ key: "ScenePreload", active: true });
     this.compactAtlases = new Map();
+    this.initialLoadingAdRequested = false;
+    this.playAdInProgress = false;
   }
 
   // --------------------------------------------------------------------------
@@ -229,6 +231,7 @@ class ScenePreload extends Phaser.Scene {
     this.barMask.setVisible(false);
 
     this.layoutUI(this.cameras.main.width, this.cameras.main.height);
+    this.showInitialLoadingAd();
 
     // Queue all game assets
     this.load.json("lang_strings", "assets/dat/locale.json");
@@ -412,10 +415,47 @@ class ScenePreload extends Phaser.Scene {
       this.imgTapWindow.addText("TAP_TO_PLAY", 52, "#fdfdfd", 0, 2);
 
       this.layoutUI(this.cameras.main.width, this.cameras.main.height);
+      this.showHomeMenuAd();
+    });
+  }
+
+  showInitialLoadingAd() {
+    if (this.initialLoadingAdRequested) return;
+    this.initialLoadingAdRequested = true;
+    PlatformGame.showInterstitialAd({
+      placement: "initial_loading",
+      pauseGame: false,
+    });
+  }
+
+  showHomeMenuAd() {
+    PlatformGame.showInterstitialAd({
+      placement: "preload_home_menu",
+      pauseGame: false,
     });
   }
 
   navigateToGameplay() {
+    if (this.playAdInProgress) return;
+    this.playAdInProgress = true;
+    this.imgTapWindow?.lock();
+
+    const startGameplay = () => {
+      if (!this.playAdInProgress) return;
+      this.playAdInProgress = false;
+      this.imgTapWindow?.unlock();
+      this.startGameplayScene();
+    };
+
+    PlatformGame.showInterstitialAd({
+      placement: "preload_play",
+      pauseGame: false,
+      onClosed: startGameplay,
+      onFailed: startGameplay,
+    });
+  }
+
+  startGameplayScene() {
     if (new window.AudioContext().state === "running") {
       playSound(this, "loading_entry");
     }
