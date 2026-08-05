@@ -131,10 +131,7 @@ class ScenePreload extends Phaser.Scene {
     ];
 
     audioAssets.forEach(({ key, path }) => {
-      this.load.audio(key, [
-        `assets/audio/${path}.ogg`,
-        `assets/audio/${path}.mp3`,
-      ]);
+      this.load.audio(key, [`assets/audio/${path}.mp3`]);
     });
 
     this.load.audio("music", "assets/audio/music.webm");

@@ -1,53 +1,44 @@
 {
   "frames": {
-    "game-scene-header-coins-button-pressed": {
-      "frame": { "x": 0, "y": 196, "w": 37, "h": 38 },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": { "x": 0, "y": 0, "w": 37, "h": 38 },
-      "sourceSize": { "w": 37, "h": 38 }
-    },
-    "game-scene-header-coins-button": {
-      "frame": { "x": 39, "y": 196, "w": 37, "h": 38 },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": { "x": 0, "y": 0, "w": 37, "h": 38 },
-      "sourceSize": { "w": 37, "h": 38 }
-    },
     "game-scene-header-coins-plus": {
-      "frame": { "x": 78, "y": 196, "w": 27, "h": 29 },
+      "frame": {
+        "x": 238,
+        "y": 2,
+        "w": 27,
+        "h": 29
+      },
       "rotated": false,
       "trimmed": false,
-      "spriteSourceSize": { "x": 0, "y": 0, "w": 27, "h": 29 },
-      "sourceSize": { "w": 27, "h": 29 }
-    },
-    "green-button-257x84-pressed": {
-      "frame": { "x": 236, "y": 0, "w": 257, "h": 84 },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": { "x": 0, "y": 0, "w": 257, "h": 84 },
-      "sourceSize": { "w": 257, "h": 84 }
-    },
-    "green-button-257x84": {
-      "frame": { "x": 236, "y": 86, "w": 257, "h": 84 },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": { "x": 0, "y": 0, "w": 257, "h": 84 },
-      "sourceSize": { "w": 257, "h": 84 }
-    },
-    "home-hud-play-button-pressed": {
-      "frame": { "x": 0, "y": 0, "w": 234, "h": 96 },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": { "x": 0, "y": 0, "w": 234, "h": 96 },
-      "sourceSize": { "w": 234, "h": 96 }
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 29
+      }
     },
     "home-hud-play-button": {
-      "frame": { "x": 0, "y": 98, "w": 234, "h": 96 },
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 234,
+        "h": 96
+      },
       "rotated": false,
       "trimmed": false,
-      "spriteSourceSize": { "x": 0, "y": 0, "w": 234, "h": 96 },
-      "sourceSize": { "w": 234, "h": 96 }
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 96
+      }
     }
   },
   "meta": {
@@ -56,8 +47,8 @@
     "image": "buttons-sprite.webp",
     "format": "RGBA8888",
     "size": {
-      "w": 493,
-      "h": 234
+      "w": 269,
+      "h": 100
     },
     "scale": "1"
   }
