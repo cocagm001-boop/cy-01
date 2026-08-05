@@ -22,7 +22,14 @@ export class ContainerGrid extends Phaser.GameObjects.Container {
 
     // Visual decorative elements
     this.conveyorBelt = new GameImage(this.scene, 8, -24, "pas");
-    this.conveyorStart = new GameImage(this.scene, -250, 212, "jumpy");
+    this.conveyorStart = new GameImage(
+      this.scene,
+      -250,
+      212,
+      "jumpy",
+      1,
+      "game-hud-sprite",
+    );
 
     // Edge boundary cache tracking non-empty tiles per row/col
     this.edgeCache = {

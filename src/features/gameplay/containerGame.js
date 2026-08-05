@@ -361,14 +361,16 @@ class ContainerGame extends Phaser.GameObjects.Container {
     if (this.counterText) this.counterText.destroy();
     this.counterText = new GameText(
       this.scene,
-      COUNTER_TEXT_X,
-      imageHalfWidth + 125,
+      COUNTER_TEXT_X - 2,
+      imageHalfWidth + 119,
       "5/5",
       48,
       26,
       "#fdfdfd",
       false,
     );
+    this.counterText.setAngle(-15);
+    this.counterText.setStroke("#161212", 4);
     this.add(this.counterText);
   }
 

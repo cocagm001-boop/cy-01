@@ -284,7 +284,7 @@ class ScenePreload extends Phaser.Scene {
     });
 
     // Music has only one format
-    this.load.audio("music", "assets/audio/music.mp3");
+    this.load.audio("music", "assets/audio/new/music.mp3");
 
     // Loading progress events
     this.load.on(

@@ -525,6 +525,27 @@
         "h": 22
       }
     },
+    "video-ad-icon": {
+      "filename": "video-ad-icon",
+      "frame": {
+        "x": 583,
+        "y": 710,
+        "w": 22,
+        "h": 22
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 22
+      },
+      "sourceSize": {
+        "w": 22,
+        "h": 22
+      }
+    },
     "shop-bunch-coin-2": {
       "filename": "shop-bunch-coin-2",
       "frame": {
@@ -546,31 +567,10 @@
         "h": 171
       }
     },
-    "video-ad-icon": {
-      "filename": "video-ad-icon",
-      "frame": {
-        "x": 0,
-        "y": 891,
-        "w": 22,
-        "h": 22
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 22,
-        "h": 22
-      },
-      "sourceSize": {
-        "w": 22,
-        "h": 22
-      }
-    },
     "round-blue-button": {
       "filename": "round-blue-button",
       "frame": {
-        "x": 32,
+        "x": 0,
         "y": 891,
         "w": 69,
         "h": 69
@@ -591,7 +591,7 @@
     "settings-icon": {
       "filename": "settings-icon",
       "frame": {
-        "x": 111,
+        "x": 79,
         "y": 891,
         "w": 44,
         "h": 44
@@ -612,7 +612,7 @@
     "policko": {
       "filename": "policko",
       "frame": {
-        "x": 165,
+        "x": 133,
         "y": 891,
         "w": 87,
         "h": 87
@@ -629,6 +629,27 @@
         "w": 87,
         "h": 87
       }
+    },
+    "jumpy": {
+      "filename": "jumpy",
+      "frame": {
+        "x": 229,
+        "y": 891,
+        "w": 82,
+        "h": 82
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 82,
+        "h": 82
+      },
+      "sourceSize": {
+        "w": 82,
+        "h": 82
+      }
     }
   },
   "meta": {
@@ -636,7 +657,7 @@
     "version": "SpritePacker v.1.0.0",
     "image": "game-hud-sprite.png",
     "size": {
-      "w": 612,
+      "w": 786,
       "h": 978
     },
     "scale": 1
