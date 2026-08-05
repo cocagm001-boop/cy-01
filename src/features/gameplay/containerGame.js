@@ -654,58 +654,113 @@ class ContainerGame extends Phaser.GameObjects.Container {
   // ------------------------------------------------------------
   tutorialStep(step) {
     if (step > 0 && !this.tutorialHand) {
-      this.tutorialHand = this.scene.add
-        .sprite(0, 0, "spritesheet")
-        .setScale(TUTORIAL_HAND_SCALE)
-        .setOrigin(0.1, 0.2);
+      // The container controls the tutorial hand's target position.
+      this.tutorialHand = this.scene.add.container(0, 0);
       this.add(this.tutorialHand);
 
-      if (!this.scene.anims.exists("tutorialHand")) {
-        this.scene.anims.create({
-          key: "tutorialHand",
-          frames: [
-            { key: "spritesheet", frame: "hand" },
-            { key: "spritesheet", frame: "hand_click" },
-          ],
-          frameRate: TUTORIAL_FRAME_RATE,
-          repeat: -1,
-        });
-      }
-      this.tutorialHand.play("tutorialHand");
+      // Only one sprite frame is used.
+      this.tutorialHandSprite = this.scene.add
+        .image(0, 0, "game-hud-sprite", "hand")
+        .setScale(TUTORIAL_HAND_SCALE)
+        .setOrigin(0.1, 0.2);
+
+      this.tutorialHand.add(this.tutorialHandSprite);
+
+      const normalScale = TUTORIAL_HAND_SCALE;
+      const pressedScaleX = normalScale * 0.96;
+      const pressedScaleY = normalScale * 0.88;
+
+      // Animate the image locally so the container can still be repositioned.
+      this.tutorialHandTween = this.scene.tweens.add({
+        targets: this.tutorialHandSprite,
+
+        scaleX: pressedScaleX,
+        scaleY: pressedScaleY,
+        angle: 2,
+
+        duration: 180,
+        ease: "Sine.easeInOut",
+
+        yoyo: true,
+        repeat: -1,
+
+        hold: 100,
+        repeatDelay: 250,
+      });
     }
 
-    if (this.tutorialHand) this.bringToTop(this.tutorialHand);
+    if (this.tutorialHand) {
+      this.bringToTop(this.tutorialHand);
+    }
 
     switch (step) {
       case 1:
+        this.tutorialHand.setVisible(true);
         this.tutorialHand.setPosition(
           this.spawnColumns[0][0].x,
           this.spawnColumns[0][0].y,
         );
         break;
+
       case 2:
+        this.tutorialHand.setVisible(true);
         this.tutorialHand.setPosition(
           this.spawnColumns[2][0].x,
           this.spawnColumns[2][0].y,
         );
         break;
+
       case 3:
         this.tutorialHand.setVisible(false);
         break;
+
       case 4:
+        this.tutorialHand.setVisible(false);
         this.tutorialHand.setPosition(
           this.slotPositions[0].x,
           this.slotPositions[0].y,
         );
-        this.scene.time.delayedCall(250, () => {
-          this.tutorialHand.setVisible(true);
+
+        if (this.tutorialHandShowTimer) {
+          this.tutorialHandShowTimer.remove();
+        }
+
+        this.tutorialHandShowTimer = this.scene.time.delayedCall(250, () => {
+          if (this.tutorialHand?.active) {
+            this.tutorialHand.setVisible(true);
+          }
+
+          this.tutorialHandShowTimer = null;
         });
         break;
+
       default:
-        if (this.tutorialHand) {
-          this.tutorialHand.destroy();
-          this.tutorialHand = null;
+        if (this.tutorialHandShowTimer) {
+          this.tutorialHandShowTimer.remove();
+          this.tutorialHandShowTimer = null;
         }
+
+        if (this.tutorialHandTween) {
+          this.tutorialHandTween.stop();
+          this.tutorialHandTween = null;
+        }
+
+        if (this.tutorialHand) {
+          const tutorialHand = this.tutorialHand;
+
+          // Clear references before destruction to prevent repeated cleanup.
+          this.tutorialHand = null;
+          this.tutorialHandSprite = null;
+
+          if (tutorialHand.parentContainer === this) {
+            // Safely remove it from ContainerGame, then destroy it.
+            this.remove(tutorialHand, true);
+          } else if (tutorialHand.scene) {
+            tutorialHand.destroy();
+          }
+        }
+
+        break;
     }
   }
 
