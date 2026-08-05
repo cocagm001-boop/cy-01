@@ -17,7 +17,8 @@ const CONVEYOR_ARROW_ATLAS = "popup-sprite";
 const CONVEYOR_ARROW_FRAME = "path_arrow";
 const CONVEYOR_ARROW_SPACING = 150;
 const CONVEYOR_ARROW_SPEED = 95;
-const CONVEYOR_ARROW_FADE_DISTANCE = 38;
+const CONVEYOR_ARROW_FADE_DISTANCE = 48;
+const CONVEYOR_ARROW_FADE_OUT_END_OFFSET = CONVEYOR_ARROW_FADE_DISTANCE / 2;
 const CONVEYOR_ARROW_MAX_ALPHA = 0.2;
 const CONVEYOR_ARROW_SCALE = 0.72;
 const CONVEYOR_ARROW_ROTATION_OFFSET = Math.PI / 2;
@@ -543,20 +544,35 @@ class ContainerGame extends Phaser.GameObjects.Container {
         return;
       }
 
-      const fadeProgress = Phaser.Math.Clamp(
-        Math.min(distance, this.conveyorArrowPathLength - distance) /
-          CONVEYOR_ARROW_FADE_DISTANCE,
+      const remainingDistance = this.conveyorArrowPathLength - distance;
+
+      const fadeInProgress = Phaser.Math.Clamp(
+        distance / CONVEYOR_ARROW_FADE_DISTANCE,
         0,
         1,
       );
-      const easedFade = fadeProgress * fadeProgress * (3 - 2 * fadeProgress);
-      const alpha = easedFade * CONVEYOR_ARROW_MAX_ALPHA;
+
+      const fadeOutProgress = Phaser.Math.Clamp(
+        (remainingDistance - CONVEYOR_ARROW_FADE_OUT_END_OFFSET) /
+          (CONVEYOR_ARROW_FADE_DISTANCE - CONVEYOR_ARROW_FADE_OUT_END_OFFSET),
+        0,
+        1,
+      );
+
+      const fadeInAlpha =
+        fadeInProgress * fadeInProgress * (3 - 2 * fadeInProgress);
+
+      const fadeOutAlpha =
+        fadeOutProgress * fadeOutProgress * (3 - 2 * fadeOutProgress);
+
+      const alpha =
+        Math.min(fadeInAlpha, fadeOutAlpha) * CONVEYOR_ARROW_MAX_ALPHA;
 
       arrow
         .setPosition(pathData.x, pathData.y)
         .setRotation(pathData.rotation)
         .setAlpha(alpha)
-        .setVisible(alpha > 0);
+        .setVisible(alpha > 0.001);
     });
   }
 
