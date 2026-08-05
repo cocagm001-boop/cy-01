@@ -40,14 +40,14 @@ class ContainerKeepPlaying extends GameContainer {
     this.createPlayOnWithAdBonus();
     this.createCoinsUI();
 
-    this.createCoinShine();
+    // this.createCoinShine();
     this.createTextNoThanks();
 
     // Add all children to the container
     this.add([
       this.textKeepPlaying,
       this.textProgressMessage,
-      this.coinShine,
+      // this.coinShine,
       this.buttonPlayOn,
       this.buttonPlayOnWithAd,
       this.playOnWithAdBonus,
@@ -190,29 +190,29 @@ class ContainerKeepPlaying extends GameContainer {
     this.add(this.balanceUI);
   }
 
-  createCoinShine() {
-    this.coinShine = new GameImage(this.scene, 0, PLAY_ON_BUTTON_Y, "shine", 1);
+  // createCoinShine() {
+  //   this.coinShine = new GameImage(this.scene, 0, PLAY_ON_BUTTON_Y, "shine", 1);
 
-    // Rotate continuously
-    this.scene.tweens.add({
-      targets: this.coinShine,
-      angle: 360,
-      duration: SHINE_ROTATION_DURATION,
-      repeat: -1,
-      ease: "Linear",
-    });
+  //   // Rotate continuously
+  //   this.scene.tweens.add({
+  //     targets: this.coinShine,
+  //     angle: 360,
+  //     duration: SHINE_ROTATION_DURATION,
+  //     repeat: -1,
+  //     ease: "Linear",
+  //   });
 
-    // Pulse scale
-    this.scene.tweens.add({
-      targets: this.coinShine,
-      scaleX: 1.25,
-      scaleY: 1.25,
-      duration: SHINE_PULSE_DURATION,
-      yoyo: true,
-      repeat: -1,
-      ease: "Sine.easeInOut",
-    });
-  }
+  //   // Pulse scale
+  //   this.scene.tweens.add({
+  //     targets: this.coinShine,
+  //     scaleX: 1.25,
+  //     scaleY: 1.25,
+  //     duration: SHINE_PULSE_DURATION,
+  //     yoyo: true,
+  //     repeat: -1,
+  //     ease: "Sine.easeInOut",
+  //   });
+  // }
 
   createTextNoThanks() {
     this.textNoThanks = new GameText(
