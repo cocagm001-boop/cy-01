@@ -339,7 +339,7 @@
     "jumpy": {
       "filename": "jumpy",
       "frame": {
-        "x": 365,
+        "x": 97,
         "y": 330,
         "w": 82,
         "h": 82
@@ -360,7 +360,7 @@
     "shop-ad-img": {
       "filename": "shop-ad-img",
       "frame": {
-        "x": 97,
+        "x": 189,
         "y": 330,
         "w": 258,
         "h": 173
@@ -507,7 +507,7 @@
     "blue-card-gold-border": {
       "filename": "blue-card-gold-border",
       "frame": {
-        "x": 608,
+        "x": 0,
         "y": 848,
         "w": 120,
         "h": 124
@@ -528,7 +528,7 @@
     "hand": {
       "filename": "hand",
       "frame": {
-        "x": 0,
+        "x": 130,
         "y": 848,
         "w": 206,
         "h": 228
@@ -549,7 +549,7 @@
     "shine": {
       "filename": "shine",
       "frame": {
-        "x": 216,
+        "x": 346,
         "y": 848,
         "w": 382,
         "h": 361
@@ -566,6 +566,48 @@
         "w": 382,
         "h": 361
       }
+    },
+    "game-scene-header-coins-plus": {
+      "filename": "game-scene-header-coins-plus",
+      "frame": {
+        "x": 0,
+        "y": 1219,
+        "w": 27,
+        "h": 29
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 27,
+        "h": 29
+      },
+      "sourceSize": {
+        "w": 27,
+        "h": 29
+      }
+    },
+    "home-hud-play-button": {
+      "filename": "home-hud-play-button",
+      "frame": {
+        "x": 37,
+        "y": 1219,
+        "w": 234,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 234,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 234,
+        "h": 96
+      }
     }
   },
   "meta": {
@@ -573,8 +615,8 @@
     "version": "SpritePacker v.1.0.0",
     "image": "game-hud-sprite.png",
     "size": {
-      "w": 755,
-      "h": 1209
+      "w": 760,
+      "h": 1315
     },
     "scale": 1
   }

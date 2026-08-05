@@ -105,11 +105,6 @@ class ScenePreload extends Phaser.Scene {
       "assets/spritesheets/game-hud-sprite.png",
       "assets/spritesheets/game-hud-sprite.json",
     );
-    this.load.atlas(
-      "buttons-sprite",
-      "assets/spritesheets/buttons-sprite.webp",
-      "assets/spritesheets/buttons-sprite.json",
-    );
     this.load.json("levels", "assets/levels/levels_new_1.json");
     this.load.json("yarn-palette", "assets/levels/yarn-palette.json");
 

@@ -200,7 +200,7 @@ class SceneMenu extends Phaser.Scene {
       "navigation_up",
       1.1,
       {
-        textureKey: "buttons-sprite",
+        textureKey: "game-hud-sprite",
       },
     );
     this.imgTapWindow

@@ -39,7 +39,7 @@ class ContainerBalanceUI extends Phaser.GameObjects.Container {
       .addIcon("game-hud-coin-button", 0.4, 66, 10, "game-hud-sprite")
       .setAlpha(showAddIcon ? 1 : 0);
     this.buttonCoins
-      .addIcon("game-scene-header-coins-plus", 0.4, 66, 10, "buttons-sprite")
+      .addIcon("game-scene-header-coins-plus", 0.4, 66, 10, "game-hud-sprite")
       .setAlpha(showAddIcon ? 1 : 0);
 
     this.add(this.buttonCoins);
