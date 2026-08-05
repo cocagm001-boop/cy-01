@@ -21,7 +21,7 @@ class BrowserSdk {
   }
 
   isRewardAdAvailable() {
-    return false;
+    return true;
   }
 
   showInterstitial(options = {}) {

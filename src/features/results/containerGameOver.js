@@ -1,6 +1,6 @@
 // Constants for game rewards
-const LOST_GAME_COINS = 8;
-const WON_GAME_COINS = 20;
+const LOST_GAME_COINS = 12;
+const WON_GAME_COINS = 30;
 
 // UI layout constants
 const POSITIONS = {
@@ -116,8 +116,9 @@ class ContainerGameOver extends GameContainer {
       this.scene,
       0,
       POSITIONS.COIN_Y,
-      "coins_icon",
+      "shop-bunch-coin-2",
       0.7,
+      "game-hud-sprite",
     );
     this.textCoins = new GameText(
       this.scene,
@@ -128,7 +129,7 @@ class ContainerGameOver extends GameContainer {
       40,
       "#fdfdfd",
       false,
-    ).setStroke("#2f47d4", 8);
+    ).setStroke("#662fd4", 8);
   }
 
   createRewardBar() {
@@ -136,13 +137,21 @@ class ContainerGameOver extends GameContainer {
       0,
       POSITIONS.REWARD_CONTAINER_Y,
     );
-    this.rewardBar = new GameImage(this.scene, 0, 0, "reward_bar", 0.85);
+    this.rewardBar = new GameImage(
+      this.scene,
+      0,
+      -8,
+      "reward_bar",
+      0.85,
+      "game-hud-sprite",
+    );
     this.rewardPointer = new GameImage(
       this.scene,
       -170,
       38,
       "reward_bar1",
       0.85,
+      "game-hud-sprite",
     );
 
     // Create reward multiplier texts
@@ -181,15 +190,21 @@ class ContainerGameOver extends GameContainer {
       this.scene,
       0,
       POSITIONS.CLAIM_BUTTON_Y,
-      "green_btn",
+      "green-button-outline-normal",
       () => this.clickedClaim(),
       this,
+      "",
+      1,
+      {
+        textureKey: "popup-sprite",
+        pressedFrame: "green-button-outline-pressed",
+      },
     );
     this.buttonClaim.addText("CLAIM", 36, "#fdfdfd");
     this.buttonClaim.texts[0].setStroke("#23750b", 6);
 
     if (PlatformGame.isRewardAdAvailable()) {
-      this.buttonClaim.addIcon("ad_icon", 1, 120, -55);
+      this.buttonClaim.addIcon("ad_icon", 0.8, 120, -55, "popup-sprite");
     }
 
     ButtonShakeTween(this.scene, this.buttonClaim, -6, 250, 1250, -1);

@@ -1,6 +1,7 @@
 const POPUP_ATLAS = "popup-sprite";
 
 const BUTTON_TEXT_COLOR = "#ffffff";
+const TITLE_TEXT_COLOR = "#8AB7E7";
 const BUTTON_FONT_SIZE = 34;
 
 const BUTTON_START_Y = -90;
@@ -34,9 +35,9 @@ class ContainerSettings extends GameContainer {
       "SETTINGS",
       310,
       46,
-      BUTTON_TEXT_COLOR,
+      TITLE_TEXT_COLOR,
       true,
-    ).setShadow(2, 3, "#6d3f22", 3);
+    ).setStroke("#4A7EB5", 6);
 
     this.buttonExit = new GameButton(
       this.scene,

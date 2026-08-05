@@ -94,10 +94,15 @@ class ContainerKeepPlaying extends GameContainer {
       this.scene,
       -PLAY_ON_BUTTON_OFFSET_X,
       PLAY_ON_BUTTON_Y,
-      "green_btn",
+      "green-button-outline-normal",
       () => this.clickedPlayOnCoins(),
       this,
       "",
+      1,
+      {
+        textureKey: "popup-sprite",
+        pressedFrame: "green-button-outline-pressed",
+      },
     );
     this.buttonPlayOn.setBaseScale(PLAY_ON_BUTTON_SCALE);
     const buttonText = STR("PLAY_ON") + " " + REVIVE_PRICE;
@@ -111,10 +116,15 @@ class ContainerKeepPlaying extends GameContainer {
       this.scene,
       PLAY_ON_BUTTON_OFFSET_X,
       PLAY_ON_BUTTON_Y,
-      "green_btn",
+      "green-button-outline-normal",
       () => this.clickedPlayOnWithAd(),
       this,
       "",
+      1,
+      {
+        textureKey: "popup-sprite",
+        pressedFrame: "green-button-outline-pressed",
+      },
     );
     this.buttonPlayOnWithAd.setBaseScale(PLAY_ON_BUTTON_SCALE);
     this.buttonPlayOnWithAd.addText(
@@ -127,7 +137,7 @@ class ContainerKeepPlaying extends GameContainer {
       0.55,
     );
     this.buttonPlayOnWithAd.texts[0].setStroke("#23750b", 6);
-    this.buttonPlayOnWithAd.addIcon("ad_icon", 0.5, -86);
+    this.buttonPlayOnWithAd.addIcon("ad_icon", 0.7, -86, 0, "popup-sprite");
   }
 
   createPlayOnWithAdBonus() {
@@ -172,12 +182,7 @@ class ContainerKeepPlaying extends GameContainer {
   }
 
   createCoinsUI() {
-    this.balanceUI = new ContainerBalanceUI(
-      this.scene,
-      0,
-      0,
-      () => {},
-    );
+    this.balanceUI = new ContainerBalanceUI(this.scene, 0, 0, () => {}, false);
     this.balanceUI.buttonCoins.background.disableInteractive();
     this.buttonCoins = this.balanceUI.buttonCoins;
     this.textCoins = this.balanceUI.textCoins;
@@ -186,13 +191,7 @@ class ContainerKeepPlaying extends GameContainer {
   }
 
   createCoinShine() {
-    this.coinShine = new GameImage(
-      this.scene,
-      0,
-      PLAY_ON_BUTTON_Y,
-      "shine",
-      1,
-    );
+    this.coinShine = new GameImage(this.scene, 0, PLAY_ON_BUTTON_Y, "shine", 1);
 
     // Rotate continuously
     this.scene.tweens.add({
@@ -309,10 +308,7 @@ class ContainerKeepPlaying extends GameContainer {
     if (this.balanceUI) {
       const offset = ContainerTopUI.BUTTON_OFFSET * scale;
       this.balanceUI.setBaseScale(scale);
-      this.balanceUI.setPosition(
-        width / 2 - offset - 50,
-        -height / 2 + offset,
-      );
+      this.balanceUI.setPosition(width / 2 - offset - 50, -height / 2 + offset);
     }
   }
 }

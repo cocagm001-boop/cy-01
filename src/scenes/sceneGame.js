@@ -11,6 +11,22 @@ const LEVEL_START_ENTER_DURATION = 450;
 const LEVEL_START_HOLD_DURATION = 1000;
 const LEVEL_START_EXIT_DURATION = 650;
 const LEVEL_START_OFFSCREEN_PADDING = 120;
+const DEBUG_CONTAINER_KEYS = [
+  "ContainerKeepPlaying",
+  "ContainerOutOfSpace",
+  "ContainerSettings",
+  "ContainerGameOver",
+  "ContainerWellDone",
+  "ContainerShop",
+];
+const DEBUG_CONTAINER_PROPERTY_BY_KEY = {
+  ContainerKeepPlaying: "containerKeepPlaying",
+  ContainerOutOfSpace: "containerOutOfSpace",
+  ContainerSettings: "containerSettings",
+  ContainerGameOver: "containerGameOver",
+  ContainerWellDone: "containerWellDone",
+  ContainerShop: "containerShop",
+};
 
 // Global mutable variable (exported)
 let GAME_COLUMN_OFFSET = DEFAULT_COLUMN_OFFSET;
@@ -30,6 +46,7 @@ class SceneGame extends Phaser.Scene {
     this.gamePaused = false;
     this._createAnimations();
     this._initializeUI();
+    this._setupDebugContainerConsole();
     this.scale.on("resize", this.resize, this);
     this.events.once("shutdown", this.shutdown, this);
     this.scale.refresh();
@@ -81,6 +98,24 @@ class SceneGame extends Phaser.Scene {
     };
 
     this.input.keyboard.on("keydown", this.debugLevelKeyHandler, this);
+  }
+
+  _setupDebugContainerConsole() {
+    if (!gameConfig.debugVersion) return;
+
+    const api = {
+      list: () => [...DEBUG_CONTAINER_KEYS],
+      open: (name, options = {}) => this.openDebugContainer(name, options),
+      close: () => this.closeDebugContainers(),
+    };
+
+    this.debugContainerConsoleApi = api;
+    globalThis.debugContainers = api;
+    globalThis.debugOpenContainer = api.open;
+
+    console.info(
+      "[debug] Use debugOpenContainer('ContainerSettings') or debugContainers.open('ContainerShop').",
+    );
   }
 
   // --------------------------------------------------------------------------
@@ -163,7 +198,14 @@ class SceneGame extends Phaser.Scene {
     this.powerUps = [];
     for (let i = 1; i <= POWER_UP_COUNT; i++) {
       this.powerUps.push(
-        new GameImage(this, 0, 0, `booster_${i}`).setVisible(false),
+        new GameImage(
+          this,
+          0,
+          0,
+          `booster_${i}`,
+          1,
+          "game-hud-sprite",
+        ).setVisible(false),
       );
     }
   }
@@ -442,6 +484,77 @@ class SceneGame extends Phaser.Scene {
     this.containerGame?.pauseYarnSounds();
     stopMusic();
     this.scene.restart();
+  }
+
+  openDebugContainer(name, options = {}) {
+    if (!gameConfig.debugVersion) return false;
+
+    const key = this.normalizeDebugContainerName(name);
+    const containerProperty = DEBUG_CONTAINER_PROPERTY_BY_KEY[key];
+    const container = this[containerProperty];
+
+    if (!container) {
+      console.warn(
+        `[debug] Unknown container "${name}". Available: ${DEBUG_CONTAINER_KEYS.join(", ")}`,
+      );
+      return false;
+    }
+
+    this.closeDebugContainers(container);
+    this.containerGame?.pauseYarnSounds();
+    this.gamePaused = true;
+
+    if (key === "ContainerSettings") {
+      this.setSettingsVisibility(true);
+    } else if (key === "ContainerShop") {
+      this.setShopVisibility(true);
+    } else {
+      this.tweenDarkOverlay(true);
+      this.prepareDebugContainer(key, options);
+      container.showContainer();
+    }
+
+    return container;
+  }
+
+  normalizeDebugContainerName(name) {
+    const normalizedName = String(name || "")
+      .toLowerCase()
+      .replace(/\W/g, "");
+
+    return DEBUG_CONTAINER_KEYS.find((key) => {
+      const normalizedKey = key.toLowerCase();
+      return (
+        normalizedName === normalizedKey ||
+        normalizedName === normalizedKey.replace(/^container/, "")
+      );
+    });
+  }
+
+  prepareDebugContainer(key, options) {
+    if (key === "ContainerKeepPlaying") {
+      this.containerKeepPlaying.updateCoins();
+      this.containerKeepPlaying.restoreActions();
+    } else if (key === "ContainerGameOver") {
+      this.containerGameOver.updateGameOver(Boolean(options.won));
+    } else if (key === "ContainerWellDone") {
+      this.containerWellDone.updateBar();
+    }
+  }
+
+  closeDebugContainers(exceptContainer = null) {
+    for (const key of DEBUG_CONTAINER_KEYS) {
+      const container = this[DEBUG_CONTAINER_PROPERTY_BY_KEY[key]];
+      if (!container || container === exceptContainer) continue;
+
+      container.showingTween?.stop();
+      container.hidingTween?.stop();
+      container.setVisible(false);
+      container.setAlpha(0);
+    }
+
+    this.gamePaused = false;
+    this.tweenDarkOverlay(false);
   }
 
   revive() {
@@ -758,6 +871,12 @@ class SceneGame extends Phaser.Scene {
     if (this.debugLevelKeyHandler && this.input?.keyboard) {
       this.input.keyboard.off("keydown", this.debugLevelKeyHandler, this);
       this.debugLevelKeyHandler = null;
+    }
+    if (globalThis.debugContainers === this.debugContainerConsoleApi) {
+      delete globalThis.debugContainers;
+    }
+    if (globalThis.debugOpenContainer === this.debugContainerConsoleApi?.open) {
+      delete globalThis.debugOpenContainer;
     }
     this.scale.off("resize", this.resize, this);
   }

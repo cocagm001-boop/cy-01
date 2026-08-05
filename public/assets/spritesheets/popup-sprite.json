@@ -63,27 +63,6 @@
         "h": 70
       }
     },
-    "complete-level-ad-button-icon": {
-      "filename": "complete-level-ad-button-icon",
-      "frame": {
-        "x": 614,
-        "y": 0,
-        "w": 75,
-        "h": 77
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 75,
-        "h": 77
-      },
-      "sourceSize": {
-        "w": 75,
-        "h": 77
-      }
-    },
     "green-button-171x69-pressed": {
       "filename": "green-button-171x69-pressed",
       "frame": {
@@ -336,32 +315,11 @@
         "h": 40
       }
     },
-    "shop-price-bg": {
-      "filename": "shop-price-bg",
-      "frame": {
-        "x": 413,
-        "y": 753,
-        "w": 326,
-        "h": 135
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 326,
-        "h": 135
-      },
-      "sourceSize": {
-        "w": 326,
-        "h": 135
-      }
-    },
     "shop-item-container-small": {
       "filename": "shop-item-container-small",
       "frame": {
-        "x": 0,
-        "y": 898,
+        "x": 413,
+        "y": 753,
         "w": 180,
         "h": 146
       },
@@ -381,8 +339,8 @@
     "ribbon-blue-shop-item-bg": {
       "filename": "ribbon-blue-shop-item-bg",
       "frame": {
-        "x": 190,
-        "y": 898,
+        "x": 0,
+        "y": 909,
         "w": 212,
         "h": 100
       },
@@ -397,34 +355,13 @@
       "sourceSize": {
         "w": 212,
         "h": 100
-      }
-    },
-    "shop-item-container": {
-      "filename": "shop-item-container",
-      "frame": {
-        "x": 412,
-        "y": 898,
-        "w": 372,
-        "h": 302
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 372,
-        "h": 302
-      },
-      "sourceSize": {
-        "w": 372,
-        "h": 302
       }
     },
     "ribbon-header": {
       "filename": "ribbon-header",
       "frame": {
-        "x": 0,
-        "y": 1210,
+        "x": 222,
+        "y": 909,
         "w": 464,
         "h": 100
       },
@@ -444,8 +381,8 @@
     "green-square-button-normal": {
       "filename": "green-square-button-normal",
       "frame": {
-        "x": 474,
-        "y": 1210,
+        "x": 0,
+        "y": 1019,
         "w": 78,
         "h": 83
       },
@@ -465,8 +402,8 @@
     "green-square-button-pressed": {
       "filename": "green-square-button-pressed",
       "frame": {
-        "x": 562,
-        "y": 1210,
+        "x": 88,
+        "y": 1019,
         "w": 78,
         "h": 83
       },
@@ -482,6 +419,69 @@
         "w": 78,
         "h": 83
       }
+    },
+    "green-button-outline-normal": {
+      "filename": "green-button-outline-normal",
+      "frame": {
+        "x": 176,
+        "y": 1019,
+        "w": 310,
+        "h": 125
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 310,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 310,
+        "h": 125
+      }
+    },
+    "green-button-outline-pressed": {
+      "filename": "green-button-outline-pressed",
+      "frame": {
+        "x": 0,
+        "y": 1154,
+        "w": 310,
+        "h": 125
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 310,
+        "h": 125
+      },
+      "sourceSize": {
+        "w": 310,
+        "h": 125
+      }
+    },
+    "ad_icon": {
+      "filename": "ad_icon",
+      "frame": {
+        "x": 320,
+        "y": 1154,
+        "w": 86,
+        "h": 92
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 86,
+        "h": 92
+      },
+      "sourceSize": {
+        "w": 86,
+        "h": 92
+      }
     }
   },
   "meta": {
@@ -489,8 +489,8 @@
     "version": "SpritePacker v.1.0.0",
     "image": "popup-sprite.png",
     "size": {
-      "w": 1037,
-      "h": 1310
+      "w": 757,
+      "h": 1279
     },
     "scale": 1
   }

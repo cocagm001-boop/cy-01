@@ -42,10 +42,6 @@ class ScenePreload extends Phaser.Scene {
       );
       queuedAssets++;
     }
-    if (!this.textures.exists("tap_window")) {
-      this.load.image("tap_window", "assets/splash/tap_window.png");
-      queuedAssets++;
-    }
 
     const onSplashAssetsReady = () => {
       this.addCompactAtlasFrames("preloader-sprite");

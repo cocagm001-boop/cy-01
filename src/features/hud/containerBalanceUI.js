@@ -3,7 +3,7 @@ class ContainerBalanceUI extends Phaser.GameObjects.Container {
   static COIN_PULSE_SCALE = 0.65;
   static COIN_BASE_SCALE = 0.5;
 
-  constructor(scene, x = 0, y = 0, onClick = () => {}) {
+  constructor(scene, x = 0, y = 0, onClick = () => {}, showAddIcon = true) {
     super(scene, x, y);
     this.scene = scene;
     scene.add.existing(this);
@@ -35,20 +35,12 @@ class ContainerBalanceUI extends Phaser.GameObjects.Container {
       0,
       "game-hud-sprite",
     );
-    this.buttonCoins.addIcon(
-      "game-hud-coin-button",
-      0.4,
-      66,
-      10,
-      "game-hud-sprite",
-    );
-    this.buttonCoins.addIcon(
-      "game-scene-header-coins-plus",
-      0.4,
-      66,
-      10,
-      "buttons-sprite",
-    );
+    this.buttonCoins
+      .addIcon("game-hud-coin-button", 0.4, 66, 10, "game-hud-sprite")
+      .setAlpha(showAddIcon ? 1 : 0);
+    this.buttonCoins
+      .addIcon("game-scene-header-coins-plus", 0.4, 66, 10, "buttons-sprite")
+      .setAlpha(showAddIcon ? 1 : 0);
 
     this.add(this.buttonCoins);
   }
