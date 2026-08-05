@@ -24,7 +24,7 @@ export class ContainerGrid extends Phaser.GameObjects.Container {
     this.conveyorBelt = new GameImage(this.scene, 8, -24, "pas");
     this.conveyorStart = new GameImage(
       this.scene,
-      -250,
+      -245,
       212,
       "jumpy",
       1,
