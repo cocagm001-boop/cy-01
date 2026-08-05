@@ -3,11 +3,10 @@ class ScenePreload extends Phaser.Scene {
     super({ key: "ScenePreload", active: true });
     this.compactAtlases = new Map();
     this.initialLoadingAdRequested = false;
-    this.playAdInProgress = false;
   }
 
   // --------------------------------------------------------------------------
-  // Preload – either show developer logo or jump directly to splash screen
+  // Preload – either show developer logo or jump directly to splash/loading screen
   // --------------------------------------------------------------------------
   preload() {
     this.cameras.main.setBackgroundColor("#3063C7");
@@ -21,7 +20,7 @@ class ScenePreload extends Phaser.Scene {
   }
 
   // --------------------------------------------------------------------------
-  // Load initial background assets, then load everything else
+  // Load initial background/preloader assets, then load everything else
   // --------------------------------------------------------------------------
   startSplashLoading() {
     let queuedAssets = 0;
@@ -46,7 +45,6 @@ class ScenePreload extends Phaser.Scene {
     const onSplashAssetsReady = () => {
       this.addCompactAtlasFrames("preloader-sprite");
       helper.game.onSplashLoaded();
-      this.showSplash();
       this.loadAllAssets();
     };
 
@@ -59,146 +57,7 @@ class ScenePreload extends Phaser.Scene {
   }
 
   // --------------------------------------------------------------------------
-  // Display the background + animated grid
-  // --------------------------------------------------------------------------
-  showSplash() {
-    this.imgBackground = this.add.sprite(0, 0, "home_atlas", "home_background");
-
-    this.createAnimatedGrid();
-    this.createSplashLogo();
-    this.layoutSplash(this.cameras.main.width, this.cameras.main.height);
-  }
-
-  // --------------------------------------------------------------------------
-  // Display localized logo over the splash background
-  // --------------------------------------------------------------------------
-  createSplashLogo() {
-    this.logoContainer = this.add.container(0, 0).setDepth(2);
-
-    this.preloadLogo = this.add
-      .image(0, 0, "home_atlas", this.getSplashLogoFrame())
-      .setOrigin(0.5);
-
-    this.logoContainer.add(this.preloadLogo);
-
-    // Floating
-    this.tweens.add({
-      targets: this.preloadLogo,
-      y: -12,
-      duration: 1800,
-      ease: "Sine.easeInOut",
-      yoyo: true,
-      repeat: -1,
-    });
-
-    // Breathing + squash/stretch
-    this.tweens.add({
-      targets: this.preloadLogo,
-      scaleX: 1.04,
-      scaleY: 0.97,
-      duration: 900,
-      ease: "Sine.easeInOut",
-      yoyo: true,
-      repeat: -1,
-    });
-
-    // Tiny rotation
-    this.tweens.add({
-      targets: this.preloadLogo,
-      angle: 1.5,
-      duration: 2200,
-      ease: "Sine.easeInOut",
-      yoyo: true,
-      repeat: -1,
-    });
-  }
-
-  getSplashLogoFrame() {
-    const forcedLanguage = helper?.game?.getForcedLanguage?.();
-    const urlLanguage = getUrlParameterByName("lang");
-    const browserLanguage = navigator.userLanguage || navigator.language || "";
-    const language = forcedLanguage || urlLanguage || browserLanguage;
-
-    return language.toLowerCase().startsWith("ru")
-      ? "text_logo_ru"
-      : "text_logo_en";
-  }
-
-  // --------------------------------------------------------------------------
-  // Create an animated diagonal grid using thread and wool icons
-  // --------------------------------------------------------------------------
-  createAnimatedGrid() {
-    const spacing = 180;
-
-    this.gridContainer = this.add.container(0, 0);
-
-    for (let i = -15; i < 35; i++) {
-      for (let j = -15; j < 35; j++) {
-        const frame = (i + j) % 2 === 0 ? "thread_spool" : "wool_spool";
-
-        const xOffset = j % 2 === 0 ? 0 : spacing / 2;
-
-        const icon = this.add.image(
-          i * spacing + xOffset,
-          j * spacing,
-          "home_atlas",
-          frame,
-        );
-
-        icon.setAlpha(0.3);
-
-        this.gridContainer.add(icon);
-      }
-    }
-
-    this.tweens.add({
-      targets: this.gridContainer,
-      x: -spacing * 2,
-      y: spacing * 2,
-      duration: 20000,
-      ease: "Linear",
-      repeat: -1,
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // Layout helper depending on orientation
-  // --------------------------------------------------------------------------
-  layoutSplash(width, height) {
-    if (!this.imgBackground) return;
-
-    const isLandscape = width > height;
-
-    this.imgBackground.setPosition(width / 2, height / 2);
-
-    if (isLandscape) {
-      this.imgBackground.setAngle(0);
-      this.imgBackground.setScale(
-        Math.max(
-          width / this.imgBackground.width,
-          height / this.imgBackground.height,
-        ),
-      );
-    } else {
-      // Rotate 90 degrees for portrait and recalculate scale based on swapped dimensions
-      this.imgBackground.setAngle(90);
-      this.imgBackground.setScale(
-        Math.max(
-          width / this.imgBackground.height,
-          height / this.imgBackground.width,
-        ),
-      );
-    }
-
-    if (this.logoContainer && this.preloadLogo) {
-      const logoY = Math.max(86, Math.min(height * 0.18, 140));
-
-      this.logoContainer.setPosition(width / 2, logoY);
-    }
-  }
-
-  // --------------------------------------------------------------------------
-  // Main asset loading (sprites, audio, json, etc.)
+  // Main asset loading (sprites, audio, json, etc.) & Loading Bar UI
   // --------------------------------------------------------------------------
   loadAllAssets() {
     this.loadProgress = 0;
@@ -251,7 +110,6 @@ class ScenePreload extends Phaser.Scene {
       "assets/spritesheets/buttons-sprite.webp",
       "assets/spritesheets/buttons-sprite.json",
     );
-    // this.load.json("levels", "assets/levels/levels.json");
     this.load.json("levels", "assets/levels/levels_200_medium_v2.json");
     this.load.json("yarn-palette", "assets/levels/yarn-palette.json");
 
@@ -279,7 +137,6 @@ class ScenePreload extends Phaser.Scene {
       ]);
     });
 
-    // Music has only one format
     this.load.audio("music", "assets/audio/new/music.mp3");
 
     // Loading progress events
@@ -299,8 +156,11 @@ class ScenePreload extends Phaser.Scene {
         await loadLanguageSettings();
         await GameData.Load();
         await PlatformGame.processPendingPurchases();
-        this._createTapToPlayUI();
+
         helper.game.onGameLoaded();
+
+        // Transition to SceneMenu once everything is successfully loaded & initialized
+        this.scene.start("SceneMenu");
       },
       this,
     );
@@ -360,10 +220,8 @@ class ScenePreload extends Phaser.Scene {
     texture.customData.meta = data.meta || {};
   }
 
-  // --------------------------------------------------------------------------
-  // Update the fill bar mask based on progress (0.0 to 1.0)
-  // --------------------------------------------------------------------------
   updateMask(progress) {
+    if (!this.barMask || !this.barFill) return;
     this.barMask.clear();
     this.barMask.fillStyle(0xffffff);
 
@@ -382,40 +240,6 @@ class ScenePreload extends Phaser.Scene {
     }
   }
 
-  // --------------------------------------------------------------------------
-  // Create "Tap to Play" UI after all assets are loaded
-  // --------------------------------------------------------------------------
-  _createTapToPlayUI() {
-    this.time.delayedCall(500, () => {
-      // Hide loading bar
-      if (this.barBg) this.barBg.setVisible(false);
-      if (this.barFill) this.barFill.setVisible(false);
-      if (this.barDivider) this.barDivider.setVisible(false);
-
-      this.imgTapWindow = new GameButton(
-        this,
-        0,
-        0,
-        "home-hud-play-button",
-        () => {
-          this.navigateToGameplay();
-        },
-        this,
-        "navigation_up",
-        1.1,
-        {
-          textureKey: "buttons-sprite",
-        },
-      );
-      this.imgTapWindow
-        .addText("TAP_TO_PLAY", 52, "#fdfdfd", 0, 2)
-        .setStroke("#12801d", 8);
-
-      this.layoutUI(this.cameras.main.width, this.cameras.main.height);
-      this.showHomeMenuAd();
-    });
-  }
-
   showInitialLoadingAd() {
     if (this.initialLoadingAdRequested) return;
     this.initialLoadingAdRequested = true;
@@ -425,81 +249,22 @@ class ScenePreload extends Phaser.Scene {
     });
   }
 
-  showHomeMenuAd() {
-    PlatformGame.showInterstitialAd({
-      placement: "preload_home_menu",
-      pauseGame: false,
-    });
-  }
-
-  navigateToGameplay() {
-    if (this.playAdInProgress) return;
-    this.playAdInProgress = true;
-    this.imgTapWindow?.lock();
-
-    const startGameplay = () => {
-      if (!this.playAdInProgress) return;
-      this.playAdInProgress = false;
-      this.imgTapWindow?.unlock();
-      this.startGameplayScene();
-    };
-
-    PlatformGame.showInterstitialAd({
-      placement: "preload_play",
-      pauseGame: false,
-      onClosed: startGameplay,
-      onFailed: startGameplay,
-    });
-  }
-
-  startGameplayScene() {
-    if (new window.AudioContext().state === "running") {
-      playSound(this, "loading_entry");
-    }
-    helper.game.onEnteredGame();
-    this.scene.start("SceneGame");
-  }
-
-  // --------------------------------------------------------------------------
-  // Layout all UI elements after resize or initial creation
-  // --------------------------------------------------------------------------
   layoutUI(width, height) {
     const anchorY = this.getCenterAnchorY(height);
-    let scaleFactor;
-
-    // Loading bar
     if (this.barBg && this.barFill) {
-      scaleFactor = Math.min(width / 600, 1);
+      const scaleFactor = Math.min(width / 600, 1);
       this.barBg.setPosition(width / 2, anchorY).setScale(scaleFactor);
       this.barFill.setPosition(width / 2, anchorY).setScale(scaleFactor);
       this.barDivider?.setScale(scaleFactor);
       this.updateMask(this.loadProgress || 0);
     }
-
-    // Tap-to-play elements
-    // if (this.tapText) {
-
-    // this.tapText.setPosition(width / 2, anchorY).setScale(scaleFactor);
-    if (this.imgTapWindow) {
-      scaleFactor = Math.min(width / 800, 1);
-      this.imgTapWindow.setPosition(width / 2, anchorY).setScale(scaleFactor);
-    }
-    // }
   }
 
-  // --------------------------------------------------------------------------
-  // Calculate the Y anchor used for UI elements at the bottom
-  // --------------------------------------------------------------------------
   getCenterAnchorY(height) {
     return height / 2 + Math.min(330, 0.32 * height);
   }
 
-  // --------------------------------------------------------------------------
-  // Scene lifecycle
-  // --------------------------------------------------------------------------
   create() {
-    this.ACTIVE_GAME_TEXTS = [];
-
     this.scale.on("resize", this.resize, this);
     this.events.once("shutdown", () => {
       this.scale.off("resize", this.resize, this);
@@ -510,13 +275,10 @@ class ScenePreload extends Phaser.Scene {
   resize(gameSize) {
     const { width, height } = gameSize;
     this.cameras.resize(width, height);
-
-    this.layoutSplash(width, height);
     this.layoutUI(width, height);
   }
 }
 
-// Module registration
 src.register("scenes.ScenePreload", ScenePreload);
 src.expose({ ScenePreload });
 

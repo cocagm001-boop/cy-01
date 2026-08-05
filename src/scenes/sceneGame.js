@@ -257,7 +257,7 @@ class SceneGame extends Phaser.Scene {
     this.gamePaused = false;
     this.containerGame.pauseYarnSounds();
     stopMusic();
-    this.scene.start("ScenePreload");
+    this.scene.start("SceneMenu");
   }
 
   setGameOverVisibility(visible) {

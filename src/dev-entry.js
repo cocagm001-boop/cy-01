@@ -14,7 +14,8 @@ const loadGame = async () => {
   await import("./shared/gameData.js");
   await import("./shared/gameSettings.js");
   await import("./shared/languages.js");
-  const { initializeGameSdkIntegration } = await import("./sdk/gameSdkIntegration.js");
+  const { initializeGameSdkIntegration } =
+    await import("./sdk/gameSdkIntegration.js");
   await initializeGameSdkIntegration();
   await import("./ui/gameImage.js");
   await import("./ui/gameText.js");
@@ -35,6 +36,7 @@ const loadGame = async () => {
   await import("./features/hud/containerTopUI.js");
   await import("./features/results/containerWellDone.js");
   await import("./scenes/sceneGame.js");
+  await import("./scenes/sceneMenu.js");
   await import("./scenes/scenePreload.js");
   await import("./game.js");
 };
