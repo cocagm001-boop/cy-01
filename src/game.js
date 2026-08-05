@@ -17,53 +17,53 @@ const config = {
   scene: [ScenePreload, SceneMenu, SceneGame],
 };
 const phaserInit = () => {
-  const a = () => {
-    const e = window.innerWidth,
-      f = window.innerHeight,
-      h = DEFAULT_WIDTH,
-      n = DEFAULT_HEIGHT,
-      r = Math.min(e / h, f / n),
-      t = Math.min(e / r, MAX_WIDTH),
-      w = Math.min(f / r, MAX_HEIGHT),
-      x = DEFAULT_WIDTH / DEFAULT_HEIGHT,
-      aa = MAX_WIDTH / DEFAULT_HEIGHT,
-      z = DEFAULT_WIDTH / MAX_HEIGHT;
-    let y = 1;
-    "SMOOTH" === SCALE_MODE &&
-      (y =
-        h / n < e / f
-          ? -((t / w - x) / (aa - x)) / (1 / 0) + 1
-          : -((t / w - x) / (z - x)) / (1 / 0) + 1);
-    Number.isNaN(y) && (y = 1);
-    if (window.innerHeight > window.innerWidth) {
-      if (!game.device.os.desktop) {
-        showDiv("gameCanvas");
-        if (SceneGame && SceneGame.instance) SceneGame.instance.onGameResume();
-        resumeMusic();
-      }
-    } else if (!game.device.os.desktop) {
-      hideDiv("gameCanvas");
-      if (SceneGame && SceneGame.instance) SceneGame.instance.onGamePause();
-      pauseMusic();
-    }
-    game.scale.resize(t * y, w * y);
-    game.canvas.style.width = t * r + "px";
-    game.canvas.style.height = w * r + "px";
-    game.canvas.style.marginTop = (f - w * r) / 2 + "px";
-    game.canvas.style.marginLeft = (e - t * r) / 2 + "px";
+  const resizeGame = () => {
+    const parent = game.canvas.parentElement || document.getElementById("game");
+    const parentBounds = parent?.getBoundingClientRect();
+    const viewportWidth = Math.max(
+      1,
+      parentBounds?.width || window.visualViewport?.width || window.innerWidth,
+    );
+    const viewportHeight = Math.max(
+      1,
+      parentBounds?.height ||
+        window.visualViewport?.height ||
+        window.innerHeight,
+    );
+    const baseScale = Math.min(
+      viewportWidth / DEFAULT_WIDTH,
+      viewportHeight / DEFAULT_HEIGHT,
+    );
+    const maxHeight = game.device.os.desktop
+      ? MAX_HEIGHT
+      : Math.max(MAX_HEIGHT, viewportHeight / baseScale);
+    const gameWidth = Math.min(viewportWidth / baseScale, MAX_WIDTH);
+    const gameHeight = Math.min(viewportHeight / baseScale, maxHeight);
+    const canvasWidth = gameWidth * baseScale;
+    const canvasHeight = gameHeight * baseScale;
+
+    game.scale.resize(gameWidth, gameHeight);
+    game.canvas.style.width = `${canvasWidth}px`;
+    game.canvas.style.height = `${canvasHeight}px`;
+    game.canvas.style.marginTop = `${(viewportHeight - canvasHeight) / 2}px`;
+    game.canvas.style.marginLeft = `${(viewportWidth - canvasWidth) / 2}px`;
   };
   game = new Phaser.Game(config);
   game.canvas.id = "gameCanvas";
   const b = navigator.userAgent || navigator.vendor || window.opera;
   if (b.match(/iPad/i) || b.match(/iPhone/i) || b.match(/iPod/i))
     RUNNING_ON_IOS = !0;
-  window.addEventListener("resize", () => {
-    a();
+  const handleResize = () => {
+    resizeGame();
     setTimeout(() => {
-      a();
+      resizeGame();
     }, 250);
-  });
-  a();
+  };
+  window.addEventListener("resize", handleResize);
+  window.addEventListener("orientationchange", handleResize);
+  window.visualViewport?.addEventListener("resize", handleResize);
+  window.visualViewport?.addEventListener("scroll", handleResize);
+  resizeGame();
   document.documentElement.style.overflow = "hidden";
   document.body.scroll = "no";
   helper.game.onGameInitialized();

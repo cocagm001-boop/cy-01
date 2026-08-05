@@ -16,6 +16,7 @@ class SceneMenu extends Phaser.Scene {
     this.scale.on("resize", this.resize, this);
     this.events.once("shutdown", () => {
       this.scale.off("resize", this.resize, this);
+      this.stopLogoTweens();
     });
     this.scale.refresh();
   }
@@ -40,36 +41,70 @@ class SceneMenu extends Phaser.Scene {
 
     this.logoContainer.add(this.preloadLogo);
 
-    // Floating
-    this.tweens.add({
+    this.logoTweens = [];
+
+    this.animateContent();
+  }
+
+  onGameHide() {
+    // Pause tweens safely when app goes to background
+    if (this.tweens) {
+      this.tweens.pauseAll();
+    }
+  }
+
+  onGameShow() {
+    // Resume and clear out accumulated delta lag when returning
+    if (this.tweens) {
+      this.tweens.resumeAll();
+    }
+  }
+
+  animateContent() {
+    if (!this.preloadLogo) return;
+
+    // Stop old tweens in case the animation is called again.
+    this.stopLogoTweens();
+
+    this.preloadLogo.setPosition(0, -340).setScale(1).setAngle(0).setAlpha(1);
+
+    // Drop the logo into its normal local position.
+    const dropTween = this.tweens.add({
       targets: this.preloadLogo,
-      y: -12,
-      duration: 1800,
-      ease: "Sine.easeInOut",
-      yoyo: true,
-      repeat: -1,
+      y: 0,
+      duration: 800,
+      delay: 250,
+      ease: "Back.Out",
+      onComplete: () => {
+        this.playLogoLandingAnimation();
+      },
     });
 
-    // Breathing + squash/stretch
-    this.tweens.add({
+    this.logoTweens.push(dropTween);
+  }
+
+  playLogoLandingAnimation() {
+    if (!this.preloadLogo) return;
+
+    const squashTween = this.tweens.add({
       targets: this.preloadLogo,
-      scaleX: 1.04,
-      scaleY: 0.97,
-      duration: 900,
-      ease: "Sine.easeInOut",
+      scaleX: 1.08,
+      scaleY: 0.92,
+      duration: 100,
+      ease: "Linear",
       yoyo: true,
-      repeat: -1,
+      onComplete: () => {},
     });
 
-    // Tiny rotation
-    this.tweens.add({
-      targets: this.preloadLogo,
-      angle: 1.5,
-      duration: 2200,
-      ease: "Sine.easeInOut",
-      yoyo: true,
-      repeat: -1,
-    });
+    this.logoTweens.push(squashTween);
+  }
+
+  stopLogoTweens() {
+    if (this.preloadLogo) {
+      this.tweens.killTweensOf(this.preloadLogo);
+    }
+
+    this.logoTweens = [];
   }
 
   getSplashLogoFrame() {
@@ -212,8 +247,10 @@ class SceneMenu extends Phaser.Scene {
 
   layoutUI(width, height) {
     const anchorY = this.getCenterAnchorY(height);
+
     if (this.imgTapWindow) {
-      const scaleFactor = Math.min(width / 800, 1);
+      const scaleFactor = Math.min(width / 550, 1);
+
       this.imgTapWindow.setPosition(width / 2, anchorY).setScale(scaleFactor);
     }
   }
