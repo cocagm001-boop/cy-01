@@ -3,8 +3,8 @@
     "game-hud-booster-button-pressed": {
       "filename": "game-hud-booster-button-pressed",
       "frame": {
-        "x": 106,
-        "y": 405,
+        "x": 0,
+        "y": 0,
         "w": 102,
         "h": 107
       },
@@ -24,8 +24,8 @@
     "game-hud-booster-button": {
       "filename": "game-hud-booster-button",
       "frame": {
-        "x": 2,
-        "y": 405,
+        "x": 112,
+        "y": 0,
         "w": 102,
         "h": 107
       },
@@ -45,8 +45,8 @@
     "bottom_bar": {
       "filename": "bottom_bar",
       "frame": {
-        "x": 2,
-        "y": 514,
+        "x": 0,
+        "y": 117,
         "w": 600,
         "h": 100
       },
@@ -66,8 +66,8 @@
     "game-hud-coin-icon": {
       "filename": "game-hud-coin-icon",
       "frame": {
-        "x": 525,
-        "y": 616,
+        "x": 610,
+        "y": 117,
         "w": 61,
         "h": 67
       },
@@ -87,8 +87,8 @@
     "game-hud-coin-button": {
       "filename": "game-hud-coin-button",
       "frame": {
-        "x": 2,
-        "y": 705,
+        "x": 681,
+        "y": 117,
         "w": 47,
         "h": 49
       },
@@ -108,8 +108,8 @@
     "game-hud-header-label-wrap": {
       "filename": "game-hud-header-label-wrap",
       "frame": {
-        "x": 51,
-        "y": 705,
+        "x": 0,
+        "y": 227,
         "w": 144,
         "h": 45
       },
@@ -129,8 +129,8 @@
     "booster_1": {
       "filename": "booster_1",
       "frame": {
-        "x": 588,
-        "y": 616,
+        "x": 154,
+        "y": 227,
         "w": 55,
         "h": 55
       },
@@ -150,8 +150,8 @@
     "booster_2": {
       "filename": "booster_2",
       "frame": {
-        "x": 645,
-        "y": 616,
+        "x": 219,
+        "y": 227,
         "w": 55,
         "h": 55
       },
@@ -171,8 +171,8 @@
     "booster_3": {
       "filename": "booster_3",
       "frame": {
-        "x": 702,
-        "y": 616,
+        "x": 284,
+        "y": 227,
         "w": 55,
         "h": 55
       },
@@ -192,8 +192,8 @@
     "button-close-normal": {
       "filename": "button-close-normal",
       "frame": {
-        "x": 382,
-        "y": 616,
+        "x": 349,
+        "y": 227,
         "w": 70,
         "h": 73
       },
@@ -213,8 +213,8 @@
     "shine_effect": {
       "filename": "shine_effect",
       "frame": {
-        "x": 604,
-        "y": 514,
+        "x": 429,
+        "y": 227,
         "w": 92,
         "h": 93
       },
@@ -234,8 +234,8 @@
     "clock-icon": {
       "filename": "clock-icon",
       "frame": {
-        "x": 243,
-        "y": 705,
+        "x": 531,
+        "y": 227,
         "w": 22,
         "h": 22
       },
@@ -255,8 +255,8 @@
     "video-ad-icon": {
       "filename": "video-ad-icon",
       "frame": {
-        "x": 267,
-        "y": 705,
+        "x": 563,
+        "y": 227,
         "w": 22,
         "h": 22
       },
@@ -276,8 +276,8 @@
     "round-blue-button": {
       "filename": "round-blue-button",
       "frame": {
-        "x": 454,
-        "y": 616,
+        "x": 595,
+        "y": 227,
         "w": 69,
         "h": 69
       },
@@ -297,8 +297,8 @@
     "settings-icon": {
       "filename": "settings-icon",
       "frame": {
-        "x": 197,
-        "y": 705,
+        "x": 674,
+        "y": 227,
         "w": 44,
         "h": 44
       },
@@ -318,8 +318,8 @@
     "policko": {
       "filename": "policko",
       "frame": {
-        "x": 2,
-        "y": 616,
+        "x": 0,
+        "y": 330,
         "w": 87,
         "h": 87
       },
@@ -334,34 +334,13 @@
       "sourceSize": {
         "w": 87,
         "h": 87
-      }
-    },
-    "shop-ad-img": {
-      "filename": "shop-ad-img",
-      "frame": {
-        "x": 493,
-        "y": 2,
-        "w": 258,
-        "h": 173
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 258,
-        "h": 173
-      },
-      "sourceSize": {
-        "w": 258,
-        "h": 173
       }
     },
     "jumpy": {
       "filename": "jumpy",
       "frame": {
-        "x": 91,
-        "y": 616,
+        "x": 365,
+        "y": 330,
         "w": 82,
         "h": 82
       },
@@ -378,11 +357,32 @@
         "h": 82
       }
     },
+    "shop-ad-img": {
+      "filename": "shop-ad-img",
+      "frame": {
+        "x": 97,
+        "y": 330,
+        "w": 258,
+        "h": 173
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 258,
+        "h": 173
+      },
+      "sourceSize": {
+        "w": 258,
+        "h": 173
+      }
+    },
     "shop-free-offer-img": {
       "filename": "shop-free-offer-img",
       "frame": {
-        "x": 210,
-        "y": 2,
+        "x": 457,
+        "y": 330,
         "w": 281,
         "h": 207
       },
@@ -402,8 +402,8 @@
     "shop-bunch-coin-2": {
       "filename": "shop-bunch-coin-2",
       "frame": {
-        "x": 2,
-        "y": 232,
+        "x": 0,
+        "y": 547,
         "w": 279,
         "h": 171
       },
@@ -423,8 +423,8 @@
     "reward_bar": {
       "filename": "reward_bar",
       "frame": {
-        "x": 283,
-        "y": 232,
+        "x": 0,
+        "y": 728,
         "w": 467,
         "h": 110
       },
@@ -444,8 +444,8 @@
     "reward_bar1": {
       "filename": "reward_bar1",
       "frame": {
-        "x": 307,
-        "y": 616,
+        "x": 477,
+        "y": 728,
         "w": 73,
         "h": 73
       },
@@ -465,8 +465,8 @@
     "loader1": {
       "filename": "loader1",
       "frame": {
-        "x": 175,
-        "y": 616,
+        "x": 560,
+        "y": 728,
         "w": 64,
         "h": 74
       },
@@ -486,8 +486,8 @@
     "loader2": {
       "filename": "loader2",
       "frame": {
-        "x": 241,
-        "y": 616,
+        "x": 634,
+        "y": 728,
         "w": 64,
         "h": 74
       },
@@ -504,11 +504,32 @@
         "h": 74
       }
     },
+    "blue-card-gold-border": {
+      "filename": "blue-card-gold-border",
+      "frame": {
+        "x": 608,
+        "y": 848,
+        "w": 120,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 120,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 124
+      }
+    },
     "hand": {
       "filename": "hand",
       "frame": {
-        "x": 2,
-        "y": 2,
+        "x": 0,
+        "y": 848,
         "w": 206,
         "h": 228
       },
@@ -524,6 +545,27 @@
         "w": 206,
         "h": 228
       }
+    },
+    "shine": {
+      "filename": "shine",
+      "frame": {
+        "x": 216,
+        "y": 848,
+        "w": 382,
+        "h": 361
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 382,
+        "h": 361
+      },
+      "sourceSize": {
+        "w": 382,
+        "h": 361
+      }
     }
   },
   "meta": {
@@ -531,8 +573,8 @@
     "version": "SpritePacker v.1.0.0",
     "image": "game-hud-sprite.png",
     "size": {
-      "w": 761,
-      "h": 756
+      "w": 755,
+      "h": 1209
     },
     "scale": 1
   }

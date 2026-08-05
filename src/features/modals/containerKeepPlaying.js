@@ -108,7 +108,13 @@ class ContainerKeepPlaying extends GameContainer {
     const buttonText = STR("PLAY_ON") + " " + REVIVE_PRICE;
     this.buttonPlayOn.addText(buttonText, 30, "#fdfdfd", -24, 0, true, 0.56);
     this.buttonPlayOn.texts[0].setStroke("#23750b", 6);
-    this.buttonPlayOn.addIcon("coin", 0.5, 92);
+    this.buttonPlayOn.addIcon(
+      "game-hud-coin-icon",
+      0.7,
+      92,
+      0,
+      "game-hud-sprite",
+    );
   }
 
   createPlayOnWithAdButton() {

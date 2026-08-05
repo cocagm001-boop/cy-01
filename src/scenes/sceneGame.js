@@ -1,3 +1,4 @@
+import RexNinePatch from "phaser3-rex-plugins/plugins/ninepatch.js";
 // Constants
 const GAME_GRID_OFFSET = 120;
 const DEFAULT_COLUMN_OFFSET = 120;
@@ -176,9 +177,23 @@ class SceneGame extends Phaser.Scene {
     this.rewardNewCoins = -1;
     this.rewardPowerUp = -1;
 
-    this.tabPickAny = new GameImage(this, 0, 0, "select_tab", 0.86).setAlpha(0);
+    this.tabPickAny = new RexNinePatch(this, {
+      x: 0,
+      y: 0,
+      width: 535,
+      height: 136,
+      key: "game-hud-sprite",
+      baseFrame: "blue-card-gold-border",
+      columns: [24, undefined, 24],
+      rows: [24, undefined, 24],
+      preserveRatio: true,
+      stretchMode: "scale",
+    }).setAlpha(0);
+
+    this.add.existing(this.tabPickAny);
+
     this.textPickAny = new GameText(this, 0, 0, "PICK_ANY", 375, 32, "#fdfdfd")
-      .setShadow(2, 2, "#000", 2)
+      .setStroke("#1551e8", 4)
       .setAlpha(0);
 
     this.containerSettings = new ContainerSettings(this).setVisible(false);
@@ -190,7 +205,16 @@ class SceneGame extends Phaser.Scene {
   _createCoinIcons() {
     this.coins = [];
     for (let i = 0; i < MAX_COINS; i++) {
-      this.coins.push(new GameImage(this, 0, 0, "coin").setVisible(false));
+      this.coins.push(
+        new GameImage(
+          this,
+          0,
+          0,
+          "game-hud-coin-icon",
+          1,
+          "game-hud-sprite",
+        ).setVisible(false),
+      );
     }
   }
 

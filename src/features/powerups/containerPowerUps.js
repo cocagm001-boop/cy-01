@@ -117,7 +117,7 @@ class ContainerPowerUps extends Phaser.GameObjects.Container {
     // 2 – booster_btn_coins (coin icon for price)
     button.addIcon("booster_btn_coins", 1, 0, 37);
     // 3 – coin (small coin)
-    button.addIcon("coin", 0.22, -13, 35);
+    button.addIcon("game-hud-coin-icon", 0.22, -13, 35, "game-hud-sprite");
     // 4 – lock (only if needed)
     if (config.hasLock) {
       button.addIcon("lock", 1, 0, 0);

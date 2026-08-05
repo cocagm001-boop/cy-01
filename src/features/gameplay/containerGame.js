@@ -133,54 +133,6 @@ class ContainerGame extends Phaser.GameObjects.Container {
   }
 
   // ------------------------------------------------------------
-  // Debug / Cheat buttons (only for development)
-  // ------------------------------------------------------------
-  addDebugButtons() {
-    const buttonYBase = 430;
-    const buttonSpacing = 45;
-    const buttonScale = 0.3;
-
-    this.buttonForceWin = new GameButton(
-      this.scene,
-      240,
-      buttonYBase,
-      "green_btn",
-      () => this.scene.gameOver(true),
-      this,
-    ).setBaseScale(buttonScale);
-    this.buttonForceWin.addText("1", 42, "#fdfdfd");
-    this.buttonForceWin.texts[0].setText("WIN");
-
-    this.buttonForceLoss = new GameButton(
-      this.scene,
-      240,
-      buttonYBase + buttonSpacing,
-      "green_btn",
-      () => this.scene.gameOver(false),
-      this,
-    ).setBaseScale(buttonScale);
-    this.buttonForceLoss.addText("1", 42, "#fdfdfd");
-    this.buttonForceLoss.texts[0].setText("LOSE");
-
-    this.buttonAddCoins = new GameButton(
-      this.scene,
-      240,
-      buttonYBase + buttonSpacing * 2,
-      "green_btn",
-      () => {
-        Coins += 1000;
-        GameData.Save();
-        this.scene.updateCoins();
-      },
-      this,
-    ).setBaseScale(buttonScale);
-    this.buttonAddCoins.addText("1", 42, "#fdfdfd");
-    this.buttonAddCoins.texts[0].setText("ADD COINS");
-
-    this.add([this.buttonForceWin, this.buttonForceLoss, this.buttonAddCoins]);
-  }
-
-  // ------------------------------------------------------------
   // Power‑ups
   // ------------------------------------------------------------
   powerupIncreaseLimit() {

@@ -47,12 +47,7 @@ class BrowserSdk {
   openGame() {}
 
   getLanguage() {
-    return Promise.resolve(
-      navigator.userLanguage ||
-        navigator.language ||
-        navigator.languages?.[0] ||
-        "en",
-    );
+    return Promise.resolve("ru");
   }
 
   loadData(key) {

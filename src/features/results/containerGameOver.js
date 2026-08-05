@@ -111,6 +111,7 @@ class ContainerGameOver extends GameContainer {
       POSITIONS.COIN_Y,
       "shine",
       0.8,
+      "game-hud-sprite",
     );
     this.coinIcon = new GameImage(
       this.scene,
