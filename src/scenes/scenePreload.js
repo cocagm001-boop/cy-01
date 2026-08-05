@@ -137,7 +137,7 @@ class ScenePreload extends Phaser.Scene {
       ]);
     });
 
-    this.load.audio("music", "assets/audio/new/music.mp3");
+    this.load.audio("music", "assets/audio/music.webm");
 
     // Loading progress events
     this.load.on(
