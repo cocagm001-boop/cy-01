@@ -7,7 +7,7 @@ let languages = null;
 // --- Constants ---
 
 /** Supported language codes using ISO 639-1 codes. */
-const LANGUAGES = ["it", "en", "de", "ru", "fr", "es", "pt"];
+const LANGUAGES = ["tr", "en", "ru"];
 
 /**
  * Languages class – Singleton.

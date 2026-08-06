@@ -1,4 +1,6 @@
 import RexNinePatch from "phaser3-rex-plugins/plugins/ninepatch.js";
+import { COINS_500_PRODUCT_ID } from "../../sdk/gameSdkIntegration.js";
+import { PlatformService } from "../../sdk/PlatformService.js";
 
 const SHOP_POPUP_ATLAS = "popup-sprite";
 const SHOP_HUD_ATLAS = "game-hud-sprite";
@@ -31,6 +33,7 @@ const SHOP_SHINE_ROTATION_DURATION = 15000;
 const DAILY_REWARD_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const DAILY_REWARD_COINS = 100;
 const WATCH_REWARD_COINS = 100;
+const PURCHASE_PRICE_PLACEHOLDER = "...";
 
 class ContainerShop extends GameContainer {
   constructor(scene, x = 0, y = 0) {
@@ -149,11 +152,13 @@ class ContainerShop extends GameContainer {
     this.addBonusDetails(offer);
 
     const actionButton = this.createActionButton(
-      "$9.99",
+      PURCHASE_PRICE_PLACEHOLDER,
       () => this.purchaseCoins(),
       { fontSize: 25 },
     );
     this.purchaseButton = actionButton;
+    this.purchasePriceText = actionButton.texts[0] || null;
+    void this.refreshPurchasePrice();
     offer.add(actionButton);
 
     return offer;
@@ -587,6 +592,19 @@ class ContainerShop extends GameContainer {
 
   updateCoins() {
     this.updateDailyRewardTimer();
+  }
+
+  async refreshPurchasePrice() {
+    try {
+      const product = await PlatformService.getProduct(COINS_500_PRODUCT_ID);
+      const price =
+        typeof product?.price === "string" ? product.price.trim() : "";
+      if (price) {
+        this.purchasePriceText?.setNewText(price);
+      }
+    } catch (error) {
+      console.warn(`${COINS_500_PRODUCT_ID} price load failed`, error);
+    }
   }
 
   startDailyRewardTimer() {

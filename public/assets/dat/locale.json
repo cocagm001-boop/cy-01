@@ -1,173 +1,97 @@
 {
   "TAP_TO_PLAY": {
     "en": "PLAY",
-    "es": "JUGAR",
-    "de": "SPIELEN",
-    "it": "GIOCA",
-    "fr": "JOUER",
     "ru": "ИГРАТЬ",
-    "pt": "JOGAR"
+    "tr": "OYNA"
   },
   "SETTINGS": {
     "en": "Settings",
-    "es": "AJUSTES",
-    "de": "EINSTELLUNGEN",
-    "it": "IMPOSTAZIONI",
-    "fr": "PARAMÈTRES",
     "ru": "НАСТРОЙКИ",
-    "pt": "CONFIGURAÇÕES"
+    "tr": "AYARLAR"
   },
   "LANGUAGE": {
     "en": "ENGLISH",
-    "es": "Español",
-    "de": "Deutsch",
-    "it": "Italiano",
-    "fr": "Français",
     "ru": "Русский",
-    "pt": "Português"
+    "tr": "Türkçe"
   },
   "LEVEL": {
     "en": "LEVEL ",
-    "es": "NIVEL ",
-    "de": "LEVEL ",
-    "it": "LIVELLO ",
-    "fr": "NIVEAU ",
     "ru": "УРОВЕНЬ ",
-    "pt": "NÍVEL "
+    "tr": "SEVİYE "
   },
   "WATCH": {
     "en": "Watch AD",
-    "es": "Ver anuncio",
-    "de": "Anzeige ansehen",
-    "it": "Guarda l'annuncio",
-    "fr": "Regarder la publicité",
     "ru": "Смотреть рекламу",
-    "pt": "Ver anúncio"
+    "tr": "Reklam İzle"
   },
   "YOU_WON": {
     "en": "You Won!",
-    "es": "¡Ganaste!",
-    "de": "Du hast gewonnen!",
-    "it": "Hai vinto!",
-    "fr": "Tu as gagné !",
     "ru": "Ты выиграл!",
-    "pt": "Você ganhou!"
+    "tr": "Kazandın!"
   },
   "YOU_LOST": {
     "en": "YOU FAILED!",
-    "es": "¡Has fallado!",
-    "de": "Gescheitert!",
-    "it": "Hai fallito!",
-    "fr": "Vous avez échoué !",
     "ru": "Вы проиграли!",
-    "pt": "Você falhou!"
+    "tr": "BAŞARISIZ OLDUN!"
   },
   "WELL_DONE": {
     "en": "WELL DONE!",
-    "es": "¡Bien hecho!",
-    "de": "Gut gemacht!",
-    "it": "Ben fatto!",
-    "fr": "Bien joué !",
     "ru": "Отлично!",
-    "pt": "Muito bem!"
+    "tr": "TEBRİKLER!"
   },
   "OUT_OF_SPACE": {
     "en": "OUT OF SPACE!",
-    "es": "¡Sin espacio!",
-    "de": "Kein Platz mehr!",
-    "it": "Spazio esaurito!",
-    "fr": "Plus de place !",
     "ru": "Нет места!",
-    "pt": "Sem espaço!"
+    "tr": "YER KALMADI!"
   },
   "KEEP_PLAYING": {
     "en": "KEEP PLAYING?",
-    "es": "¿Seguir jugando?",
-    "de": "Weiterspielen?",
-    "it": "Continuare a giocare?",
-    "fr": "Continuer à jouer ?",
     "ru": "Продолжить игру?",
-    "pt": "Continuar jogando?"
+    "tr": "DEVAM ET?"
   },
   "PLAY_ON": {
     "en": "PLAY ON",
-    "es": "Seguir jugando",
-    "de": "Weiterspielen",
-    "it": "Continua",
-    "fr": "Continuer",
-    "ru": "Продолжить",
-    "pt": "Continuar"
+    "ru": "Продолжить\nЗа",
+    "tr": "DEVAM ET"
   },
   "CLAIM": {
     "en": "CLAIM",
-    "es": "Reclamar",
-    "de": "Abholen",
-    "it": "Riscatta",
-    "fr": "Réclamer",
     "ru": "Забрать",
-    "pt": "Resgatar"
+    "tr": "AL"
   },
   "NO_THANKS": {
     "en": "No Thanks",
-    "es": "¡No, gracias!",
-    "de": "Nein, danke!",
-    "it": "No, grazie!",
-    "fr": "Non merci !",
     "ru": "Нет, спасибо!",
-    "pt": "Não, obrigado!"
+    "tr": "Hayır, Teşekkürler"
   },
   "PICK_ANY": {
     "en": "Pick any yarn loop to play!",
-    "es": "¡Elige cualquier bucle de hilo para jugar!",
-    "de": "Wähle eine beliebige Garnschlaufe, um zu spielen!",
-    "it": "Scegli un qualsiasi anello di filo per giocare!",
-    "fr": "Choisis n’importe quelle boucle de fil pour jouer !",
     "ru": "Выбери любую петлю пряжи, чтобы играть!",
-    "pt": "Escolha qualquer laço de fio para jogar!"
+    "tr": "Oynamak için herhangi bir ip yumağını seç!"
   },
   "MUSIC": {
     "en": "Music",
-    "es": "Música",
-    "de": "Musik",
-    "it": "Musica",
-    "fr": "Musique",
     "ru": "Музыка",
-    "pt": "Música"
+    "tr": "Müzik"
   },
   "SOUND": {
     "en": "Sound",
-    "es": "Sonido",
-    "de": "Ton",
-    "it": "Audio",
-    "fr": "Son",
     "ru": "Звук",
-    "pt": "Som"
+    "tr": "Ses"
   },
   "HOME": {
     "en": "Home",
-    "es": "Inicio",
-    "de": "Start",
-    "it": "Home",
-    "fr": "Accueil",
     "ru": "Домой",
-    "pt": "Início"
+    "tr": "Ana Sayfa"
   },
   "RESTART": {
     "en": "Restart",
-    "es": "Reiniciar",
-    "de": "Neustart",
-    "it": "Riavvia",
-    "fr": "Rejouer",
     "ru": "Заново",
-    "pt": "Reiniciar"
+    "tr": "Yeniden Başlat"
   },
   "SHOP": {
     "en": "Store",
-    "es": "Tienda",
-    "de": "Shop",
-    "it": "Negozio",
-    "fr": "Boutique",
     "ru": "Магазин",
-    "pt": "Loja"
+    "tr": "Mağaza"
   }
 }

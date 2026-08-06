@@ -108,14 +108,13 @@ class SceneMenu extends Phaser.Scene {
   }
 
   getSplashLogoFrame() {
-    const forcedLanguage = helper?.game?.getForcedLanguage?.();
-    const urlLanguage = getUrlParameterByName("lang");
-    const browserLanguage = navigator.userLanguage || navigator.language || "";
-    const language = forcedLanguage || urlLanguage || browserLanguage;
+    // const forcedLanguage = helper?.game?.getForcedLanguage?.();
+    // const urlLanguage = getUrlParameterByName("lang");
+    // const browserLanguage = navigator.userLanguage || navigator.language || "";
+    // const language = forcedLanguage || urlLanguage || browserLanguage;
+    const sdkLang = PlatformService.getLanguage();
 
-    return language.toLowerCase().startsWith("ru")
-      ? "text_logo_ru"
-      : "text_logo_en";
+    return sdkLang.startsWith("ru") ? "text_logo_ru" : "text_logo_en";
   }
 
   createAnimatedGrid() {

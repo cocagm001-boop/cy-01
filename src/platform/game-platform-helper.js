@@ -4,12 +4,8 @@ const GAMEOVER_BY_USER = -1;
 
 const LANGUAGE_MAP = {
   eng: "en",
-  deu: "de",
-  spa: "es",
-  ita: "it",
   rus: "ru",
-  por: "pt",
-  fra: "fr",
+  tr: "tr",
 };
 
 class Helper {

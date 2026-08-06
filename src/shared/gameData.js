@@ -24,7 +24,7 @@ const DEFAULT_STATE = {
   musicVolume: 0.5,
   language: 0, // 0 = not set, 1..N = language index from LANGUAGES
   currentLevel: 1,
-  coins: 0,
+  coins: 100,
   dailyRewardNextAt: 0,
   changedLanguage: false,
   powerUps: [0, 0, 0],
@@ -146,14 +146,6 @@ const GameData = {
     });
   },
 };
-
-// --- Console Info Banner ---
-console.info(
-  `%c %c   ${GameData.Copyright} | ${GameData.BuildTitle} ${GameData.BuildVersion} | ${GameData.BuildString}  %c `,
-  "background:#353AFB",
-  "background:#000080;color:#fff",
-  "background:#353AFB",
-);
 
 // --- gameState Object (Accessors for global variables) ---
 // This is used by the `src` registry for reactive state (optional).

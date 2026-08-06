@@ -1,3 +1,5 @@
+import RexNinePatch from "phaser3-rex-plugins/plugins/ninepatch.js";
+
 class ContainerTopUI extends GameContainer {
   // Constants for layout
   static BASE_WIDTH = 550;
@@ -48,15 +50,6 @@ class ContainerTopUI extends GameContainer {
   initLevelUI() {
     this.containerLevelUI = this.scene.add.container(0, 0);
 
-    // Adjusted local Y positions to 0 and -2 since it's now visually higher
-    this.windowLevelNumber = new GameImage(
-      this.scene,
-      0,
-      0,
-      "game-hud-header-label-wrap",
-      1,
-      "game-hud-sprite",
-    );
     this.textLevelNumber = new GameText(
       this.scene,
       0,
@@ -68,12 +61,35 @@ class ContainerTopUI extends GameContainer {
       false,
     );
 
+    // Initial width configuration based on the starting text width + padding
+    const padding = 30;
+    const initialWidth = this.textLevelNumber.width + padding;
+    const patchHeight = 42; // Adjust to match your asset's actual height
+
+    this.windowLevelNumber = new RexNinePatch(this.scene, {
+      x: 0,
+      y: 0,
+      width: initialWidth,
+      height: patchHeight,
+      key: "game-hud-sprite",
+      baseFrame: "game-hud-header-label-wrap",
+      columns: [50, undefined, 50],
+      rows: [20, undefined, 20],
+      preserveRatio: true,
+      stretchMode: "scale",
+    });
+
     this.containerLevelUI.add([this.windowLevelNumber, this.textLevelNumber]);
   }
 
   updateLevelNumber() {
     const levelText = `${STR("LEVEL")}${CurrentLevel}`;
     this.textLevelNumber.setNewText(levelText);
+
+    // Resize the 9-patch dynamically to fit the new text width
+    const padding = 30;
+    const newWidth = this.textLevelNumber.width + padding;
+    this.windowLevelNumber.resize(newWidth, this.windowLevelNumber.height);
   }
 
   updateCoins() {

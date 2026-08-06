@@ -3,6 +3,7 @@ import { PlatformError } from "./IPlatformSdk.js";
 const YANDEX_SDK_URL = "https://yandex.ru/games/sdk/v2";
 const YANDEX_PORTAL_SDK_PATH = "/sdk.js";
 const YANDEX_SDK_LOAD_TIMEOUT_MS = 8000;
+const YANDEX_DEFAULT_LANGUAGE = "ru";
 
 class YandexSdk {
   name = "yandex";
@@ -24,7 +25,10 @@ class YandexSdk {
 
     if (!window.ysdk) {
       if (!window.YaGames?.init) {
-        throw new PlatformError("unsupported", "Yandex Games SDK is unavailable");
+        throw new PlatformError(
+          "unsupported",
+          "Yandex Games SDK is unavailable",
+        );
       }
       window.ysdk = await window.YaGames.init();
     }
@@ -42,7 +46,10 @@ class YandexSdk {
     ) {
       this.supportedCapabilities.add("banner");
     }
-    if (window.ysdk?.payments || typeof window.ysdk?.getPayments === "function") {
+    if (
+      window.ysdk?.payments ||
+      typeof window.ysdk?.getPayments === "function"
+    ) {
       this.supportedCapabilities.add("payments");
     }
     if (typeof window.ysdk?.getPlayer === "function") {
@@ -157,7 +164,10 @@ class YandexSdk {
           onClose: (wasShown) => {
             if (wasShown === false) {
               options.onFailed?.(
-                new PlatformError("show_failed", "Yandex interstitial was not shown"),
+                new PlatformError(
+                  "show_failed",
+                  "Yandex interstitial was not shown",
+                ),
               );
               return;
             }
@@ -242,9 +252,7 @@ class YandexSdk {
   openMoreGames() {
     window.ysdk?.features?.GamesAPI?.getAllGames?.()
       .then(({ developerURL }) => window.open(developerURL))
-      .catch((error) =>
-        console.warn(`Could not open Yandex games: ${error}`),
-      );
+      .catch((error) => console.warn(`Could not open Yandex games: ${error}`));
   }
 
   openGame(gameId) {
@@ -252,16 +260,14 @@ class YandexSdk {
       .then(({ isAvailable, game }) => {
         if (isAvailable) window.open(game.url);
       })
-      .catch((error) =>
-        console.warn(`Could not open Yandex game: ${error}`),
-      );
+      .catch((error) => console.warn(`Could not open Yandex game: ${error}`));
   }
 
   getLanguage() {
     const lang =
       window.ysdk?.environment?.i18n?.lang ||
       window.ysdk?.getEnvironment?.()?.i18n?.lang;
-    return Promise.resolve(lang || "en");
+    return lang || YANDEX_DEFAULT_LANGUAGE;
   }
 
   async loadData(key) {
@@ -276,8 +282,7 @@ class YandexSdk {
   }
 
   async submitLeaderboardScore(leaderboardId, score) {
-    const leaderboards = await this.getLeaderboards();
-    await leaderboards.setLeaderboardScore(leaderboardId, score);
+    await window?.ysdk.leaderboards.setScore(leaderboardId, score);
   }
 
   getProduct(productId) {
@@ -309,7 +314,8 @@ class YandexSdk {
       .then((purchases) => {
         if (!Array.isArray(purchases)) return null;
         const purchase = purchases.find(
-          (item) => item.productID === productId || item.productId === productId,
+          (item) =>
+            item.productID === productId || item.productId === productId,
         );
         return purchase ? this.toPlatformPurchase(productId, purchase) : null;
       });
@@ -329,7 +335,10 @@ class YandexSdk {
     if (!this.playerPromise) {
       if (typeof window.ysdk?.getPlayer !== "function") {
         return Promise.reject(
-          new PlatformError("unsupported", "Yandex player storage is unavailable"),
+          new PlatformError(
+            "unsupported",
+            "Yandex player storage is unavailable",
+          ),
         );
       }
       this.playerPromise = window.ysdk.getPlayer({ scopes: false });
@@ -341,7 +350,10 @@ class YandexSdk {
     if (!this.leaderboardsPromise) {
       if (typeof window.ysdk?.getLeaderboards !== "function") {
         return Promise.reject(
-          new PlatformError("unsupported", "Yandex leaderboards are unavailable"),
+          new PlatformError(
+            "unsupported",
+            "Yandex leaderboards are unavailable",
+          ),
         );
       }
       this.leaderboardsPromise = window.ysdk.getLeaderboards();
@@ -364,7 +376,10 @@ class YandexSdk {
           : sdk.payments
             ? Promise.resolve(sdk.payments)
             : Promise.reject(
-                new PlatformError("unsupported", "Yandex payments are unavailable"),
+                new PlatformError(
+                  "unsupported",
+                  "Yandex payments are unavailable",
+                ),
               );
     }
     return this.paymentsPromise;

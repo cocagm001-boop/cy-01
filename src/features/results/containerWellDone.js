@@ -103,6 +103,7 @@ class ContainerWellDone extends GameContainer {
       this.textWellDone,
       this.barBg,
       this.barFg,
+      this.barIconContainer,
       this.barIcon,
       this.counterText,
     ]);
@@ -182,12 +183,21 @@ class ContainerWellDone extends GameContainer {
   }
 
   createBarIcon() {
-    const iconX = BAR_SIZE.WIDTH / 2;
+    // const iconX = BAR_SIZE.WIDTH / 2;
+
+    this.barIconContainer = new GameImage(
+      this.scene,
+      0,
+      POSITIONS.BAR_Y + 100,
+      "blue-card-gold-border",
+      0.8,
+      "game-hud-sprite",
+    );
 
     this.barIcon = new GameImage(
       this.scene,
-      iconX,
-      POSITIONS.BAR_Y,
+      0,
+      POSITIONS.BAR_Y + 100,
       `${BAR_ASSETS.ICON_BASE}1`,
       1,
       "game-hud-sprite",
