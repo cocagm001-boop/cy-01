@@ -15,7 +15,7 @@ import { PlatformService } from "../sdk/PlatformService.js";
 
 gameConfig.version = "1.0.0";
 gameConfig.title = "Crazy Yarn";
-gameConfig.saveKey = "inl-yarn-art-loop";
+gameConfig.saveKey = "crazy-yarn";
 
 // Default values for all game state variables
 const DEFAULT_STATE = {
