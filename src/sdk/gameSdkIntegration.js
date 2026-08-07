@@ -65,11 +65,11 @@ class GameSdkIntegration {
   }
 
   showInterstitialAd(options = {}) {
-    return this.showAdWithPause("interstitial", options);
+    return this.showAd("interstitial", options);
   }
 
   showRewardedAd(options = {}) {
-    return this.showAdWithPause("rewarded", options);
+    return this.showAd("rewarded", options);
   }
 
   isInterstitialAvailable() {
@@ -80,77 +80,66 @@ class GameSdkIntegration {
     return PlatformService.isRewardAdAvailable();
   }
 
-  showAdWithPause(kind, options = {}) {
+  isFullscreenAdActive() {
+    return this.fullscreenAdInProgress || this.adPauseDepth > 0;
+  }
+
+  showAd(kind, options = {}) {
+    const { onOpened, onClosed, onFailed, onRewarded } = options;
+
     if (this.fullscreenAdInProgress) {
       this.deferAdFailure(
         options,
-        new PlatformError("ad_in_progress", "A fullscreen ad is already in progress"),
+        new PlatformError(
+          "ad_in_progress",
+          "A fullscreen ad is already in progress",
+        ),
       );
+
       return false;
     }
 
-    const isAvailable =
-      kind === "rewarded"
-        ? this.isRewardAdAvailable()
-        : this.isInterstitialAvailable();
+    const isRewarded = kind === "rewarded";
+    const isAvailable = isRewarded
+      ? this.isRewardAdAvailable()
+      : this.isInterstitialAvailable();
+
     if (!isAvailable) {
       this.deferAdFailure(
         options,
         new PlatformError("unsupported", `${kind} ad is unavailable`),
       );
+
       return false;
     }
 
-    let terminal = false;
-    let pauseApplied = false;
-    const shouldPauseGame = options.pauseGame !== false;
-
+    let completed = false;
     this.fullscreenAdInProgress = true;
 
-    const pause = () => {
-      if (!shouldPauseGame) return;
-      if (pauseApplied) return;
-      pauseApplied = true;
-      this.adPauseDepth += 1;
-      if (this.adPauseDepth === 1) {
-        this.safeSetPaused(true, "ad");
-      }
-    };
-    const resume = (callback, value) => {
-      if (terminal) return;
-      terminal = true;
+    const complete = (callback, value) => {
+      if (completed) return;
+
+      completed = true;
       this.fullscreenAdInProgress = false;
-      if (pauseApplied) {
-        this.adPauseDepth = Math.max(0, this.adPauseDepth - 1);
-        if (this.adPauseDepth === 0) {
-          this.safeSetPaused(false, "ad");
-        }
-      }
       callback?.(value);
     };
 
-    pause();
-
     const wrappedOptions = {
-      ...options,
-      onOpened: () => {
-        pause();
-        options.onOpened?.();
-      },
-      onClosed: () => resume(options.onClosed),
-      onFailed: (error) => resume(options.onFailed, error),
-      onRewarded: options.onRewarded,
+      onOpened,
+      onRewarded,
+      onClosed: () => complete(onClosed),
+      onFailed: (error) => complete(onFailed, error),
     };
 
     try {
-      if (kind === "rewarded") {
+      if (isRewarded) {
         PlatformService.showRewarded(wrappedOptions);
       } else {
         PlatformService.showInterstitial(wrappedOptions);
       }
     } catch (error) {
-      resume(
-        options.onFailed,
+      complete(
+        onFailed,
         error instanceof PlatformError
           ? error
           : new PlatformError("internal_error", String(error), error),

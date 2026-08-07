@@ -44,7 +44,7 @@ class ContainerSettings extends GameContainer {
       163,
       -237,
       "close-button-brown",
-      () => this.scene.setSettingsVisibility(false),
+      () => this.closeAfterInterstitial(),
       this,
       "navigation_back",
       1.05,
@@ -102,6 +102,25 @@ class ContainerSettings extends GameContainer {
       this.buttonHome,
       this.buttonRestart,
     ]);
+  }
+
+  closeAfterInterstitial() {
+    this.buttonExit.lock?.();
+
+    const closeSettings = () => {
+      SceneGame.instance.onGameResumeAD();
+      this.buttonExit.unlock?.();
+      this.scene.setSettingsVisibility(false);
+    };
+
+    PlatformGame.showInterstitialAd({
+      placement: "settings_close",
+      onOpened: () => {
+        SceneGame.instance.onGamePauseAD();
+      },
+      onClosed: closeSettings,
+      onFailed: closeSettings,
+    });
   }
 
   createPopupButton({

@@ -224,7 +224,7 @@ class ContainerGameOver extends GameContainer {
     this.textNoThanks
       .on("pointerup", () => {
         playSound(this.scene, "incorrect_button");
-        this.clickedNoThanks();
+        this.onClickNoTanksAction();
       })
       .setInteractive();
   }
@@ -360,10 +360,14 @@ class ContainerGameOver extends GameContainer {
       let rewarded = false;
       PlatformGame.showRewardedAd({
         placement: "game_over_multiplier",
+        onOpened: () => {
+          SceneGame.instance.onGamePauseAD();
+        },
         onRewarded: () => {
           rewarded = true;
         },
         onClosed: () => {
+          SceneGame.instance.onGameResumeAD();
           if (rewarded) {
             this.increaseRewards();
           } else {
@@ -371,6 +375,7 @@ class ContainerGameOver extends GameContainer {
           }
         },
         onFailed: () => {
+          SceneGame.instance.onGameResumeAD();
           this.restoreRewardClaim();
           playSound(this.scene, "incorrect_button");
         },
@@ -380,7 +385,23 @@ class ContainerGameOver extends GameContainer {
     }
   }
 
+  onClickNoTanksAction() {
+    PlatformGame.showInterstitialAd({
+      placement: "game_over_close",
+      onOpened: () => {
+        SceneGame.instance.onGamePauseAD();
+      },
+      onClosed: () => {
+        this.clickedNoThanks();
+      },
+      onFailed: () => {
+        this.clickedNoThanks();
+      },
+    });
+  }
+
   clickedNoThanks() {
+    SceneGame.instance.onGameResumeAD();
     this.buttonClaim.lock();
     this.textNoThanks.disableInteractive();
     this.getRewards();
@@ -395,16 +416,8 @@ class ContainerGameOver extends GameContainer {
   }
 
   getRewards() {
-    const closeAndLoad = () => {
-      this.scene.rewardNewCoins = Coins + this.rewardCoins;
-      this.scene.loadLevel();
-    };
-
-    PlatformGame.showInterstitialAd({
-      placement: "game_over_close",
-      onClosed: closeAndLoad,
-      onFailed: closeAndLoad,
-    });
+    this.scene.rewardNewCoins = Coins + this.rewardCoins;
+    this.scene.loadLevel();
   }
 
   resize() {

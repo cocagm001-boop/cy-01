@@ -242,6 +242,22 @@ class ContainerKeepPlaying extends GameContainer {
   // --------------------------------------------------------------------
 
   clickedNoThanks() {
+    PlatformGame.showInterstitialAd({
+      placement: "game_over_close",
+      onOpened: () => {
+        SceneGame.instance.onGamePauseAD();
+      },
+      onClosed: () => {
+        this.hideContaienrAfterAd();
+      },
+      onFailed: () => {
+        this.hideContaienrAfterAd();
+      },
+    });
+  }
+
+  hideContaienrAfterAd() {
+    SceneGame.instance.onGameResumeAD();
     this.textNoThanks.disableInteractive();
     this.buttonPlayOn.lock();
     this.buttonPlayOnWithAd.lock();
@@ -278,7 +294,11 @@ class ContainerKeepPlaying extends GameContainer {
       onRewarded: () => {
         rewarded = true;
       },
+      onOpened: () => {
+        SceneGame.instance.onGamePauseAD();
+      },
       onClosed: () => {
+        SceneGame.instance.onGameResumeAD();
         if (rewarded) {
           playSound(this.scene, "reward");
           this.scene.rewardCoins(PLAY_ON_AD_BONUS_COINS, () => {
@@ -289,6 +309,7 @@ class ContainerKeepPlaying extends GameContainer {
         }
       },
       onFailed: () => {
+        SceneGame.instance.onGameResumeAD();
         this.restoreActions();
         playSound(this.scene, "incorrect_button");
       },

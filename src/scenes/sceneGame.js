@@ -40,6 +40,7 @@ class SceneGame extends Phaser.Scene {
 
   create() {
     this.PAUSED = false;
+    this.IS_AD_VISIBLE = false;
     this._setupExternalCallbacks();
     this._setupFocusHandlers();
     this._setupDebugLevelControls();
@@ -243,14 +244,15 @@ class SceneGame extends Phaser.Scene {
         this.containerShop.hideContainer();
       }
       this.tweenDarkOverlay(true);
-      this.gamePaused = true;
+      this.setGameplayUiPaused(true, "settings");
       this.containerSettings.showContainer();
       this.containerGame.pauseYarnSounds();
     } else {
       this.tweenDarkOverlay(this.containerShop.visible);
-      this.gamePaused = false;
-      this.containerSettings.hideContainer();
-      PlatformGame.showInterstitialAd({ placement: "settings_close" });
+      this.containerSettings.hideContainer(
+        () => this.setGameplayUiPaused(false, "settings"),
+        this,
+      );
     }
   }
 
@@ -260,14 +262,46 @@ class SceneGame extends Phaser.Scene {
         this.containerSettings.hideContainer();
       }
       this.tweenDarkOverlay(true);
-      this.gamePaused = true;
+      this.setGameplayUiPaused(true, "shop");
       this.containerShop.showContainer();
       this.containerGame.pauseYarnSounds();
     } else {
       this.tweenDarkOverlay(this.containerSettings.visible);
-      this.gamePaused = false;
-      this.containerShop.hideContainer();
+      this.containerShop.hideContainer(
+        () => this.setGameplayUiPaused(false, "shop"),
+        this,
+      );
     }
+  }
+
+  setGameplayUiPaused(paused, source = "game") {
+    if (paused) {
+      this.gamePaused = true;
+      this.containerGame?.pauseYarnSounds();
+      PlatformGame.onGameplayPaused(source);
+      return;
+    }
+
+    if (
+      this.hasVisibleGameplayBlocker() ||
+      PlatformGame.isFullscreenAdActive()
+    ) {
+      return;
+    }
+
+    this.gamePaused = false;
+    PlatformGame.onGameplayResumed(source);
+  }
+
+  hasVisibleGameplayBlocker() {
+    return [
+      this.containerSettings,
+      this.containerShop,
+      this.containerGameOver,
+      this.containerOutOfSpace,
+      this.containerWellDone,
+      this.containerKeepPlaying,
+    ].some((container) => container?.visible);
   }
 
   restartLevel() {
@@ -584,6 +618,7 @@ class SceneGame extends Phaser.Scene {
   revive() {
     this.revived++;
     this.gamePaused = false;
+    PlatformGame.onGameplayResumed("revive");
     this.containerGame.reviveGameplay();
     this.containerKeepPlaying.hideContainer();
     this.tweenDarkOverlay(false);
@@ -724,7 +759,7 @@ class SceneGame extends Phaser.Scene {
   }
 
   gameOver(isWin) {
-    this.gamePaused = true;
+    this.setGameplayUiPaused(true, "game_over");
     this.containerGame.pauseYarnSounds();
     this.containerGame.hideYarnStrings();
 
@@ -845,9 +880,13 @@ class SceneGame extends Phaser.Scene {
   // Focus/blur handlers
   // --------------------------------------------------------------------------
   onGameResume() {
+    if (SceneGame.instance.IS_AD_VISIBLE) {
+      return;
+    }
     setTimeout(() => {
       LOG("SceneGame.onGameResume");
       if (SceneGame.instance.PAUSED) {
+        this.gamePaused = false;
         SceneGame.instance.PAUSED = false;
         SceneGame.instance.resumeGameplay();
         resumeMusic();
@@ -858,9 +897,10 @@ class SceneGame extends Phaser.Scene {
   }
 
   onGamePause() {
-    LOG("SceneGame.onGamePause");
-    if (SceneGame.instance.PAUSED) return;
+    LOG("SceneGame.onGamePause | " + SceneGame.instance.IS_AD_VISIBLE);
+    if (SceneGame.instance.PAUSED || SceneGame.instance.IS_AD_VISIBLE) return;
 
+    this.gamePaused = true;
     SceneGame.instance.PAUSED = true;
     SceneGame.instance.pauseGameplay();
     pauseMusic();
@@ -870,6 +910,7 @@ class SceneGame extends Phaser.Scene {
   onGamePauseAD() {
     LOG("SceneGame.onGamePauseAD");
     SceneGame.instance.PAUSED = true;
+    SceneGame.instance.IS_AD_VISIBLE = true;
     SceneGame.instance.pauseGameplay();
     pauseMusic();
     PlatformGame.onGameplayPaused("ad");
@@ -878,6 +919,7 @@ class SceneGame extends Phaser.Scene {
   onGameResumeAD() {
     setTimeout(() => {
       LOG("SceneGame.onGameResumeAD");
+      SceneGame.instance.IS_AD_VISIBLE = false;
       SceneGame.instance.PAUSED = false;
       SceneGame.instance.resumeGameplay();
       resumeMusic();

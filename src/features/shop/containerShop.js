@@ -516,10 +516,7 @@ class ContainerShop extends GameContainer {
   }
 
   claimDailyReward() {
-    if (
-      this.dailyRewardClaimInProgress ||
-      !this.isDailyRewardAvailable()
-    ) {
+    if (this.dailyRewardClaimInProgress || !this.isDailyRewardAvailable()) {
       playSound(this.scene, "incorrect_button");
       this.updateDailyRewardTimer();
       return;
@@ -548,21 +545,27 @@ class ContainerShop extends GameContainer {
 
     PlatformGame.showRewardedAd({
       placement: "shop_coins",
+      onOpened: () => {
+        SceneGame.instance.onGamePauseAD();
+      },
       onRewarded: () => {
         rewardGranted = true;
-        playSound(this.scene, "reward");
-        this.scene.rewardCoins(WATCH_REWARD_COINS, () => {
-          this.watchRewardInProgress = false;
-          this.watchRewardButton?.unlock();
-        });
       },
       onClosed: () => {
-        if (this.watchRewardInProgress && !rewardGranted) {
+        SceneGame.instance.onGameResumeAD();
+        if (rewardGranted) {
+          playSound(this.scene, "reward");
+          this.scene.rewardCoins(WATCH_REWARD_COINS, () => {
+            this.watchRewardInProgress = false;
+            this.watchRewardButton?.unlock();
+          });
+        } else if (this.watchRewardInProgress) {
           this.watchRewardInProgress = false;
           this.watchRewardButton?.unlock();
         }
       },
       onFailed: () => {
+        SceneGame.instance.onGameResumeAD();
         this.watchRewardInProgress = false;
         this.watchRewardButton?.unlock();
         playSound(this.scene, "incorrect_button");

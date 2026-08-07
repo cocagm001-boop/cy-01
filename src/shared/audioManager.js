@@ -8,6 +8,7 @@
 
 // Private state: the currently playing music instance
 let currentlyPlayingMusic = null;
+let fullAudioPauseDepth = 0;
 
 /**
  * Stops the currently playing music (if any).
@@ -55,6 +56,7 @@ const updateMusicVolume = () => {
  * @returns {Phaser.Sound.BaseSound|null} The sound instance, or null if the key doesn't exist.
  */
 const playSound = (scene, key) => {
+  if (fullAudioPauseDepth > 0) return null;
   if (scene.cache.audio.exists(key)) {
     return scene.sound.play(key, { volume: SoundVolume });
   }
@@ -77,6 +79,20 @@ const resumeMusic = () => {
   if (currentlyPlayingMusic) {
     currentlyPlayingMusic.resume();
   }
+};
+
+const pauseAllAudio = () => {
+  fullAudioPauseDepth += 1;
+  game?.sound?.pauseAll?.();
+  pauseMusic();
+};
+
+const resumeAllAudio = () => {
+  fullAudioPauseDepth = Math.max(0, fullAudioPauseDepth - 1);
+  if (fullAudioPauseDepth > 0) return;
+
+  game?.sound?.resumeAll?.();
+  resumeMusic();
 };
 
 /**
@@ -115,6 +131,8 @@ src.register("shared.audioManager", {
   playSound,
   pauseMusic,
   resumeMusic,
+  pauseAllAudio,
+  resumeAllAudio,
   resumeAudioContext,
 });
 
@@ -125,6 +143,8 @@ src.expose({
   playSound,
   pauseMusic,
   resumeMusic,
+  pauseAllAudio,
+  resumeAllAudio,
   resumeAudioContext,
 });
 
@@ -148,5 +168,7 @@ export {
   playSound,
   pauseMusic,
   resumeMusic,
+  pauseAllAudio,
+  resumeAllAudio,
   resumeAudioContext,
 };

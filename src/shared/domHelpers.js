@@ -10,6 +10,8 @@
  * @param {*} message - The message to log.
  */
 const LOG = (message) => {
+  if (!gameConfig.debugVersion) return;
+  console.log(message);
   // Intentionally empty – placeholder for development logging.
   // Replace with `console.log(message)` during development if needed.
 };
