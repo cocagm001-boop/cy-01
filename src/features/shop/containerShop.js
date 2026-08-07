@@ -128,15 +128,13 @@ class ContainerShop extends GameContainer {
     const offer = this.createOfferShell("shop-ad-img", 0.35);
 
     this.addRewardRibbon(offer, "x100");
-    this.addDetailText(offer, "Watch a short ad\nand get coins!");
+    this.addDetailText(offer, "WATCH_AD_COINS");
 
     const actionButton = this.createActionButton(
-      "GET",
+      "SHOP_SELCT_OPTION",
       () => this.watchRewardedAd(),
       {
-        icon: "video-ad-icon",
-        textOffsetX: 13,
-        textWidthRatio: 0.68,
+        translatable: true,
       },
     );
     this.watchRewardButton = actionButton;
@@ -265,11 +263,10 @@ class ContainerShop extends GameContainer {
       this.scene,
       0,
       42,
-      "Next reward in",
+      "NEXT_REWARD_IN",
       SHOP_REWARD_WIDTH,
       14,
       "#9c4a16",
-      false,
     ).setOrigin(0.5);
 
     const detailWrap = this.createHeaderLabelWrap(SHOP_DETAIL_WRAP_Y, 124, 35);
@@ -310,10 +307,9 @@ class ContainerShop extends GameContainer {
       SHOP_ITEM_WIDTH - 44,
       18,
       "#9c4a16",
-      false,
     ).setOrigin(0.5);
 
-    detailText.setLineSpacing(-5);
+    detailText.setLineSpacing(-1);
     offer.add(detailText);
   }
 
@@ -335,11 +331,10 @@ class ContainerShop extends GameContainer {
       this.scene,
       20,
       0,
-      "+25% BONUS",
+      "BONUS_25",
       104,
       18,
       "#b37d00",
-      false,
     ).setOrigin(0.5);
 
     bonusWrap.add([coinIcon, bonusText]);
@@ -349,15 +344,6 @@ class ContainerShop extends GameContainer {
   createHeaderLabelWrap(y, width, height) {
     const wrap = this.scene.add.container(0, y);
     wrap.setName("game-hud-header-label-wrap");
-
-    // const background = new GameImage(
-    //   this.scene,
-    //   0,
-    //   0,
-    //   "game-hud-header-label-wrap",
-    //   0.8,
-    //   SHOP_HUD_ATLAS,
-    // );
 
     const background = new RexNinePatch(this.scene, {
       x: 0,
@@ -528,10 +514,14 @@ class ContainerShop extends GameContainer {
     this.updateDailyRewardTimer();
     playSound(this.scene, "reward");
 
-    this.scene.rewardCoins(DAILY_REWARD_COINS, () => {
-      this.dailyRewardClaimInProgress = false;
-      this.updateDailyRewardTimer();
-    });
+    this.scene.rewardCoins(
+      DAILY_REWARD_COINS,
+      () => {
+        this.dailyRewardClaimInProgress = false;
+        this.updateDailyRewardTimer();
+      },
+      this.offerFree,
+    );
   }
 
   watchRewardedAd() {
@@ -555,10 +545,14 @@ class ContainerShop extends GameContainer {
         SceneGame.instance.onGameResumeAD();
         if (rewardGranted) {
           playSound(this.scene, "reward");
-          this.scene.rewardCoins(WATCH_REWARD_COINS, () => {
-            this.watchRewardInProgress = false;
-            this.watchRewardButton?.unlock();
-          });
+          this.scene.rewardCoins(
+            WATCH_REWARD_COINS,
+            () => {
+              this.watchRewardInProgress = false;
+              this.watchRewardButton?.unlock();
+            },
+            this.offerAd,
+          );
         } else if (this.watchRewardInProgress) {
           this.watchRewardInProgress = false;
           this.watchRewardButton?.unlock();
@@ -584,6 +578,9 @@ class ContainerShop extends GameContainer {
     try {
       await PlatformGame.purchaseCoins500("shop");
       this.updateCoins();
+
+      playSound(this.scene, "reward");
+      this.scene.rewardCoins(0, () => {}, this.offerCoins, true);
     } catch (error) {
       console.warn("coins_500 purchase failed", error);
       playSound(this.scene, "incorrect_button");

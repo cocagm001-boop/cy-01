@@ -447,36 +447,59 @@ class SceneGame extends Phaser.Scene {
     }
   }
 
-  rewardCoins(amount, onComplete) {
-    if (amount <= 0) {
+  rewardCoins(amount, onComplete, view = null, force = false) {
+    if (amount < 0 || (amount === 0 && !force)) {
       onComplete?.call(this);
       return;
     }
 
-    this._animateCoinReward(Coins + amount, onComplete);
+    this._animateCoinReward(Coins + amount, onComplete, view, force);
   }
 
-  _animateCoinReward(targetCoins, onComplete = () => this.onGameStart()) {
+  _animateCoinReward(
+    targetCoins,
+    onComplete = () => this.onGameStart(),
+    view = null,
+    force = false,
+  ) {
     const coinDifference = targetCoins - Coins;
-    if (coinDifference <= 0) {
+
+    if (coinDifference < 0 || (coinDifference === 0 && !force)) {
       onComplete?.call(this);
       return;
     }
 
+    const animationDifference =
+      coinDifference === 0 && force ? 100 : coinDifference;
+
     const stepCount = Math.min(
-      Math.ceil(coinDifference / COIN_ANIM_STEP_DIVISOR),
+      Math.ceil(animationDifference / COIN_ANIM_STEP_DIVISOR),
       MAX_COINS,
     );
-    const coinIncrement = Math.floor(coinDifference / stepCount);
+
+    const coinIncrement =
+      coinDifference > 0 ? Math.floor(coinDifference / stepCount) : 0;
+
     const mainCamera = this.cameras.main;
+
     const coinDestX =
       this.containerTopUI.iconCoins.getWorldTransformMatrix().tx;
     const coinDestY =
       this.containerTopUI.iconCoins.getWorldTransformMatrix().ty;
 
+    let coinStartX = mainCamera.centerX;
+    let coinStartY = mainCamera.centerY;
+
+    if (view) {
+      const bounds = view.getBounds();
+      coinStartX = bounds.centerX;
+      coinStartY = bounds.centerY;
+    }
+
     for (let i = 0; i < stepCount; i++) {
       const coin = this.coins[i];
-      coin.setPosition(mainCamera.centerX, mainCamera.centerY);
+
+      coin.setPosition(coinStartX, coinStartY);
       coin.setVisible(true);
       coin.setScale(COIN_START_SCALE);
 
@@ -489,13 +512,19 @@ class SceneGame extends Phaser.Scene {
         ease: "Quad.In",
         onComplete: () => {
           coin.setVisible(false);
+
           if (i === stepCount - 1) {
             Coins = targetCoins;
-            GameData.Save();
+
+            if (coinDifference > 0) {
+              GameData.Save();
+            }
+
             onComplete?.call(this);
-          } else {
+          } else if (coinDifference > 0) {
             Coins += coinIncrement;
           }
+
           playSound(this, "currency_count_in");
           this.updateCoins();
         },

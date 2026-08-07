@@ -3,6 +3,7 @@ import { PlatformError } from "./IPlatformSdk.js";
 
 const COINS_500_PRODUCT_ID = "coins_500";
 const COINS_500_AMOUNT = 500;
+const COINS_500_AMOUNT_BONUS = 0.25;
 const BEST_PLAYERS_LEADERBOARD_ID = "bestplayers";
 
 class GameSdkIntegration {
@@ -199,7 +200,7 @@ class GameSdkIntegration {
   async applyCoinsPurchase(purchase) {
     if (purchase.productId !== COINS_500_PRODUCT_ID) return;
 
-    Coins += COINS_500_AMOUNT;
+    Coins += COINS_500_AMOUNT + COINS_500_AMOUNT * COINS_500_AMOUNT_BONUS;
     await GameData.Save();
     SceneGame.instance?.updateCoins?.();
     if (SceneGame.instance) {
@@ -231,6 +232,7 @@ const initializeGameSdkIntegration = () => PlatformGame.initialize();
 export {
   BEST_PLAYERS_LEADERBOARD_ID,
   COINS_500_AMOUNT,
+  COINS_500_AMOUNT_BONUS,
   COINS_500_PRODUCT_ID,
   GameSdkIntegration,
   PlatformGame,

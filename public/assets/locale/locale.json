@@ -93,5 +93,25 @@
     "en": "Store",
     "ru": "Магазин",
     "tr": "Mağaza"
+  },
+  "NEXT_REWARD_IN": {
+    "en": "Next reward in",
+    "ru": "Следующая награда через",
+    "tr": "Sonraki ödül"
+  },
+  "WATCH_AD_COINS": {
+    "en": "Watch a short ad\nand get coins!",
+    "ru": "Посмотри короткую рекламу\nи получи монеты!",
+    "tr": "Kısa bir reklam izle\nve coin kazan!"
+  },
+  "BONUS_25": {
+    "en": "+25% BONUS",
+    "ru": "+25% БОНУС",
+    "tr": "+25% BONUS"
+  },
+  "SHOP_SELCT_OPTION": {
+    "en": "GET",
+    "ru": "ВЫБИРАТЬ",
+    "tr": "SEÇMEK"
   }
 }

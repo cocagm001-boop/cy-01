@@ -89,7 +89,7 @@ class ScenePreload extends Phaser.Scene {
     this.showInitialLoadingAd();
 
     // Queue all game assets
-    this.load.json("lang_strings", "assets/dat/locale.json");
+    this.load.json("lang_strings", "assets/locale/locale.json");
     this.load.atlas(
       "spritesheet",
       "assets/spritesheets/spritesheet.webp",
