@@ -4,7 +4,7 @@ const gameConfig = {
   saveKey: "crazy_yarn",
   removeGameInit: false,
   cheatVersion: false,
-  debugVersion: false,
+  debugVersion: true,
 };
 
 const getUrlParams = () => {

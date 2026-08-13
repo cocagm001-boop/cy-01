@@ -53,7 +53,7 @@ const GameData = {
   /** Build timestamp string (hardcoded) */
   BuildString: "07.07.2026 15:00",
   /** Debug flag (hardcoded false) */
-  BuildDebug: false,
+  BuildDebug: true,
   /** Copyright string */
   Copyright: "Cocagames",
 
