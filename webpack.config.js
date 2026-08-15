@@ -25,9 +25,16 @@ export default (env = {}, argv = {}) => {
     mode,
     entry: path.resolve(__dirname, "src/dev-entry.js"),
     output: {
-      filename: "dev-bundle.js",
+      filename: "game.js",
       path: path.resolve(__dirname, "build"),
       clean: true,
+    },
+    module: {
+      parser: {
+        javascript: {
+          dynamicImportMode: "eager",
+        },
+      },
     },
     plugins: [
       new webpack.DefinePlugin({
