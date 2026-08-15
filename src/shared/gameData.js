@@ -1,4 +1,4 @@
-import { PlatformService } from "../sdk/PlatformService.js";
+import { PlatformService } from "./platformService.js";
 
 /**
  * Game Data Module

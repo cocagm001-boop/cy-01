@@ -19,8 +19,8 @@ class CopyPublicPlugin {
 export default (env = {}, argv = {}) => {
   const mode = argv.mode || "development";
   const target = env.target || "web";
-  const sdk = env.sdk || "none";
-
+  const sdk = env.sdk || "demo";
+  const cocagamesPlatform = env.COCAGAMES_PLATFORM || sdk;
   return {
     mode,
     entry: path.resolve(__dirname, "src/dev-entry.js"),
@@ -33,6 +33,7 @@ export default (env = {}, argv = {}) => {
       new webpack.DefinePlugin({
         __BUILD_TARGET__: JSON.stringify(target),
         __PLATFORM_SDK__: JSON.stringify(sdk),
+        "process.env.COCAGAMES_PLATFORM": JSON.stringify(cocagamesPlatform),
       }),
       ...(mode === "production" ? [new CopyPublicPlugin()] : []),
     ],

@@ -1,3 +1,23 @@
+const gameConfig = {
+  version: "X.X.X",
+  title: "GAME_TITLE",
+  saveKey: "crazy_yarn",
+  removeGameInit: false,
+  cheatVersion: false,
+  debugVersion: true,
+};
+
+const getUrlParams = () => {
+  const params = {};
+  const searchParams = new URLSearchParams(window.location.search);
+  searchParams.forEach((value, key) => {
+    params[key] = value;
+  });
+  return params;
+};
+
+const urlParams = getUrlParams();
+
 const GAMEOVER_BY_WIN = 1;
 const GAMEOVER_BY_LOSE = 0;
 const GAMEOVER_BY_USER = -1;
@@ -14,7 +34,6 @@ class Helper {
     this.currentScore = 0;
     this.currentLevel = 0;
 
-    // Game lifecycle hooks (to be assigned by the game)
     this.setSoundVolume = null;
     this.setMusicVolume = null;
     this.isTutorialDone = null;
@@ -24,7 +43,6 @@ class Helper {
     this.pauseGame = null;
     this.gameInit = null;
 
-    // Event listener arrays
     this.onSplashLoadedListeners = [];
     this.onGameInitializedListeners = [];
     this.onGameLoadedListeners = [];
@@ -51,7 +69,7 @@ class Helper {
   }
 
   getForcedLanguage() {
-    let lang = urlParams.lang;
+    const lang = urlParams.lang;
     if (lang == null) return null;
     return LANGUAGE_MAP[lang] || lang;
   }
@@ -130,17 +148,64 @@ class Helper {
   }
 }
 
+const helper = globalThis.helper || (globalThis.helper = {});
+helper.VERSION ??= "1.0.0";
+helper.game = new Helper(gameConfig);
+
+const log = (...args) => {};
+const error = (...args) => {
+  console.error(">PLATFORM ERROR<", ...args);
+};
+
+src.register("shared.gamePlatformCompatibility", {
+  gameConfig,
+  getUrlParams,
+  urlParams,
+  GAMEOVER_BY_WIN,
+  GAMEOVER_BY_LOSE,
+  GAMEOVER_BY_USER,
+  Helper,
+  helper,
+  log,
+  error,
+});
+src.register("platform.config", {
+  gameConfig,
+  getUrlParams,
+  urlParams,
+});
 src.register("gameOverTypes", {
   GAMEOVER_BY_WIN,
   GAMEOVER_BY_LOSE,
   GAMEOVER_BY_USER,
 });
 src.register("Helper", Helper);
+src.register("helper", helper);
+src.register("platform.services", { helper });
+src.register("platform.helpers", { log, error });
+
 src.expose({
+  gameConfig,
+  getUrlParams,
+  urlParams,
   GAMEOVER_BY_WIN,
   GAMEOVER_BY_LOSE,
   GAMEOVER_BY_USER,
   Helper,
+  helper,
+  log,
+  error,
 });
 
-export { GAMEOVER_BY_WIN, GAMEOVER_BY_LOSE, GAMEOVER_BY_USER, Helper };
+export {
+  GAMEOVER_BY_LOSE,
+  GAMEOVER_BY_USER,
+  GAMEOVER_BY_WIN,
+  Helper,
+  error,
+  gameConfig,
+  getUrlParams,
+  helper,
+  log,
+  urlParams,
+};

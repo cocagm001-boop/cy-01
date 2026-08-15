@@ -1,6 +1,6 @@
 import RexNinePatch from "phaser3-rex-plugins/plugins/ninepatch.js";
-import { COINS_500_PRODUCT_ID } from "../../sdk/gameSdkIntegration.js";
-import { PlatformService } from "../../sdk/PlatformService.js";
+import { COINS_500_PRODUCT_ID } from "../../shared/gameSdkIntegration.js";
+import { PlatformService } from "../../shared/platformService.js";
 
 const SHOP_POPUP_ATLAS = "popup-sprite";
 const SHOP_HUD_ATLAS = "game-hud-sprite";

@@ -1,5 +1,4 @@
-import { PlatformService } from "./PlatformService.js";
-import { PlatformError } from "./IPlatformSdk.js";
+import { PlatformError, PlatformService } from "./platformService.js";
 
 const COINS_500_PRODUCT_ID = "coins_500";
 const COINS_500_AMOUNT = 500;
@@ -132,19 +131,32 @@ class GameSdkIntegration {
       onFailed: (error) => complete(onFailed, error),
     };
 
-    try {
-      if (isRewarded) {
-        PlatformService.showRewarded(wrappedOptions);
-      } else {
-        PlatformService.showInterstitial(wrappedOptions);
-      }
-    } catch (error) {
+    const failFromError = (error) => {
       complete(
         onFailed,
         error instanceof PlatformError
           ? error
           : new PlatformError("internal_error", String(error), error),
       );
+    };
+
+    try {
+      const adResult = isRewarded
+        ? PlatformService.showRewarded(wrappedOptions)
+        : PlatformService.showInterstitial(wrappedOptions);
+
+      Promise.resolve(adResult)
+        .then((shown) => {
+          if (shown === false) {
+            complete(
+              onFailed,
+              new PlatformError("show_failed", `${kind} ad was not shown`),
+            );
+          }
+        })
+        .catch(failFromError);
+    } catch (error) {
+      failFromError(error);
     }
 
     return true;
@@ -220,6 +232,8 @@ class GameSdkIntegration {
 
 const PlatformGame = new GameSdkIntegration();
 
+src.register("shared.GameSdkIntegration", GameSdkIntegration);
+src.register("shared.PlatformGame", PlatformGame);
 src.register("sdk.GameSdkIntegration", GameSdkIntegration);
 src.register("sdk.PlatformGame", PlatformGame);
 src.expose({

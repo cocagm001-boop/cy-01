@@ -5,12 +5,8 @@
   "type": "module",
   "description": "Crazy Yarn",
   "scripts": {
-    "build": "webpack --mode production",
-    "build:yandex": "webpack --mode production --env sdk=yandex --env target=yandex --config webpack.config.js && node scripts/archive-build.cjs build build-yandex.zip",
-    "build:ios": "webpack --mode production --env sdk=native --env target=ios --config webpack.config.js",
-    "build:android": "webpack --mode production --env sdk=native --env target=android --config webpack.config.js",
-    "dev": "webpack serve --mode development",
-    "start": "webpack serve --mode development"
+    "build": "node scripts/build.cjs",
+    "dev": "webpack serve --mode development"
   },
   "engines": {
     "node": "^22.15.0 || ^24.0.0 || >=26.0.0"
@@ -21,7 +17,8 @@
     "webpack-dev-server": "^6.0.0"
   },
   "dependencies": {
-    "phaser": "^3.55.2",
-    "phaser3-rex-plugins": "^1.1.64"
+    "@cocoagames/sdk": "file:../cocagames-sdk-0.1.0.tgz",
+    "phaser": "3.55.2",
+    "phaser3-rex-plugins": "1.1.64"
   }
 }

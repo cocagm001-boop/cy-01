@@ -105,7 +105,7 @@ class ScenePreload extends Phaser.Scene {
       "assets/spritesheets/game-hud-sprite.png",
       "assets/spritesheets/game-hud-sprite.json",
     );
-    this.load.json("levels", "assets/levels/yarn_loop_levels_all.json");
+    this.load.json("levels", "assets/levels/levels.json");
     this.load.json("yarn-palette", "assets/levels/yarn-palette.json");
 
     // Sound effects and music

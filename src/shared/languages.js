@@ -1,4 +1,4 @@
-import { PlatformService } from "../sdk/PlatformService.js";
+import { PlatformService } from "./platformService.js";
 
 // --- External global state ---
 let langFromURL = false;

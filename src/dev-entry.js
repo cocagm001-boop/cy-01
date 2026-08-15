@@ -4,10 +4,8 @@ globalThis.Phaser = Phaser;
 
 const loadGame = async () => {
   await import("./core/src.js");
-  await import("./platform/platform-config.js");
-  await import("./platform/game-platform-helper.js");
-  await import("./platform/platform-services.js");
-  await import("./sdk/PlatformService.js");
+  await import("./shared/gamePlatformCompatibility.js");
+  await import("./shared/platformService.js");
   await import("./shared/domHelpers.js");
   await import("./shared/audioManager.js");
   await import("./shared/tweenHelpers.js");
@@ -15,7 +13,7 @@ const loadGame = async () => {
   await import("./shared/gameSettings.js");
   await import("./shared/languages.js");
   const { initializeGameSdkIntegration } =
-    await import("./sdk/gameSdkIntegration.js");
+    await import("./shared/gameSdkIntegration.js");
   await initializeGameSdkIntegration();
   await import("./ui/gameImage.js");
   await import("./ui/gameText.js");
