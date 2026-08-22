@@ -174,19 +174,11 @@ class ContainerSettings extends GameContainer {
   }
 
   toggleMusic() {
-    MusicVolume = MusicVolume > 0 ? 0 : 0.5;
-
-    updateMusicVolume();
-    GameData.Save();
-    this.updateAudioButtons();
+    setMusicVolume(MusicVolume > 0 ? 0 : 0.5);
   }
 
   toggleSound() {
-    SoundVolume = SoundVolume > 0 ? 0 : 0.5;
-
-    this.scene.updateSoundVolume();
-    GameData.Save();
-    this.updateAudioButtons();
+    setSoundVolume(SoundVolume > 0 ? 0 : 0.5);
   }
 
   updateAudioButtons() {

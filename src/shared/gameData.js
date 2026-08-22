@@ -16,6 +16,7 @@ import { PlatformService } from "./platformService.js";
 gameConfig.version = "1.0.0";
 gameConfig.title = "Crazy Yarn";
 gameConfig.saveKey = "crazy-yarn";
+gameConfig.audioSettingsKey = `${gameConfig.saveKey}-audio-settings`;
 
 // Default values for all game state variables
 const DEFAULT_STATE = {
@@ -28,6 +29,27 @@ const DEFAULT_STATE = {
   dailyRewardNextAt: 0,
   changedLanguage: false,
   powerUps: [0, 0, 0],
+};
+
+const isValidVolume = (value) =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
+
+const applySavedAudioSettings = (savedData) => {
+  if (!savedData || typeof savedData !== "object") return false;
+
+  let applied = false;
+
+  if (isValidVolume(savedData.SoundVolume)) {
+    SoundVolume = savedData.SoundVolume;
+    applied = true;
+  }
+
+  if (isValidVolume(savedData.MusicVolume)) {
+    MusicVolume = savedData.MusicVolume;
+    applied = true;
+  }
+
+  return applied;
 };
 
 // Global state variables (initialized with defaults)
@@ -50,6 +72,8 @@ const GameData = {
   BuildVersion: gameConfig.version,
   /** Storage key for platform storage */
   ProfileName: gameConfig.saveKey,
+  /** Storage key for audio settings */
+  AudioSettingsName: gameConfig.audioSettingsKey,
   /** Build timestamp string (hardcoded) */
   BuildString: "07.07.2026 15:00",
   /** Debug flag (hardcoded false) */
@@ -87,11 +111,17 @@ const GameData = {
     GameData.Reset();
 
     let savedData = null;
+    let savedAudioSettings = null;
     try {
-      savedData = await PlatformService.loadData(GameData.ProfileName);
+      [savedData, savedAudioSettings] = await Promise.all([
+        PlatformService.loadData(GameData.ProfileName),
+        PlatformService.loadData(GameData.AudioSettingsName),
+      ]);
     } catch (err) {
       LOG(err);
     }
+
+    const hasSavedAudioSettings = applySavedAudioSettings(savedAudioSettings);
 
     // If no saved data or version mismatch, save defaults
     if (!savedData || savedData.DataVersion !== DataVersion) {
@@ -101,8 +131,9 @@ const GameData = {
 
     try {
       // Restore all state from saved data
-      SoundVolume = savedData.SoundVolume;
-      MusicVolume = savedData.MusicVolume;
+      if (!hasSavedAudioSettings) {
+        applySavedAudioSettings(savedData);
+      }
       CurrentLevel = savedData.CurrentLevel;
       Coins = savedData.Coins;
       DailyRewardNextAt = Number(savedData.DailyRewardNextAt) || 0;
@@ -142,6 +173,19 @@ const GameData = {
     };
 
     return PlatformService.saveData(GameData.ProfileName, data).catch((err) => {
+      LOG(err);
+    });
+  },
+
+  /**
+   * Saves audio preferences independently so they survive profile resets and
+   * can be read before audio playback starts.
+   */
+  SaveAudioSettings() {
+    return PlatformService.saveData(GameData.AudioSettingsName, {
+      SoundVolume,
+      MusicVolume,
+    }).catch((err) => {
       LOG(err);
     });
   },
