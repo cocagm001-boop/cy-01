@@ -1,152 +1,81 @@
 {
   "paletteVersion": "1.0.0",
-  "gridWidth": 32,
-  "gridHeight": 32,
-  "maxColors": 24,
+  "maxColors": 15,
   "entries": [
     {
-      "index": 0,
-      "tileId": "tile_000",
-      "name": "Color 000",
-      "hex": "#101018"
-    },
-    {
       "index": 1,
-      "tileId": "tile_001",
-      "name": "Color 001",
-      "hex": "#556070"
+      "id": 1,
+      "hex": "#FFD09EFF"
     },
     {
       "index": 2,
-      "tileId": "tile_002",
-      "name": "Color 002",
-      "hex": "#cdd4dc"
+      "id": 2,
+      "hex": "#4F4B63FF"
     },
     {
       "index": 3,
-      "tileId": "tile_003",
-      "name": "Color 003",
-      "hex": "#f5f2ea"
+      "id": 3,
+      "hex": "#1E77C9FF"
     },
     {
       "index": 4,
-      "tileId": "tile_004",
-      "name": "Color 004",
-      "hex": "#2d1a12"
+      "id": 4,
+      "hex": "#C26959FF"
     },
     {
       "index": 5,
-      "tileId": "tile_005",
-      "name": "Color 005",
-      "hex": "#5a3520"
+      "id": 5,
+      "hex": "#1FC2EAFF"
     },
     {
       "index": 6,
-      "tileId": "tile_006",
-      "name": "Color 006",
-      "hex": "#efc98a"
+      "id": 6,
+      "hex": "#2DE193FF"
     },
     {
       "index": 7,
-      "tileId": "tile_007",
-      "name": "Color 007",
-      "hex": "#c53030"
+      "id": 7,
+      "hex": "#ABABABFF"
     },
     {
       "index": 8,
-      "tileId": "tile_008",
-      "name": "Color 008",
-      "hex": "#ffd34d"
+      "id": 8,
+      "hex": "#F5A24BFF"
     },
     {
       "index": 9,
-      "tileId": "tile_009",
-      "name": "Color 009",
-      "hex": "#56801d"
+      "id": 9,
+      "hex": "#FFC2FDFF"
     },
     {
       "index": 10,
-      "tileId": "tile_010",
-      "name": "Color 010",
-      "hex": "#167a72"
+      "id": 10,
+      "hex": "#E56CDBFF"
     },
     {
       "index": 11,
-      "tileId": "tile_011",
-      "name": "Color 011",
-      "hex": "#3d8cff"
+      "id": 11,
+      "hex": "#B95CDBFF"
     },
     {
       "index": 12,
-      "tileId": "tile_012",
-      "name": "Color 012",
-      "hex": "#6d3bd1"
+      "id": 12,
+      "hex": "#E53E78FF"
     },
     {
       "index": 13,
-      "tileId": "tile_013",
-      "name": "Color 013",
-      "hex": "#ffa0d0"
+      "id": 13,
+      "hex": "#0D7D7BFF"
     },
     {
       "index": 14,
-      "tileId": "tile_014",
-      "name": "Color 014",
-      "hex": "#d79567"
+      "id": 14,
+      "hex": "#F5F5F7FF"
     },
     {
       "index": 15,
-      "tileId": "tile_015",
-      "name": "Color 015",
-      "hex": "#d9f4ff"
-    },
-    {
-      "index": 16,
-      "tileId": "tile_016",
-      "name": "Color 016",
-      "hex": "#67cb71"
-    },
-    {
-      "index": 17,
-      "tileId": "tile_017",
-      "name": "Color 017",
-      "hex": "#df5593"
-    },
-    {
-      "index": 18,
-      "tileId": "tile_018",
-      "name": "Color 018",
-      "hex": "#ffa200"
-    },
-    {
-      "index": 19,
-      "tileId": "tile_019",
-      "name": "Color 019",
-      "hex": "#b58cf2"
-    },
-    {
-      "index": 20,
-      "tileId": "tile_020",
-      "name": "Color 020",
-      "hex": "#004dbc"
-    },
-    {
-      "index": 21,
-      "tileId": "tile_021",
-      "name": "Color 021",
-      "hex": "#7f0000"
-    },
-    {
-      "index": 22,
-      "tileId": "tile_022",
-      "name": "Color 022",
-      "hex": "#90a2bb"
-    },
-    {
-      "index": 23,
-      "tileId": "tile_023",
-      "name": "Color 023",
-      "hex": "#f26a04"
+      "id": 15,
+      "hex": "#FFDA65FF"
     }
   ]
 }

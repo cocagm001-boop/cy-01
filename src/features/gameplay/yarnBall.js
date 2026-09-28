@@ -184,40 +184,22 @@ class YarnBall extends Phaser.GameObjects.Container {
     this.setPosition(pathData.x, pathData.y);
     this.currentPathIndex = pathData.segmentIndex;
 
-    const gridSize = this.grid.gridSize;
-    const perimeter = 4 * gridSize;
+    const perimeter = this.grid.getPerimeterLength();
 
     let startStep = Math.floor(previousProgress * perimeter);
-    const endStep = Math.floor(this.logicalProgress * perimeter);
+    const endStep = Math.min(
+      Math.floor(this.logicalProgress * perimeter),
+      perimeter - 1,
+    );
 
     for (; startStep <= endStep; startStep++) {
-      let remainder = startStep % perimeter;
-      const edgeIndex = Math.floor(remainder / gridSize);
-      remainder %= gridSize;
-
-      let gridX = -1;
-      let gridY = -1;
-
-      switch (edgeIndex) {
-        case 0:
-          gridX = remainder;
-          gridY = this.grid.edgeCache.bottom[gridX];
-          break;
-        case 1:
-          gridY = gridSize - 1 - remainder;
-          gridX = this.grid.edgeCache.right[gridY];
-          break;
-        case 2:
-          gridX = gridSize - 1 - remainder;
-          gridY = this.grid.edgeCache.top[gridX];
-          break;
-        case 3:
-          gridY = remainder;
-          gridX = this.grid.edgeCache.left[gridY];
-          break;
-      }
-
-      this.scanEdgeAt(gridX, gridY, edgeIndex, remainder);
+      const edgeCell = this.grid.getEdgeCellAtStep(startStep);
+      this.scanEdgeAt(
+        edgeCell.col,
+        edgeCell.row,
+        edgeCell.edgeIndex,
+        edgeCell.remainder,
+      );
 
       if (this.currentLife <= 0) {
         if (this.onRespawn) this.onRespawn(this, true);
@@ -249,16 +231,7 @@ class YarnBall extends Phaser.GameObjects.Container {
       gridY !== -1 &&
       this.grid.dataGrid[gridY][gridX] === this.config.tint
     ) {
-      this.targetPos = {
-        x:
-          gridX * this.grid.tileSizeX -
-          this.grid.offset +
-          this.grid.tileSizeX / 2,
-        y:
-          gridY * this.grid.tileSizeY -
-          this.grid.offset +
-          this.grid.tileSizeY / 2,
-      };
+      this.targetPos = this.grid.getCellCenter(gridX, gridY);
 
       this.grid.removeStitch(gridX, gridY);
       this.currentLife--;
@@ -269,14 +242,29 @@ class YarnBall extends Phaser.GameObjects.Container {
   }
 
   getPointOnPath(progress) {
-    const maxIndex = this.path.length - 1;
-    const scaledProgress = progress * maxIndex;
-    const segmentIndex = Phaser.Math.Clamp(
-      Math.floor(scaledProgress),
+    const segmentLengths = [
+      this.grid.gridWidth,
+      this.grid.gridHeight,
+      this.grid.gridWidth,
+      this.grid.gridHeight,
+    ];
+    const perimeterProgress = progress * this.grid.getPerimeterLength();
+    let segmentStart = 0;
+    let segmentIndex = segmentLengths.length - 1;
+
+    for (let index = 0; index < segmentLengths.length; index++) {
+      if (perimeterProgress <= segmentStart + segmentLengths[index]) {
+        segmentIndex = index;
+        break;
+      }
+      segmentStart += segmentLengths[index];
+    }
+
+    const fraction = Phaser.Math.Clamp(
+      (perimeterProgress - segmentStart) / segmentLengths[segmentIndex],
       0,
-      maxIndex - 1,
+      1,
     );
-    const fraction = scaledProgress - segmentIndex;
 
     const p1 = this.path[segmentIndex];
     const p2 = this.path[segmentIndex + 1];

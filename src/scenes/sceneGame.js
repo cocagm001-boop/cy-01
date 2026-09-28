@@ -670,7 +670,7 @@ class SceneGame extends Phaser.Scene {
     }
 
     const startLevel = () => {
-      this.containerGame.loadLevel(levelData);
+      this.containerGame.loadLevel(levelData, levelIndex);
       this.containerTopUI.updateLevelNumber();
       this.startGameAnimation();
     };

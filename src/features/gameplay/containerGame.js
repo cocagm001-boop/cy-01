@@ -2,10 +2,11 @@
 const DEFAULT_BALL_LIMIT = 5;
 const VERTICAL_SPACING = 95;
 const SLOT_HORIZONTAL_GAP = 90;
-const SPAWN_COLUMN_OFFSET_Y = 350;
-const SLOT_Y_OFFSET = 230;
-const PATH_EDGE_OFFSET_X = 169;
-const PATH_EDGE_OFFSET_Y = 203;
+const SPAWN_COLUMN_Y = 430;
+const SLOT_Y = 310;
+const PATH_EDGE_X = 249;
+const PATH_EDGE_Y = 283;
+const COUNTER_TEXT_Y = 199;
 const TWEEN_DURATION = 300;
 const COLUMN_ANIM_DURATION = 400;
 const STARS_EXPLODE_COUNT = 12;
@@ -28,18 +29,12 @@ const CONVEYOR_CORNER_STEPS = 15;
 class ContainerGame extends Phaser.GameObjects.Container {
   /**
    * @param {Phaser.Scene} scene
-   * @param {Object} levelConfig - Contains palette entries and level data
+   * @param {Object} paletteConfig - External yarn palette configuration
    */
-  constructor(scene, levelConfig) {
+  constructor(scene, paletteConfig) {
     super(scene, 0, 0);
     this.scene = scene;
-
-    // Build palette map from hex colors
-    this.paletteMap = {};
-    levelConfig.entries.forEach((entry) => {
-      const hexValue = entry.hex.replace("#", "");
-      this.paletteMap[entry.index] = parseInt(hexValue, 16);
-    });
+    this.paletteMap = this.parsePaletteConfig(paletteConfig);
 
     // Game state
     this.scrolledDown = false;
@@ -234,7 +229,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
   // ------------------------------------------------------------
   // Level loading
   // ------------------------------------------------------------
-  loadLevel(levelData) {
+  loadLevel(levelData, levelIndex) {
     this.activeBallLimit = DEFAULT_BALL_LIMIT;
     this.lastClickTime = Date.now();
 
@@ -246,11 +241,12 @@ class ContainerGame extends Phaser.GameObjects.Container {
     this.slots.forEach((slot) => slot?.destroy?.());
 
     this.activeBalls = [];
+    this.loopDefs = {};
     if (this.containerGrid) this.containerGrid.destroy();
     this.destroyConveyorArrows();
 
     // Setup new level
-    this.slotCount = levelData.queue.temporary_containers || 5;
+    this.slotCount = levelData.queue.temporary_containers ?? 5;
     this.slots = Array(this.slotCount).fill(null);
 
     const gridData = levelData.yarn_loops_grid;
@@ -258,10 +254,19 @@ class ContainerGame extends Phaser.GameObjects.Container {
       .slice(0, gridData.active_column_count)
       .map((column) =>
         column.map((cell) => {
+          const paletteIndex = cell.palette_index;
+          const tint = this.paletteMap[paletteIndex];
+          if (tint === undefined) {
+            const message =
+              `Yarn loop in level index ${levelIndex ?? "unknown"} ` +
+              `references missing palette index ${paletteIndex}.`;
+            console.error(message);
+            throw new Error(message);
+          }
           const loopId = `loop_${Math.random().toString(36).substr(2, 9)}`;
           this.loopDefs[loopId] = {
             id: loopId,
-            tint: this.paletteMap[cell.palette_index],
+            tint,
             life: cell.size,
           };
           return loopId;
@@ -274,20 +279,61 @@ class ContainerGame extends Phaser.GameObjects.Container {
       this.scene,
       levelData,
       this.paletteMap,
+      levelIndex,
     );
     this.add(this.containerGrid);
 
-    this.setupCoordinates(levelData);
+    this.setupCoordinates();
     this.createConveyorArrows();
     this.drawSlotVisuals();
     this.updateCounterText();
     this.refillColumns();
   }
 
-  setupCoordinates(levelData) {
-    const imageHalfWidth = (5 * levelData.level_grid_image.width) / 2;
-    this.spawnYStart = imageHalfWidth + SPAWN_COLUMN_OFFSET_Y;
-    this.slotY = imageHalfWidth + SLOT_Y_OFFSET;
+  parsePaletteConfig(paletteConfig) {
+    if (!Array.isArray(paletteConfig?.entries)) {
+      throw new Error("External yarn palette must contain an entries array.");
+    }
+
+    const paletteMap = Object.create(null);
+
+    paletteConfig.entries.forEach((entry, entryIndex) => {
+      const index = Number.isInteger(entry.index)
+        ? entry.index
+        : Number.isInteger(entry.id)
+          ? entry.id
+          : entryIndex;
+      const hexColor = entry.hex;
+
+      if (index < 0 || typeof hexColor !== "string") {
+        throw new Error(`Invalid external palette entry at index ${entryIndex}.`);
+      }
+
+      let hex = hexColor.trim().replace(/^#/, "");
+      if (hex.length === 3 || hex.length === 4) {
+        hex = hex
+          .slice(0, 3)
+          .split("")
+          .map((digit) => digit + digit)
+          .join("");
+      } else if (hex.length === 8) {
+        // Palette colors may be RRGGBBAA. Phaser tint values contain RGB only.
+        hex = hex.slice(0, 6);
+      }
+
+      if (!/^[0-9a-f]{6}$/i.test(hex)) {
+        throw new Error(`Invalid palette color at index ${index}: ${hexColor}`);
+      }
+
+      paletteMap[index] = Number.parseInt(hex, 16);
+    });
+
+    return paletteMap;
+  }
+
+  setupCoordinates() {
+    this.spawnYStart = SPAWN_COLUMN_Y;
+    this.slotY = SLOT_Y;
     this.slotXStart = (-SLOT_HORIZONTAL_GAP * (this.slotCount - 1)) / 2;
     this.slotPositions = Array.from({ length: this.slotCount }, (_, i) => ({
       x: this.slotXStart + SLOT_HORIZONTAL_GAP * i,
@@ -300,14 +346,12 @@ class ContainerGame extends Phaser.GameObjects.Container {
       (_, i) => columnXStart + SLOT_HORIZONTAL_GAP * i,
     );
 
-    const pathEdgeX = imageHalfWidth + PATH_EDGE_OFFSET_X;
-    const pathEdgeY = imageHalfWidth + PATH_EDGE_OFFSET_Y;
     this.path = [
-      { x: -pathEdgeX + SLOT_HORIZONTAL_GAP, y: pathEdgeY - 85 },
-      { x: pathEdgeX, y: pathEdgeY - 85 },
-      { x: pathEdgeX, y: -pathEdgeY },
-      { x: -pathEdgeX, y: -pathEdgeY },
-      { x: -pathEdgeX, y: pathEdgeY - 125 },
+      { x: -PATH_EDGE_X + SLOT_HORIZONTAL_GAP, y: PATH_EDGE_Y - 85 },
+      { x: PATH_EDGE_X, y: PATH_EDGE_Y - 85 },
+      { x: PATH_EDGE_X, y: -PATH_EDGE_Y },
+      { x: -PATH_EDGE_X, y: -PATH_EDGE_Y },
+      { x: -PATH_EDGE_X, y: PATH_EDGE_Y - 125 },
     ];
 
     // Counter text
@@ -315,7 +359,7 @@ class ContainerGame extends Phaser.GameObjects.Container {
     this.counterText = new GameText(
       this.scene,
       COUNTER_TEXT_X + 3,
-      imageHalfWidth + 119,
+      COUNTER_TEXT_Y,
       "5/5",
       48,
       26,
@@ -604,6 +648,37 @@ class ContainerGame extends Phaser.GameObjects.Container {
   // ------------------------------------------------------------
   // Tutorial hand
   // ------------------------------------------------------------
+  getTutorialBall(preferredColumnIndex) {
+    const canTarget = (ball) =>
+      ball?.scene && !ball.isFlying && !ball.isMoving;
+    const preferredBall = this.spawnColumns[preferredColumnIndex]?.[0];
+
+    if (canTarget(preferredBall)) return preferredBall;
+
+    for (const column of this.spawnColumns) {
+      const frontBall = column?.[0];
+      if (canTarget(frontBall)) return frontBall;
+    }
+
+    // When the clicked ball is still at the front of the only column, target
+    // the ball that will become available as soon as it is removed.
+    return this.spawnColumns
+      .flat()
+      .find((ball) => canTarget(ball)) ?? null;
+  }
+
+  pointTutorialHandAtBall(preferredColumnIndex) {
+    const ball = this.getTutorialBall(preferredColumnIndex);
+
+    if (!ball || !this.tutorialHand) {
+      this.tutorialHand?.setVisible(false);
+      return;
+    }
+
+    this.tutorialHand.setVisible(true);
+    this.tutorialHand.setPosition(ball.x, ball.y);
+  }
+
   tutorialStep(step) {
     if (step > 0 && !this.tutorialHand) {
       // The container controls the tutorial hand's target position.
@@ -647,19 +722,11 @@ class ContainerGame extends Phaser.GameObjects.Container {
 
     switch (step) {
       case 1:
-        this.tutorialHand.setVisible(true);
-        this.tutorialHand.setPosition(
-          this.spawnColumns[0][0].x,
-          this.spawnColumns[0][0].y,
-        );
+        this.pointTutorialHandAtBall(0);
         break;
 
       case 2:
-        this.tutorialHand.setVisible(true);
-        this.tutorialHand.setPosition(
-          this.spawnColumns[2][0].x,
-          this.spawnColumns[2][0].y,
-        );
+        this.pointTutorialHandAtBall(2);
         break;
 
       case 3:
