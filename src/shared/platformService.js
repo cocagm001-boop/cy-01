@@ -1,4 +1,4 @@
-import CocaGamesSDK, { PlatformError } from "@cocoagames/sdk";
+import CocaGamesSDK, { PlatformError } from "@cocagames/sdk";
 
 const SDK_INIT_TIMEOUT_MS = 10000;
 const SELECTED_PLATFORM = process.env.COCAGAMES_PLATFORM || "demo";
@@ -17,7 +17,14 @@ class PlatformService {
   static initialize() {
     if (!this.initialization) {
       this.initialization = Promise.race([
-        CocaGamesSDK.initialize({ platform: SELECTED_PLATFORM }),
+        CocaGamesSDK.initialize({
+          platform: SELECTED_PLATFORM,
+          telegram: {
+            monetag: {
+              zoneId: 12017033,
+            },
+          },
+        }),
         this.createTimeout(
           SDK_INIT_TIMEOUT_MS,
           `Timed out initializing ${CocaGamesSDK.platformName} SDK`,

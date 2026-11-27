@@ -1,4 +1,5 @@
 import { PlatformError, PlatformService } from "./platformService.js";
+import { getAdsConfig } from "./adsConfig.js";
 
 const COINS_500_PRODUCT_ID = "coins_500";
 const COINS_500_AMOUNT = 500;
@@ -10,6 +11,7 @@ class GameSdkIntegration {
     this.initialized = false;
     this.adPauseDepth = 0;
     this.fullscreenAdInProgress = false;
+    this.lastInterstitialOpenedAt = null;
     this.gameplayActive = false;
     this.processingPurchases = false;
   }
@@ -100,6 +102,37 @@ class GameSdkIntegration {
     }
 
     const isRewarded = kind === "rewarded";
+    if (!isRewarded) {
+      const config = getAdsConfig(PlatformService.platformName);
+      if (
+        config.interstitialPlacements &&
+        !config.interstitialPlacements.includes(options.placement)
+      ) {
+        this.deferAdFailure(
+          options,
+          new PlatformError(
+            "placement_disabled",
+            "Interstitial placement is disabled",
+          ),
+        );
+        return false;
+      }
+
+      if (
+        this.lastInterstitialOpenedAt !== null &&
+        Date.now() - this.lastInterstitialOpenedAt < config.interstitialIntervalMs
+      ) {
+        this.deferAdFailure(
+          options,
+          new PlatformError(
+            "ad_cooldown",
+            "Interstitial interval has not elapsed",
+          ),
+        );
+        return false;
+      }
+    }
+
     const isAvailable = isRewarded
       ? this.isRewardAdAvailable()
       : this.isInterstitialAvailable();
@@ -125,7 +158,13 @@ class GameSdkIntegration {
     };
 
     const wrappedOptions = {
-      onOpened,
+      onOpened: isRewarded
+        ? onOpened
+        : () => {
+            // Failed requests do not consume the interval between shown ads.
+            this.lastInterstitialOpenedAt = Date.now();
+            onOpened?.();
+          },
       onRewarded,
       onClosed: () => complete(onClosed),
       onFailed: (error) => complete(onFailed, error),

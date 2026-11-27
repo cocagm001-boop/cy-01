@@ -32,6 +32,7 @@ COCAGAMES_PLATFORM=yandex npm run build
 COCAGAMES_PLATFORM=android npm run build
 COCAGAMES_PLATFORM=ios npm run build
 COCAGAMES_PLATFORM=crazygames npm run build
+COCAGAMES_PLATFORM=gamepix npm run build
 COCAGAMES_PLATFORM=cocagames npm run build
 ```
 
@@ -43,6 +44,7 @@ cocagames
 android
 ios
 yandex
+gamepix
 crazygames
 ```
 
@@ -51,8 +53,10 @@ crazygames
 Add `--archive` to create a zip file after the build:
 
 ```sh
-COCAGAMES_PLATFORM=yandex npm run build -- --archive
-COCAGAMES_PLATFORM=android npm run build -- --archive
+COCAGAMES_PLATFORM=yandex npm run build --archive
+COCAGAMES_PLATFORM=android npm run build --archive
+COCAGAMES_PLATFORM=gamepix npm run build --archive
+COCAGAMES_PLATFORM=playgama npm run build --archive
 ```
 
 Archive names use the selected platform, for example:

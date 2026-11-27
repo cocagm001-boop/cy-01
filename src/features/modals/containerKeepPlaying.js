@@ -243,7 +243,7 @@ class ContainerKeepPlaying extends GameContainer {
 
   clickedNoThanks() {
     PlatformGame.showInterstitialAd({
-      placement: "game_over_close",
+      placement: "keep_playing_close",
       onOpened: () => {
         SceneGame.instance.onGamePauseAD();
       },

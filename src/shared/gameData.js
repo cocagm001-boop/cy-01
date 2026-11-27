@@ -32,7 +32,10 @@ const DEFAULT_STATE = {
 };
 
 const isValidVolume = (value) =>
-  typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
+  typeof value === "number" &&
+  Number.isFinite(value) &&
+  value >= 0 &&
+  value <= 1;
 
 const applySavedAudioSettings = (savedData) => {
   if (!savedData || typeof savedData !== "object") return false;
@@ -77,7 +80,7 @@ const GameData = {
   /** Build timestamp string (hardcoded) */
   BuildString: "07.07.2026 15:00",
   /** Debug flag (hardcoded false) */
-  BuildDebug: true,
+  BuildDebug: false,
   /** Copyright string */
   Copyright: "Cocagames",
 
@@ -154,6 +157,27 @@ const GameData = {
       // If any parsing error occurs, reset to defaults
       GameData.Reset();
     }
+  },
+
+  // Temporary Messenger-to-Telegram migration; remove with its startup call.
+  async ApplyTemporaryTelegramLevelRecovery() {
+    const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
+    const match =
+      typeof startParam === "string"
+        ? /^tmp_init_level_(\d+)$/.exec(startParam)
+        : null;
+    const recoveredLevel = match ? Number(match[1]) : 0;
+
+    if (
+      !Number.isSafeInteger(recoveredLevel) ||
+      recoveredLevel < 1 ||
+      recoveredLevel <= CurrentLevel
+    ) {
+      return;
+    }
+
+    CurrentLevel = recoveredLevel;
+    await GameData.Save();
   },
 
   /**

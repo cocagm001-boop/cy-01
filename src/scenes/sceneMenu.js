@@ -11,7 +11,7 @@ class SceneMenu extends Phaser.Scene {
 
     this.showSplash();
     this._createTapToPlayUI();
-    this.showHomeMenuAd();
+    // this.showHomeMenuAd();
 
     this.scale.on("resize", this.resize, this);
     this.events.once("shutdown", () => {
@@ -230,12 +230,13 @@ class SceneMenu extends Phaser.Scene {
       this.startGameplayScene();
     };
 
-    PlatformGame.showInterstitialAd({
-      placement: "preload_play",
-      pauseGame: false,
-      onClosed: startGameplay,
-      onFailed: startGameplay,
-    });
+    startGameplay();
+    // PlatformGame.showInterstitialAd({
+    //   placement: "preload_play",
+    //   pauseGame: false,
+    //   onClosed: startGameplay,
+    //   onFailed: startGameplay,
+    // });
   }
 
   startGameplayScene() {

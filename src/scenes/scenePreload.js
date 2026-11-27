@@ -86,7 +86,7 @@ class ScenePreload extends Phaser.Scene {
     this.barMask.setVisible(false);
 
     this.layoutUI(this.cameras.main.width, this.cameras.main.height);
-    this.showInitialLoadingAd();
+    // this.showInitialLoadingAd();
 
     // Queue all game assets
     this.load.json("lang_strings", "assets/locale/locale.json");
@@ -147,6 +147,7 @@ class ScenePreload extends Phaser.Scene {
         languages = new Languages(this.game);
         await loadLanguageSettings();
         await GameData.Load();
+        await GameData.ApplyTemporaryTelegramLevelRecovery();
         await PlatformGame.processPendingPurchases();
 
         helper.game.onGameLoaded();

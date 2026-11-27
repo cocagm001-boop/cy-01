@@ -90,17 +90,20 @@ class ContainerShop extends GameContainer {
 
     this.offerFree = this.createDailyRewardOffer();
     this.offerAd = this.createWatchAdOffer();
-    this.offerCoins = this.createPurchaseOffer();
+    this.offers = [this.offerFree, this.offerAd];
 
-    this.offers = [this.offerFree, this.offerAd, this.offerCoins];
+    if (
+      !["gamepix", "playgama", "crazygames"].includes(PlatformService.platformName)
+    ) {
+      this.offerCoins = this.createPurchaseOffer();
+      this.offers.push(this.offerCoins);
+    }
 
     this.add([
       this.titleBackground,
       this.title,
       this.buttonClose,
-      this.offerFree,
-      this.offerAd,
-      this.offerCoins,
+      ...this.offers,
     ]);
 
     this.applyLayout(false);
