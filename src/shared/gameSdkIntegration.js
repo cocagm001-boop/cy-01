@@ -88,17 +88,22 @@ class GameSdkIntegration {
 
   showAd(kind, options = {}) {
     const { onOpened, onClosed, onFailed, onRewarded } = options;
+    const context = {
+      kind,
+      placement: options.placement ?? null,
+      platform: PlatformService.platformName,
+    };
+    console.info("[Ads] requested", context, PlatformService.getAdDiagnostics());
 
     if (this.fullscreenAdInProgress) {
-      this.deferAdFailure(
+      return this.skipAd(
+        kind,
         options,
         new PlatformError(
           "ad_in_progress",
           "A fullscreen ad is already in progress",
         ),
       );
-
-      return false;
     }
 
     const isRewarded = kind === "rewarded";
@@ -108,28 +113,33 @@ class GameSdkIntegration {
         config.interstitialPlacements &&
         !config.interstitialPlacements.includes(options.placement)
       ) {
-        this.deferAdFailure(
+        return this.skipAd(
+          kind,
           options,
           new PlatformError(
             "placement_disabled",
             "Interstitial placement is disabled",
           ),
         );
-        return false;
       }
 
       if (
         this.lastInterstitialOpenedAt !== null &&
         Date.now() - this.lastInterstitialOpenedAt < config.interstitialIntervalMs
       ) {
-        this.deferAdFailure(
+        return this.skipAd(
+          kind,
           options,
           new PlatformError(
             "ad_cooldown",
             "Interstitial interval has not elapsed",
           ),
+          {
+            remainingMs:
+              config.interstitialIntervalMs -
+              (Date.now() - this.lastInterstitialOpenedAt),
+          },
         );
-        return false;
       }
     }
 
@@ -138,40 +148,52 @@ class GameSdkIntegration {
       : this.isInterstitialAvailable();
 
     if (!isAvailable) {
-      this.deferAdFailure(
+      return this.skipAd(
+        kind,
         options,
         new PlatformError("unsupported", `${kind} ad is unavailable`),
       );
-
-      return false;
     }
 
     let completed = false;
     this.fullscreenAdInProgress = true;
 
-    const complete = (callback, value) => {
+    const complete = (outcome, callback, value) => {
       if (completed) return;
 
       completed = true;
       this.fullscreenAdInProgress = false;
+      if (outcome === "failed") {
+        console.warn("[Ads] failed", context, value);
+      } else {
+        console.info("[Ads] closed", context);
+      }
       callback?.(value);
     };
 
     const wrappedOptions = {
       onOpened: isRewarded
-        ? onOpened
+        ? () => {
+            console.info("[Ads] opened", context);
+            onOpened?.();
+          }
         : () => {
             // Failed requests do not consume the interval between shown ads.
             this.lastInterstitialOpenedAt = Date.now();
+            console.info("[Ads] opened", context);
             onOpened?.();
           },
-      onRewarded,
-      onClosed: () => complete(onClosed),
-      onFailed: (error) => complete(onFailed, error),
+      onRewarded: (reward) => {
+        console.info("[Ads] rewarded", context);
+        onRewarded?.(reward);
+      },
+      onClosed: () => complete("closed", onClosed),
+      onFailed: (error) => complete("failed", onFailed, error),
     };
 
     const failFromError = (error) => {
       complete(
+        "failed",
         onFailed,
         error instanceof PlatformError
           ? error
@@ -186,8 +208,10 @@ class GameSdkIntegration {
 
       Promise.resolve(adResult)
         .then((shown) => {
+          console.info("[Ads] SDK result", context, { shown });
           if (shown === false) {
             complete(
+              "failed",
               onFailed,
               new PlatformError("show_failed", `${kind} ad was not shown`),
             );
@@ -199,6 +223,19 @@ class GameSdkIntegration {
     }
 
     return true;
+  }
+
+  skipAd(kind, options, error, details = {}) {
+    console.warn("[Ads] skipped", {
+      kind,
+      placement: options.placement ?? null,
+      platform: PlatformService.platformName,
+      code: error.code,
+      message: error.message,
+      ...details,
+    });
+    this.deferAdFailure(options, error);
+    return false;
   }
 
   deferAdFailure(options, error) {

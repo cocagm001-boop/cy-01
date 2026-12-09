@@ -5,6 +5,7 @@ const SELECTED_PLATFORM = process.env.COCAGAMES_PLATFORM || "demo";
 
 class PlatformService {
   static initialization = null;
+  static initialized = false;
 
   static get platformName() {
     return CocaGamesSDK.platformName;
@@ -14,8 +15,32 @@ class PlatformService {
     return CocaGamesSDK.capabilities;
   }
 
+  static getAdDiagnostics() {
+    const nativeSdk = globalThis.CGSDK || globalThis.CocaGamesSDK;
+    return {
+      selectedPlatform: SELECTED_PLATFORM,
+      platform: CocaGamesSDK.platformName,
+      sdkVersion: CocaGamesSDK.version,
+      initialized: this.initialized,
+      capabilities: [...CocaGamesSDK.capabilities],
+      cocagamesScriptPresent:
+        typeof document !== "undefined" &&
+        Boolean(document.querySelector('script[src*="cocagames.com/cgsdk.js"]')),
+      nativeGlobals: {
+        CGSDK: typeof globalThis.CGSDK,
+        CocaGamesSDK: typeof globalThis.CocaGamesSDK,
+      },
+      nativeMethods: {
+        init: typeof nativeSdk?.init,
+        showInterstitial: typeof nativeSdk?.showInterstitial,
+        showRewarded: typeof nativeSdk?.showRewarded,
+      },
+    };
+  }
+
   static initialize() {
     if (!this.initialization) {
+      console.info("[Ads/SDK] initializing", this.getAdDiagnostics());
       this.initialization = Promise.race([
         CocaGamesSDK.initialize({
           platform: SELECTED_PLATFORM,
@@ -29,12 +54,18 @@ class PlatformService {
           SDK_INIT_TIMEOUT_MS,
           `Timed out initializing ${CocaGamesSDK.platformName} SDK`,
         ),
-      ]).catch((error) => {
-        console.warn(
-          `Failed to initialize ${CocaGamesSDK.platformName} SDK`,
-          error,
-        );
-      });
+      ])
+        .then(() => {
+          this.initialized = true;
+          console.info("[Ads/SDK] initialized", this.getAdDiagnostics());
+        })
+        .catch((error) => {
+          console.warn(
+            "[Ads/SDK] initialization failed",
+            this.getAdDiagnostics(),
+            error,
+          );
+        });
     }
     return this.initialization;
   }
