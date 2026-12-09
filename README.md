@@ -23,6 +23,13 @@ npm run build
 The production files are written to `build/`. The default build uses the `demo`
 SDK platform.
 
+## Starting level
+
+Add `?starting-level=250` to the game URL to start at level 250. The value must
+be a whole number from 1 through the number of bundled levels. It only advances
+the player's saved level; omitting the parameter on later launches restores that
+progress. Telegram's existing `tmp_init_level_250` launch token is also supported.
+
 ## Platform Builds
 
 Select a platform with `COCAGAMES_PLATFORM`:

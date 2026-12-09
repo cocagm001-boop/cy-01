@@ -18,7 +18,7 @@
     "webpack-dev-server": "^6.0.0"
   },
   "dependencies": {
-    "@cocagames/sdk": "file:../../../../../Tools/ccsdk/cocagames-sdk-0.1.5.tgz",
+    "@cocagames/sdk": "file:../../../../../Tools/ccsdk/cocagames-sdk-0.1.6.tgz",
     "phaser": "3.55.2",
     "phaser3-rex-plugins": "1.1.64"
   }

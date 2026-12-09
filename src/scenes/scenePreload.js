@@ -147,7 +147,7 @@ class ScenePreload extends Phaser.Scene {
         languages = new Languages(this.game);
         await loadLanguageSettings();
         await GameData.Load();
-        await GameData.ApplyTemporaryTelegramLevelRecovery();
+        await GameData.ApplyStartingLevel(this.cache.json.get("levels")?.length);
         await PlatformGame.processPendingPurchases();
 
         helper.game.onGameLoaded();

@@ -37,6 +37,14 @@ const isValidVolume = (value) =>
   value >= 0 &&
   value <= 1;
 
+const isValidLevel = (value) => Number.isSafeInteger(value) && value >= 1;
+
+const parseStartingLevel = (value, maxLevel) => {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) return null;
+  const level = Number(value);
+  return isValidLevel(level) && level <= maxLevel ? level : null;
+};
+
 const applySavedAudioSettings = (savedData) => {
   if (!savedData || typeof savedData !== "object") return false;
 
@@ -126,8 +134,11 @@ const GameData = {
 
     const hasSavedAudioSettings = applySavedAudioSettings(savedAudioSettings);
 
-    // If no saved data or version mismatch, save defaults
+    // Keep earned levels even when other profile data needs a version reset.
     if (!savedData || savedData.DataVersion !== DataVersion) {
+      if (isValidLevel(savedData?.CurrentLevel)) {
+        CurrentLevel = savedData.CurrentLevel;
+      }
       await GameData.Save();
       return;
     }
@@ -137,7 +148,9 @@ const GameData = {
       if (!hasSavedAudioSettings) {
         applySavedAudioSettings(savedData);
       }
-      CurrentLevel = savedData.CurrentLevel;
+      if (isValidLevel(savedData.CurrentLevel)) {
+        CurrentLevel = savedData.CurrentLevel;
+      }
       Coins = savedData.Coins;
       DailyRewardNextAt = Number(savedData.DailyRewardNextAt) || 0;
       PowerUps = savedData.PowerUps;
@@ -156,27 +169,32 @@ const GameData = {
     } catch (err) {
       // If any parsing error occurs, reset to defaults
       GameData.Reset();
+      if (isValidLevel(savedData.CurrentLevel)) {
+        CurrentLevel = savedData.CurrentLevel;
+      }
     }
   },
 
-  // Temporary Messenger-to-Telegram migration; remove with its startup call.
-  async ApplyTemporaryTelegramLevelRecovery() {
+  /** Apply a higher launch level after loading saved progress. */
+  async ApplyStartingLevel(maxLevel) {
+    if (!isValidLevel(maxLevel)) return;
+
+    const urlLevel = parseStartingLevel(
+      new URLSearchParams(window.location.search).get("starting-level"),
+      maxLevel,
+    );
     const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
     const match =
       typeof startParam === "string"
         ? /^tmp_init_level_(\d+)$/.exec(startParam)
         : null;
-    const recoveredLevel = match ? Number(match[1]) : 0;
+    const telegramLevel = match
+      ? parseStartingLevel(match[1], maxLevel)
+      : null;
+    const startingLevel = Math.max(urlLevel ?? 0, telegramLevel ?? 0);
+    if (startingLevel <= CurrentLevel) return;
 
-    if (
-      !Number.isSafeInteger(recoveredLevel) ||
-      recoveredLevel < 1 ||
-      recoveredLevel <= CurrentLevel
-    ) {
-      return;
-    }
-
-    CurrentLevel = recoveredLevel;
+    CurrentLevel = startingLevel;
     await GameData.Save();
   },
 
